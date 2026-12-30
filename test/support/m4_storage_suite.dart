@@ -397,7 +397,7 @@ void m4StorageSuite(
     },
   );
   test(
-    'aggregate INTEGER overflow is explicit, never silently loses precision through TOTAL/double',
+    'an aggregate outside the supported report range fails explicitly',
     () async {
       final large = BigInt.parse('9223372036854775807').toInt();
       await db.transaction((t) async {
@@ -410,7 +410,7 @@ void m4StorageSuite(
           isA<AppError>().having(
             (e) => e.message,
             'overflow',
-            'm4AggregateTooLarge',
+            'reportAmountOutOfRange',
           ),
         ),
       );

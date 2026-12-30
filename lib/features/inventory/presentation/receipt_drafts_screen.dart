@@ -1,6 +1,7 @@
 import '../../../core/presentation/delayed_operation_status.dart';
 import '../../settings/domain/store_profile.dart';
 import 'package:flutter/material.dart';
+import '../../../app/theme.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
@@ -292,7 +293,12 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
 
   Future<void> load() =>
       run(() => context.read<AppServices>().inventory.receiptDraft(widget.id));
-  Future<bool> ask(String title, String message, {Widget? fields}) async =>
+  Future<bool> ask(
+    String title,
+    String message, {
+    Widget? fields,
+    String? destructiveAction,
+  }) async =>
       await showManagedDialog<bool>(
         context: context,
         builder: (_) => ProtectedDialog(
@@ -312,8 +318,11 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
                 child: Text(tr(context, 'cancel')),
               ),
               FilledButton(
+                style: destructiveAction == null
+                    ? null
+                    : destructiveButtonStyle(context),
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(tr(context, 'm5Confirm')),
+                child: Text(tr(context, destructiveAction ?? 'm5Confirm')),
               ),
             ],
           ),
@@ -656,7 +665,11 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
       setState(() => error = 'correctionReasonIsRequired');
       return;
     }
-    if (!await ask('m53ReceiptDraftReverse', 'm53ReceiptDraftReverseHelp') ||
+    if (!await ask(
+          'm53ReceiptDraftReverse',
+          'm53ReceiptDraftReverseHelp',
+          destructiveAction: 'm53ReceiptDraftReverse',
+        ) ||
         !mounted) {
       return;
     }

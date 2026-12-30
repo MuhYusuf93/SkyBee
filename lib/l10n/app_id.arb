@@ -272,7 +272,7 @@
   "investorIndividualTotals": "Total dan rincian mencakup peserta yang dipilih pada tanggal batas laporan.",
   "investorDependency": "Periksa bukti, saldo, tanggal, atau catatan tertaut sebelum melanjutkan.",
   "investorAgreementCoverage": "Pilih periode yang tercakup oleh satu versi kesepakatan, atau gunakan alokasi manual dengan konfirmasi.",
-  "reportAmountOutOfRange": "Total melampaui rentang yang didukung laporan ini. Pilih periode lebih pendek untuk total berbasis periode.",
+  "reportAmountOutOfRange": "Ada nilai laporan yang terlalu besar untuk ditampilkan. Jika nilai dihitung berdasarkan tanggal, coba pilih periode yang lebih pendek.",
   "stocktakeCauseAllocation": "Masukkan jumlah bulat yang sesuai dengan selisih terkonfirmasi setiap produk yang diklasifikasikan.",
   "stocktakeCauseHelp": "Buka produk yang berubah untuk membagi jumlah berdasarkan penyebab. Kekurangan terkonfirmasi memakai biaya tercatat tanpa mutasi dana. Biarkan kosong jika penyebab belum diketahui.",
   "stocktakeCauseTitle": "Penyebab perubahan stok",
@@ -843,6 +843,8 @@
   },
   "noProductsYet": "Belum ada barang.",
   "warehouseNoArchivedProducts": "Belum ada barang yang diarsipkan.",
+  "warehouseStockUntracked": "Stok tidak dilacak",
+  "@warehouseStockUntracked": {"description": "Status barang Gudang tanpa pelacakan stok."},
   "@warehouseNoArchivedProducts": {"description": "Daftar arsip barang kosong."},
   "@noProductsYet": {
     "description": "User-facing No products yet."
@@ -851,6 +853,36 @@
   "@noRecordsYet": {
     "description": "User-facing No records yet."
   },
+  "saleHistoryFilteredEmpty": "Tidak ada transaksi yang sesuai dengan filter.",
+  "memberHistoryPeriodEmpty": "Tidak ada aktivitas member pada periode ini.",
+  "@memberHistoryPeriodEmpty": {"description": "Riwayat member kosong pada periode yang dipilih."},
+  "@saleHistoryFilteredEmpty": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "financeJournalFilteredEmpty": "Tidak ada catatan keuangan yang sesuai dengan filter.",
+  "@financeJournalFilteredEmpty": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "payrollAdvanceMissing": "Catatan kasbon karyawan ini tidak ditemukan.",
+  "@payrollAdvanceMissing": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "goBack": "Kembali",
+  "backupSimpleFileAccess": "Siapa pun yang memiliki berkas Backup Sederhana baru dapat membuka data toko di dalamnya.",
+  "@backupSimpleFileAccess": {"description": "Risiko yang ditampilkan saat mode Backup Sederhana aktif."},
+  "@goBack": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "salePaymentUndoNotice": "Pembatalan mengoreksi catatan pembayaran dan memperbarui sisa kasbon. Riwayat pembayaran asli tetap tersimpan.",
+  "@salePaymentUndoNotice": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "supplierInvoiceVoidNotice": "Tagihan ini akan dibatalkan dan dikeluarkan dari saldo yang terutang. Riwayat tagihan tetap tersimpan.",
+  "@supplierInvoiceVoidNotice": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "supplierPaymentUndoNotice": "Pembatalan ini mengoreksi pembayaran dan memperbarui sisa tagihan. Riwayat pembayaran tetap tersimpan.",
+  "@supplierPaymentUndoNotice": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "payrollCancelDraftAction": "Batalkan draf slip",
+  "@payrollCancelDraftAction": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "payrollReversePaymentAction": "Batalkan pembayaran gaji",
+  "@payrollReversePaymentAction": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "payrollCancelDraftNotice": "Draf ini akan dibatalkan. Riwayat slip tetap tersimpan.",
+  "@payrollCancelDraftNotice": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "payrollReverseNotice": "SkyBee mencatat pembalikan dan mempertahankan catatan asli dalam riwayat.",
+  "@payrollReverseNotice": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
+  "resetDeviceScopeHelp": "Penghapusan toko tidak mengubah akun Google, biometrik perangkat, atau aplikasi lain.",
+  "resetDeviceScopeTitle": "Yang tetap ada di perangkat",
+  "@resetDeviceScopeTitle": {"description": "Judul bantuan cakupan penghapusan toko."},
+  "@resetDeviceScopeHelp": {"description": "Status atau tindakan dalam penyempurnaan antarmuka M5.6.1."},
   "noHistoryYet": "Belum ada riwayat.",
   "@noHistoryYet": {
     "description": "User-facing No history yet."
@@ -1761,7 +1793,7 @@
   "returnDebtBefore": "Sisa piutang sebelum retur",
   "returnDebtAfter": "Sisa piutang setelah retur",
   "returnRefundAfterSave": "Pengembalian dana yang harus dibayar setelah disimpan",
-  "checkoutWaitingDatabase": "Menunggu akses database…",
+  "checkoutWaitingDatabase": "Menunggu proses lain selesai…",
   "@checkoutWaitingDatabase": {
     "description": "Checkout status before a queued database or payment activity lease is acquired"
   },
@@ -2325,7 +2357,7 @@
   "@m4MoneyHandled": {
     "description": "M4 reports/corrections: Any relevant refund or money adjustment is handled in the store; the app only reverses the records."
   },
-  "m4CorrectionNotice": "Koreksi menambah catatan pembalik tanpa menghapus transaksi asli. Pembatalan penjualan penuh tidak diizinkan selama ada pelunasan lanjutan yang masih aktif.",
+  "m4CorrectionNotice": "Pembatalan mengoreksi catatan penjualan. Riwayat asli tetap tersimpan. Jika ada pelunasan kasbon sesudah penjualan ini, batalkan pelunasan tersebut terlebih dahulu.",
   "@m4CorrectionNotice": {
     "description": "M4 reports/corrections: A correction adds reversal records and keeps the original transaction. Full sale cancellation is refused while a later repayment remains active."
   },
@@ -2377,7 +2409,7 @@
   "@m4InvalidPeriod": {
     "description": "M4 reports/corrections: The period start must precede its end."
   },
-  "m4AggregateTooLarge": "Total laporan melebihi batas integer database. Pilih periode atau filter yang lebih kecil.",
+  "m4AggregateTooLarge": "Nilai laporan terlalu besar untuk diproses. Pilih periode yang lebih pendek atau persempit filter.",
   "@m4AggregateTooLarge": {
     "description": "M4 reports/corrections: The report total exceeds the database integer limit. Choose a smaller period or filter."
   },
@@ -2558,11 +2590,11 @@
   },
   "m5ArchiveRejected": "Kode atau arsip tidak valid, rusak, atau tidak dapat dibaca. Data aktif tidak diganti.",
   "m5CodeRotationWarning": "Kode baru berlaku untuk backup berikutnya. Simpan kode lama untuk membuka backup yang sudah dibuat. Lanjutkan?",
-  "m5DatabaseKeyMissing": "Key database instalasi tidak ditemukan. Berkas dipertahankan; tidak dibuat database kosong. Gunakan salinan backup terverifikasi pada instalasi lain atau periksa pemulihan key.",
-  "m5DatabaseKeyUnavailable": "Keystore tidak dapat membuka key database. Berkas tetap dipertahankan.",
-  "m5DatabaseUnlockFailed": "Database tidak dapat dibuka dengan key instalasi. Berkas tetap dipertahankan; periksa backup dan status penyimpanan.",
+  "m5DatabaseKeyMissing": "Kunci keamanan untuk membuka data toko tidak ditemukan. SkyBee belum membuat toko baru. Jika memiliki cadangan yang sudah diperiksa, pulihkan di pemasangan lain.",
+  "m5DatabaseKeyUnavailable": "Perangkat tidak dapat membuka kunci keamanan data toko. SkyBee belum membuat toko baru.",
+  "m5DatabaseUnlockFailed": "Data toko tidak dapat dibuka dengan kunci keamanan perangkat. Berkas toko masih ada. Periksa penyimpanan perangkat dan cadangan yang tersedia.",
   "m5EncryptedExportFailed": "Ekspor terenkripsi gagal. Sumber data dipertahankan.",
-  "m5DatabaseInUse": "Database masih digunakan. Tunggu operasi lain selesai lalu coba kembali.",
+  "m5DatabaseInUse": "Data toko masih digunakan. Tunggu proses lain selesai, lalu coba lagi.",
   "m5PrintSending": "Sedang mengirim data cetak",
   "m5BackupRunning": "Berjalan",
   "m5BackupFailed": "Belum berhasil",
@@ -2985,7 +3017,7 @@
   "@m5LineGap": {
     "description": "M5 printer, alerts or backup interface: m5LineGap."
   },
-  "m5DatabaseNewerSchema": "Database berasal dari versi aplikasi lebih baru. Gunakan versi yang sesuai; data tidak diganti.",
+  "m5DatabaseNewerSchema": "Data toko ini memerlukan versi SkyBee yang lebih baru. Data toko tidak diganti.",
   "@m5DatabaseNewerSchema": {
     "description": "M5 printer, alerts or backup interface: m5DatabaseNewerSchema."
   },
@@ -4906,7 +4938,7 @@
   "m53Stocktake": "Hitung stok fisik",
   "m53StocktakeNew": "Buat draft opname",
   "m53StocktakeDraft": "Draft tersimpan · stok belum berubah",
-  "m53StocktakePosted": "Opname selesai · snapshot tersimpan",
+  "m53StocktakePosted": "Hasil opname tersimpan",
   "m53StocktakeSystem": "Stok sistem saat baseline",
   "m53StocktakePhysical": "Jumlah fisik terhitung",
   "m53StocktakeDifference": "Selisih fisik",
@@ -5406,7 +5438,7 @@
   "@m53SupplierPayments": {
     "description": "Supplier finance: Payment history"
   },
-  "m53SupplierReversePayment": "Balik pembayaran",
+  "m53SupplierReversePayment": "Batalkan pembayaran supplier",
   "@m53SupplierReversePayment": {
     "description": "Supplier finance: Reverse payment"
   },
@@ -6131,7 +6163,7 @@
   "@m53ReceiptRequiredPending": {
     "description": "M5.3 receipt policy. English meaning: This sale’s receipt is still required. Inspect and confirm the paper, explicitly print a copy, or request an owner exception before the next basket."
   },
-  "m53ReceiptPolicyUnavailable": "Kebijakan struk memerlukan pembaruan database.",
+  "m53ReceiptPolicyUnavailable": "Perbarui SkyBee untuk mengatur kebijakan struk.",
   "@m53ReceiptPolicyUnavailable": {
     "description": "M5.3 receipt policy. English meaning: The receipt policy requires a database upgrade."
   },
@@ -6987,7 +7019,7 @@
   "@m53ResetWarning": {
     "description": "Store reset: m53ResetWarning"
   },
-  "m53ResetArchivesKept": "Arsip cadangan lokal dan Drive tetap disimpan. Akun Google, biometrik perangkat, dan aplikasi lain tidak dihapus. Toko akan kembali ke penyiapan awal dengan identitas dan kunci baru.",
+  "m53ResetArchivesKept": "Cadangan lokal dan Google Drive tetap tersedia. Setelah data dihapus, SkyBee kembali ke penyiapan toko.",
   "@m53ResetArchivesKept": {
     "description": "Store reset: m53ResetArchivesKept"
   },
@@ -7039,7 +7071,7 @@
   "@m53ResetComplete": {
     "description": "Store reset: m53ResetComplete"
   },
-  "m53ResetOutcomeCheck": "Periksa hasil penghapusan sebelum melanjutkan. Bila gagal sebelum commit, data toko lama tetap dipertahankan.",
+  "m53ResetOutcomeCheck": "Hasil penghapusan belum dapat dipastikan. Periksa apakah toko lama masih terbuka atau penyiapan toko ditampilkan sebelum melanjutkan.",
   "@m53ResetOutcomeCheck": {
     "description": "Store reset: m53ResetOutcomeCheck"
   },
@@ -7055,7 +7087,7 @@
   "@m53SetupRequired": {
     "description": "Store reset: m53SetupRequired"
   },
-  "m53BackupResumeInvalid": "Snapshot cadangan tersimpan hilang, berubah, atau tidak dapat diverifikasi. Buat cadangan baru. Berkas lama tetap disimpan.",
+  "m53BackupResumeInvalid": "Cadangan yang sebelumnya dibuat hilang, berubah, atau tidak dapat diperiksa. Buat cadangan baru. Berkas lama yang masih ada tetap disimpan.",
   "@m53BackupResumeInvalid": {
     "description": "A recorded upload snapshot cannot be validated; a new explicit backup is required."
   },
@@ -8375,7 +8407,7 @@
   "@appearancePalettePlum": {"description": "Teks pengaturan tampilan perangkat."},
   "appearancePaletteRoyalIndigo": "Royal Indigo",
   "@appearancePaletteRoyalIndigo": {"description": "Teks pengaturan tampilan perangkat."},
-  "appearancePreviewAction": "Lihat rincian",
+  "appearancePreviewAction": "Contoh tombol",
   "@appearancePreviewAction": {"description": "Teks pengaturan tampilan perangkat."},
   "appearancePreviewReady": "Siap",
   "@appearancePreviewReady": {"description": "Teks pengaturan tampilan perangkat."},
@@ -9432,7 +9464,7 @@
       }
     }
   },
-  "scheduledBackupHint": "Transaksi dapat tertunda sementara selama snapshot. Lakukan backup saat aktivitas toko sedang sepi.",
+  "scheduledBackupHint": "Pembuatan cadangan dapat membuat pembayaran menunggu. Pilih waktu saat toko sepi.",
   "scheduledBackupDeadline": "Batas penundaan: {time}.",
   "@scheduledBackupDeadline": {
     "placeholders": {
@@ -9461,9 +9493,9 @@
   },
   "scheduledBackupDecisionChanged": "Jadwal backup berubah. Pilihan Anda belum tersimpan.",
   "scheduledBackupRunning": "Backup otomatis berlangsung",
-  "scheduledBackupSnapshot": "Snapshot data toko sedang dibuat. Transaksi mungkin tertunda sementara.",
+  "scheduledBackupSnapshot": "Cadangan data toko sedang dibuat. Pembayaran mungkin tertunda sementara.",
   "scheduledBackupFinishing": "Backup terenkripsi sedang diperiksa atau diunggah.",
-  "scheduledBackupCheckoutWaiting": "Menunggu snapshot backup. Transaksi akan dilanjutkan saat database tersedia.",
+  "scheduledBackupCheckoutWaiting": "Menunggu pembuatan cadangan toko…",
   "scheduledBackupSettings": "Jadwal backup otomatis",
   "scheduledBackupDailyTime": "Waktu harian menurut zona waktu toko",
   "scheduledBackupHours": "Batas penundaan",

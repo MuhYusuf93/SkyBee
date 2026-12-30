@@ -289,6 +289,9 @@ kedua tombol cepat tampil. Pilihan **Kasbon semua** di checkout diatur
 tersendiri. Jalur LAN hanya muncul di Android ketika
 host lokal tidak aktif. Pada layar
 lebar pencarian dan keranjang berdampingan; layar sempit bergulir vertikal.
+Saat keranjang digulir, header utama keluar dari layar mengikuti gerakan.
+Pencarian, kamera dan Filter tetap di atas area gulir sesuai keadaan fokus.
+Header kembali saat guliran keranjang kembali hingga posisi teratas.
 Ketik nama, alias, potongan kata atau kode untuk membuka panel saran di dekat
 kolom pencarian. Saat fokus, kolom dan panel saran sama lebar dengan area
 pencarian. Tombol kamera dan Filter kembali saat kolom kehilangan fokus.
@@ -1600,7 +1603,13 @@ flowchart TD
 
 ## 12. Riwayat, laporan dan ekspor: HIST-01–02, REP-01–03
 
-**HIST-01–02.** Kelola → Riwayat penjualan → periode/pelanggan/sort → detail.
+**HIST-01–02.** Kelola → Riwayat penjualan → periode/pelanggan/status → detail.
+Saat filter tidak menemukan hasil, **Hapus semua filter** menampilkan cakupan
+semua transaksi. Saat pembacaan gagal, **Coba lagi** mengulang filter dan
+halaman yang sama. **Muat ulang** memulai pembacaan dari halaman pertama.
+Kegagalan halaman berikutnya tetap menampilkan riwayat yang sudah dimuat.
+Konfirmasi **Batalkan penjualan** atau **Batalkan pembayaran** menjelaskan
+akibat pada catatan dan tetap meminta alasan serta konfirmasi yang berlaku.
 Daftar cursor; ringkasan bukan SUM halaman yang terlihat. Detail memuat
 item, jumlah dasar serta harga/HPP snapshot, pembayaran, piutang,
 retur/refund, referensi dan cetak **SALINAN**. Alokasi harga dan rincian
@@ -1929,7 +1938,8 @@ ekspansi atau navigasi.
 Kotak **Cari pengaturan...** memuat hingga 12 hasil ID/EN pada layar yang
 sama. Hasil membuka editor atau kontrol yang berlaku dan Back kembali
 ke posisi hasil. Saat fokus dengan input kosong, tiga riwayat lokal
-terbaru tersedia. Hapus riwayat mengosongkan preferensi tersebut.
+terbaru tersedia. Pilih entri untuk mengisi pencarian dan melihat hasil
+yang sesuai. Hapus riwayat mengosongkan preferensi tersebut.
 Pencarian tidak membuka picker atau mengeksekusi tindakan sensitif.
 [Hierarki lengkap](M5131_ACCEPTANCE.md#fase-a--hierarki-dan-sumber-konfigurasi).
 
@@ -2376,7 +2386,8 @@ melintasi tengah malam; waktu sama ditolak. Acuan zona toko ditampilkan.
 Font Kecil/Sedang/Besar = 0,90/1,00/1,15 dikomposisi dengan TextScaler sistem,
 termasuk pembesaran nonlinear. **Palet warna** menyediakan Emerald (default),
 Ocean Blue, Royal Indigo, Golden Honey, dan Plum. Pratinjau memakai pilihan
-draft dengan terang/gelap dan ukuran font yang berlaku. **Simpan**
+draft dengan terang/gelap dan ukuran font yang berlaku. **Contoh tombol**
+menunjukkan warna kontrol tanpa menerima aksi atau fokus tombol. **Simpan**
 memvalidasi dan menulis preferensi perangkat; gagal tulis menampilkan error
 dan dapat dicoba lagi. Kembali sebelum Simpan membuang draft.
 
@@ -2849,6 +2860,7 @@ memeriksa arsip Android dan Web.
 
 | Source antarmuka tambahan | Alur yang dilayani |
 | --- | --- |
+| [Pemulihan pembacaan](../lib/core/presentation/load_failure.dart) | HIST-01–02, FIN-06, Gudang dan kasbon karyawan |
 | [Tema semantik](../lib/app/skybee_colors.dart) | DISP-01, status transaksi, grafik dan peringatan |
 | [Keranjang](../lib/features/cashier/presentation/cashier_basket.dart) · [Aksi pembayaran](../lib/features/cashier/presentation/cashier_payment_actions.dart) | KAS-04–06, PAY-01–06 |
 | [Keuangan](../lib/features/finance/presentation/finance_screen.dart) · [Form](../lib/features/finance/presentation/finance_forms.dart) · [Riwayat](../lib/features/finance/presentation/finance_history.dart) | FIN-01–08 |

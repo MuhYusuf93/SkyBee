@@ -98,8 +98,12 @@ class _PreparationSourcePickerState extends State<_PreparationSourcePicker> {
                 ),
               ),
               if (_paging.isLoading) const LinearProgressIndicator(),
-              if (_paging.error case final error?) Text(tr(context, error)),
-              if (!_paging.isLoading && _paging.items.isEmpty)
+              if (_paging.error case final error?)
+                LoadFailure(
+                  message: tr(context, error),
+                  onAction: _paging.loadMore,
+                )
+              else if (!_paging.isLoading && _paging.items.isEmpty)
                 Text(tr(context, 'm53SupplierEmpty')),
               for (final source in _paging.items)
                 Card(
@@ -132,7 +136,9 @@ class _PreparationSourcePickerState extends State<_PreparationSourcePicker> {
                         : () => _choose(source),
                   ),
                 ),
-              if (_paging.hasMore && !_paging.isLoading)
+              if (_paging.hasMore &&
+                  !_paging.isLoading &&
+                  _paging.error == null)
                 TextButton(
                   onPressed: _paging.loadMore,
                   child: Text(tr(context, 'm3LoadMore')),

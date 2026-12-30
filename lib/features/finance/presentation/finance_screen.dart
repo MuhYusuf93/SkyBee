@@ -3,10 +3,12 @@ import '../../../app/skybee_colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
+import '../../../app/theme.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/presentation/form_exit_guard.dart';
+import '../../../core/presentation/load_failure.dart';
 import '../../../core/presentation/screen_privacy.dart';
 import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_schema.dart';
@@ -140,8 +142,21 @@ class _FinanceScreenState extends State<FinanceScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_summary == null) _load();
+    if (_summary == null && _usesOverview) _load();
   }
+
+  // Dedicated routes own their reads. Starting the unused summary here can
+  // surface an unhandled storage failure before their retry state appears.
+  bool get _usesOverview => switch (widget.section) {
+    FinanceSection.categories ||
+    FinanceSection.policy ||
+    FinanceSection.history ||
+    FinanceSection.payouts ||
+    FinanceSection.reconciliation ||
+    FinanceSection.settlementSettings ||
+    FinanceSection.recovery => false,
+    _ => true,
+  };
 
   void _load() {
     final app = _app;

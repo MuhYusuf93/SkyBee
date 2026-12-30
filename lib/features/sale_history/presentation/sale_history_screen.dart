@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/money/money.dart';
+import '../../../core/presentation/load_failure.dart';
 import '../../../l10n/localization.dart';
 import '../../cashier/domain/cashier_models.dart';
 import '../../management/presentation/management_gate.dart';
@@ -34,6 +35,7 @@ class _HistoryBodyState extends State<_HistoryBody> {
   Widget build(BuildContext context) {
     final state = context.watch<SaleHistoryProvider>();
     final clock = state.service.access.clock;
+    final items = state.items;
     return ManagementGate(
       child: Scaffold(
         appBar: AppBar(
@@ -44,7 +46,8 @@ class _HistoryBodyState extends State<_HistoryBody> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (state.busy) const LinearProgressIndicator(),
+              if (state.busy)
+                LinearProgressIndicator(semanticsLabel: tr(context, 'loading')),
               if (!state.allTime)
                 Text(
                   '${clock.displayTime(state.filter.start.milliseconds, state.zone).split(' ').first} - ${clock.displayTime(state.filter.end.milliseconds - 1, state.zone).split(' ').first}',
@@ -54,29 +57,35 @@ class _HistoryBodyState extends State<_HistoryBody> {
                 runSpacing: 8,
                 children: [
                   OutlinedButton(
-                    onPressed: state.all,
+                    onPressed: state.busy ? null : state.all,
                     child: Text(tr(context, 'm4AllTime')),
                   ),
                   OutlinedButton(
-                    onPressed: () async {
-                      final d = await chooseFinancialDates(
-                        context,
-                        zone: state.zone,
-                        start: state.filter.start,
-                        end: state.filter.end,
-                      );
-                      if (d != null) await state.dates(d.$1, d.$2);
-                    },
+                    onPressed: state.busy
+                        ? null
+                        : () async {
+                            final d = await chooseFinancialDates(
+                              context,
+                              zone: state.zone,
+                              start: state.filter.start,
+                              end: state.filter.end,
+                            );
+                            if (d != null && mounted) {
+                              await state.dates(d.$1, d.$2);
+                            }
+                          },
                     child: Text(tr(context, 'm4SelectPeriod')),
                   ),
                   OutlinedButton(
-                    onPressed: () async {
-                      final c = await chooseFinancialCustomer(context);
-                      if (c != null) {
-                        if (mounted) setState(() => selected = c.$1);
-                        await state.customer(c.$1?.id);
-                      }
-                    },
+                    onPressed: state.busy
+                        ? null
+                        : () async {
+                            final c = await chooseFinancialCustomer(context);
+                            if (c != null && mounted && !state.busy) {
+                              setState(() => selected = c.$1);
+                              await state.customer(c.$1?.id);
+                            }
+                          },
                     child: Text(
                       selected == null
                           ? tr(context, 'm4AllCustomers')
@@ -98,14 +107,31 @@ class _HistoryBodyState extends State<_HistoryBody> {
                         }),
                       ),
                       selected: state.filter.status == status,
-                      onSelected: (_) => state.status(status),
+                      onSelected: state.busy
+                          ? null
+                          : (_) => state.status(status),
                     ),
                 ],
               ),
-              if (state.error != null) Text(tr(context, state.error!)),
-              if (!state.busy && state.items.isEmpty)
-                Text(tr(context, 'noHistoryYet')),
-              for (final sale in state.items)
+              if (!state.busy && state.error == null && items.isEmpty) ...[
+                Text(
+                  tr(
+                    context,
+                    state.filtered
+                        ? 'saleHistoryFilteredEmpty'
+                        : 'noHistoryYet',
+                  ),
+                ),
+                if (state.filtered)
+                  TextButton(
+                    onPressed: () {
+                      setState(() => selected = null);
+                      state.clear();
+                    },
+                    child: Text(tr(context, 'selectionClear')),
+                  ),
+              ],
+              for (final sale in items)
                 Card(
                   margin: const EdgeInsets.symmetric(vertical: 4),
                   child: ListTile(
@@ -129,15 +155,18 @@ class _HistoryBodyState extends State<_HistoryBody> {
                     ),
                   ),
                 ),
-              if (state.cursor != null)
+              if (state.error case final error?)
+                LoadFailure(message: tr(context, error), onAction: state.retry)
+              else if (!state.busy && state.cursor != null)
                 OutlinedButton(
-                  onPressed: state.busy ? null : () => state.load(more: true),
+                  onPressed: () => state.load(more: true),
                   child: Text(tr(context, 'm3LoadMore')),
                 ),
-              OutlinedButton(
-                onPressed: state.busy ? null : () => state.load(),
-                child: Text(tr(context, 'tryAgain')),
-              ),
+              if (state.error == null)
+                TextButton(
+                  onPressed: state.busy ? null : () => state.load(),
+                  child: Text(tr(context, 'reload')),
+                ),
             ],
           ),
         ),

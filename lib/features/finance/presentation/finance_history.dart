@@ -37,6 +37,7 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
       .finance
       .journal();
   final _anchors = <FinanceJournalCursor?>[null];
+  int? _generation;
 
   void _go(FinanceJournalCursor? next, int generation, {bool back = false}) {
     if (back) {
@@ -44,16 +45,23 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
     } else {
       _anchors.add(next);
     }
-    setState(
-      () => _page = context.read<AppServices>().finance.journal(
-        after: _anchors.last,
-        generation: generation,
-        filter: _filter,
-      ),
+    _generation = generation;
+    _retry();
+  }
+
+  void _retry() {
+    final page = app.finance.journal(
+      after: _anchors.last,
+      generation: _generation,
+      filter: _filter,
     );
+    setState(() {
+      _page = page;
+    });
   }
 
   void _reset() => setState(() {
+    _generation = null;
     _anchors
       ..clear()
       ..add(null);
@@ -89,17 +97,60 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
         child: FutureBuilder(
           future: _page,
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(child: Text(_error(context, snapshot.error)));
+            if (snapshot.connectionState != ConnectionState.done) {
+              return Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: tr(context, 'loading'),
+                ),
+              );
             }
-            final page = snapshot.data;
-            if (page == null ||
-                snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
+            if (snapshot.error case final failure?) {
+              final stale =
+                  failure is AppError && failure.message == 'financeChanged';
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  LoadFailure(
+                    message: _error(context, failure),
+                    onAction: stale ? _reset : _retry,
+                    action: stale ? 'm5Refresh' : 'tryAgain',
+                  ),
+                ],
+              );
             }
+            final page = snapshot.requireData;
             final rows = page.entries;
             if (rows.isEmpty && _anchors.length == 1) {
-              return Center(child: Text(tr(context, 'financeEmptyHistory')));
+              final filtered =
+                  _filter.from != null ||
+                  _filter.through != null ||
+                  _filter.kind != null ||
+                  _filter.category != null ||
+                  _filter.account != null ||
+                  _filter.actor != null ||
+                  _filter.status != null ||
+                  _filter.manual != null;
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(
+                    tr(
+                      context,
+                      filtered
+                          ? 'financeJournalFilteredEmpty'
+                          : 'financeEmptyHistory',
+                    ),
+                  ),
+                  if (filtered)
+                    TextButton(
+                      onPressed: () {
+                        _filter = const FinanceHistoryFilter();
+                        _reset();
+                      },
+                      child: Text(tr(context, 'selectionClear')),
+                    ),
+                ],
+              );
             }
             return ListView.builder(
               key: ValueKey(_anchors.last),
@@ -180,10 +231,9 @@ class _FinanceDetail extends StatefulWidget {
 }
 
 class _FinanceDetailState extends State<_FinanceDetail> {
-  late final _data = context.read<AppServices>().finance.detail(
-    widget.id,
-    widget.generation,
-  );
+  late var _data = _read(widget.id, widget.generation);
+
+  late final _read = context.read<AppServices>().finance.detail;
   bool _busy = false;
   Object? _failure;
 
@@ -302,8 +352,32 @@ class _FinanceDetailState extends State<_FinanceDetail> {
         child: FutureBuilder(
           future: _data,
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(child: Text(_error(context, snapshot.error)));
+            if (snapshot.connectionState != ConnectionState.done) {
+              return Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: tr(context, 'loading'),
+                ),
+              );
+            }
+            if (snapshot.error case final failure?) {
+              final retry = canRetryRead(failure, {'financeChanged'});
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  LoadFailure(
+                    message: _error(context, failure),
+                    onAction: retry
+                        ? () {
+                            final data = _read(widget.id, widget.generation);
+                            setState(() {
+                              _data = data;
+                            });
+                          }
+                        : () => Navigator.maybePop(context),
+                    action: retry ? 'tryAgain' : 'goBack',
+                  ),
+                ],
+              );
             }
             final data = snapshot.data;
             if (data == null) {
@@ -562,6 +636,7 @@ class _ManualReversalReasonState extends State<_ManualReversalReason> {
             ),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: reason.text.trim().isEmpty
                 ? null
                 : () => Navigator.pop(context, reason.text.trim()),

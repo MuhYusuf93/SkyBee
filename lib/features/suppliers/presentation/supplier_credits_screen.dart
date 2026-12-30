@@ -382,6 +382,7 @@ class _SupplierCreditScreenState extends State<SupplierCreditScreen> {
     if (!await confirmSupplierFact(
           context,
           '${tr(context, "m53CreditReverseAllocation")}\n${moneyLabel(context, row['amount_minor'] as int, currency: credit!.currency)}\n$note',
+          destructiveAction: 'm53CreditReverseAllocation',
         ) ||
         !mounted) {
       return;
@@ -430,6 +431,7 @@ class _SupplierCreditScreenState extends State<SupplierCreditScreen> {
       if (!await confirmSupplierFact(
             context,
             '${tr(context, "m53CreditReverseRefund")}\n${moneyLabel(context, row['amount_minor'] as int, currency: credit!.currency)}\n$note',
+            destructiveAction: 'm53CreditReverseRefund',
           ) ||
           !mounted) {
         return;
@@ -459,6 +461,7 @@ class _SupplierCreditScreenState extends State<SupplierCreditScreen> {
     if (!await confirmSupplierFact(
           context,
           '${tr(context, "m53CreditReverse")}\n$note',
+          destructiveAction: 'm53CreditReverse',
         ) ||
         !mounted) {
       return;

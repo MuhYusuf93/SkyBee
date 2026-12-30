@@ -2,6 +2,19 @@
 
 ## M5.6.1 · Comprehensive UI/UX Refinement & Design System
 
+Penyempurnaan penutup menerapkan bahasa berbasis hasil yang diketahui,
+label konfirmasi pembalikan, status daftar yang saling eksklusif, retry
+berdasarkan konteks, dan peringatan stok semantik. Gerbang lintas modul
+dan pengukuran perangkat diikat ke [laporan](M561_FINAL_REFINEMENT.md).
+Header Kasir mengikuti guliran keranjang dan baru kembali saat daftar
+mencapai ujung atas. Kolom pencarian dan aksi kamera/filter tetap di atas
+area gulir, dengan pola fokus pencarian yang berlaku. Menekan entri histori
+Pencarian Pengaturan toko memulihkan kata kunci dan hasil yang sesuai.
+Pratinjau Tampilan menggunakan label **Contoh tombol** tanpa aksi atau
+semantik tombol dan mengikuti mode, palet serta font draft.
+TalkBack fisik ditunda atas keputusan Pemilik sampai pekerjaan khusus
+diinstruksikan. Aksesibilitas otomatis dan tiga perangkat tetap wajib.
+
 Milestone ini menyempurnakan fondasi M5.6 pada aplikasi terkini setelah
 seri M5.17.3. M5.18 tetap mencakup Manajemen Bahan Baku & Resep dan
 menunggu penerimaan M5.6.1. M5.6 dan milestone lain yang telah ditutup

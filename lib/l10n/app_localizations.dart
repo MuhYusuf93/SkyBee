@@ -1733,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportAmountOutOfRange.
   ///
   /// In en, this message translates to:
-  /// **'A total exceeds the supported range for this report. Choose a smaller range when the total is period-based.'**
+  /// **'A report total is too large to show. For a total based on dates, try a shorter period.'**
   String get reportAmountOutOfRange;
 
   /// No description provided for @stocktakeCauseAllocation.
@@ -4904,11 +4904,107 @@ abstract class AppLocalizations {
   /// **'No archived products.'**
   String get warehouseNoArchivedProducts;
 
+  /// Status of a warehouse item with stock tracking off.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is not tracked'**
+  String get warehouseStockUntracked;
+
   /// User-facing No records yet.
   ///
   /// In en, this message translates to:
   /// **'No records yet.'**
   String get noRecordsYet;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions match these filters.'**
+  String get saleHistoryFilteredEmpty;
+
+  /// Empty member activity list for a selected date range.
+  ///
+  /// In en, this message translates to:
+  /// **'No member activity in this period.'**
+  String get memberHistoryPeriodEmpty;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'No journal entries match these filters.'**
+  String get financeJournalFilteredEmpty;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'This employee advance could not be found.'**
+  String get payrollAdvanceMissing;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBack;
+
+  /// Visible risk of the active Simple Backup mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with a new Simple Backup file can open its store data.'**
+  String get backupSimpleFileAccess;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling the payment reverses its records and updates the outstanding balance. The original payment remains in history.'**
+  String get salePaymentUndoNotice;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'This invoice will be cancelled and removed from the outstanding balance. The original invoice stays in history.'**
+  String get supplierInvoiceVoidNotice;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'This reversal corrects the payment and updates the outstanding invoice balance. The original payment stays in history.'**
+  String get supplierPaymentUndoNotice;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel draft payslip'**
+  String get payrollCancelDraftAction;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse wage payment'**
+  String get payrollReversePaymentAction;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft will be cancelled. Its history will be kept.'**
+  String get payrollCancelDraftNotice;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'SkyBee records the reversal and keeps the original in history.'**
+  String get payrollReverseNotice;
+
+  /// Status atau tindakan dalam penyempurnaan antarmuka M5.6.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting the store does not change Google accounts, device biometrics, or other apps.'**
+  String get resetDeviceScopeHelp;
+
+  /// Help title for the scope of shop deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on this device'**
+  String get resetDeviceScopeTitle;
 
   /// User-facing No history yet.
   ///
@@ -6191,7 +6287,7 @@ abstract class AppLocalizations {
   /// Checkout status before a queued database or payment activity lease is acquired
   ///
   /// In en, this message translates to:
-  /// **'Waiting for database access…'**
+  /// **'Waiting for another task to finish…'**
   String get checkoutWaitingDatabase;
 
   /// Checkout status while saving recoverable payment input to the original draft
@@ -7061,7 +7157,7 @@ abstract class AppLocalizations {
   /// M4 reports/corrections: A correction adds reversal records and keeps the original transaction. Full sale cancellation is refused while a later repayment remains active.
   ///
   /// In en, this message translates to:
-  /// **'A correction adds reversal records and keeps the original transaction. Full sale cancellation is refused while a later repayment remains active.'**
+  /// **'Cancelling this sale reverses its records and keeps the original in history. Cancel any later repayments for this sale first.'**
   String get m4CorrectionNotice;
 
   /// M4 reports/corrections: Confirm cancellation
@@ -7139,7 +7235,7 @@ abstract class AppLocalizations {
   /// M4 reports/corrections: The report total exceeds the database integer limit. Choose a smaller period or filter.
   ///
   /// In en, this message translates to:
-  /// **'The report total exceeds the database integer limit. Choose a smaller period or filter.'**
+  /// **'The report total is too large to process. Choose a shorter period or narrow the filters.'**
   String get m4AggregateTooLarge;
 
   /// M4 reports/corrections: Printing, notifications, backup and restore are planned for the next stage.
@@ -7883,19 +7979,19 @@ abstract class AppLocalizations {
   /// M5 printer, alerts or backup interface: m5DatabaseKeyMissing.
   ///
   /// In en, this message translates to:
-  /// **'Installation database key is missing. Files are retained; no empty database was created. Use a verified backup on another installation or investigate key recovery.'**
+  /// **'The security key for opening the store data could not be found. SkyBee has not created a new store. If you have a verified backup, restore it in a separate installation.'**
   String get m5DatabaseKeyMissing;
 
   /// M5 printer, alerts or backup interface: m5DatabaseKeyUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Keystore could not unlock the database key. Existing files are retained.'**
+  /// **'This device could not unlock the security key for the store data. SkyBee has not created a new store.'**
   String get m5DatabaseKeyUnavailable;
 
   /// M5 printer, alerts or backup interface: m5DatabaseUnlockFailed.
   ///
   /// In en, this message translates to:
-  /// **'Database could not be opened with the installation key. Files are retained; check backups and storage status.'**
+  /// **'The device security key could not open the store data. The store files are still on this device. Check device storage and any available backup.'**
   String get m5DatabaseUnlockFailed;
 
   /// M5 printer, alerts or backup interface: m5EncryptedExportFailed.
@@ -7907,7 +8003,7 @@ abstract class AppLocalizations {
   /// M5 printer, alerts or backup interface: m5DatabaseInUse.
   ///
   /// In en, this message translates to:
-  /// **'Database is still in use. Wait for other operations to finish, then retry.'**
+  /// **'Store data is still in use. Wait for other tasks to finish, then try again.'**
   String get m5DatabaseInUse;
 
   /// M5 printer, alerts or backup interface: m5PrintSending.
@@ -8051,7 +8147,7 @@ abstract class AppLocalizations {
   /// M5 printer, alerts or backup interface: m5DatabaseNewerSchema.
   ///
   /// In en, this message translates to:
-  /// **'This database requires a newer app version. Use a compatible version; data was not replaced.'**
+  /// **'This store data requires a newer version of SkyBee. Your store data was not replaced.'**
   String get m5DatabaseNewerSchema;
 
   /// M5 printer, alerts or backup interface: m5CopyWarning.
@@ -10955,7 +11051,7 @@ abstract class AppLocalizations {
   /// Stocktake message: Completed stocktake · snapshot saved
   ///
   /// In en, this message translates to:
-  /// **'Completed stocktake · snapshot saved'**
+  /// **'Stock count saved'**
   String get m53StocktakePosted;
 
   /// Stocktake message: System stock at baseline
@@ -11669,7 +11765,7 @@ abstract class AppLocalizations {
   /// Supplier finance: Void invoice
   ///
   /// In en, this message translates to:
-  /// **'Void invoice'**
+  /// **'Cancel invoice'**
   String get m53SupplierInvoiceVoid;
 
   /// Supplier finance: Amend due date with reason
@@ -11687,7 +11783,7 @@ abstract class AppLocalizations {
   /// Supplier finance: Reverse payment
   ///
   /// In en, this message translates to:
-  /// **'Reverse payment'**
+  /// **'Cancel supplier payment'**
   String get m53SupplierReversePayment;
 
   /// Supplier finance: Payment reversed
@@ -12767,7 +12863,7 @@ abstract class AppLocalizations {
   /// M5.3 receipt policy. English meaning: The receipt policy requires a database upgrade.
   ///
   /// In en, this message translates to:
-  /// **'The receipt policy requires a database upgrade.'**
+  /// **'Update SkyBee to configure receipt rules.'**
   String get m53ReceiptPolicyUnavailable;
 
   /// M5.3 receipt policy. English meaning: The receipt policy changed. Reload settings before saving.
@@ -14051,7 +14147,7 @@ abstract class AppLocalizations {
   /// Store reset: m53ResetArchivesKept
   ///
   /// In en, this message translates to:
-  /// **'Local and Drive backup archives are kept. Google accounts, device biometric enrollment, and other apps are unchanged. The store returns to initial setup with a new identity and key.'**
+  /// **'Local and Google Drive backups are kept. After deletion, SkyBee returns to store setup.'**
   String get m53ResetArchivesKept;
 
   /// Store reset: m53ResetRecoveryReminder
@@ -14129,7 +14225,7 @@ abstract class AppLocalizations {
   /// Store reset: m53ResetOutcomeCheck
   ///
   /// In en, this message translates to:
-  /// **'Check the deletion outcome before continuing. If it failed before commit, the old store data is retained.'**
+  /// **'SkyBee could not confirm the deletion result. Before continuing, check whether your previous store opens or the setup screen appears.'**
   String get m53ResetOutcomeCheck;
 
   /// Store reset: m53ResetBack
@@ -14153,7 +14249,7 @@ abstract class AppLocalizations {
   /// A recorded upload snapshot cannot be validated; a new explicit backup is required.
   ///
   /// In en, this message translates to:
-  /// **'The saved backup snapshot is missing, changed, or cannot be verified. Start a new backup. The old file is kept.'**
+  /// **'The previous backup is missing, changed, or could not be verified. Create a new backup. Any remaining files are kept.'**
   String get m53BackupResumeInvalid;
 
   /// M5.4 employee access lockout and explicit fresh owner unlock.
@@ -16115,7 +16211,7 @@ abstract class AppLocalizations {
   /// Teks pengaturan tampilan perangkat.
   ///
   /// In en, this message translates to:
-  /// **'View details'**
+  /// **'Example button'**
   String get appearancePreviewAction;
 
   /// Teks pengaturan tampilan perangkat.
@@ -19085,7 +19181,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduledBackupHint.
   ///
   /// In en, this message translates to:
-  /// **'Transactions may wait briefly during the snapshot. Back up when the store is quiet.'**
+  /// **'Checkout may have to wait while a backup is created. Choose a quiet time for the store.'**
   String get scheduledBackupHint;
 
   /// No description provided for @scheduledBackupDeadline.
@@ -19133,7 +19229,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduledBackupSnapshot.
   ///
   /// In en, this message translates to:
-  /// **'The store data snapshot is in progress. Transactions may wait briefly.'**
+  /// **'A store backup is being created. Checkout may wait briefly.'**
   String get scheduledBackupSnapshot;
 
   /// No description provided for @scheduledBackupFinishing.
@@ -19145,7 +19241,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduledBackupCheckoutWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for the backup snapshot. Your transaction will continue when the database is available.'**
+  /// **'Waiting for the store backup…'**
   String get scheduledBackupCheckoutWaiting;
 
   /// No description provided for @scheduledBackupSettings.

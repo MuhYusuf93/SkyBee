@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
+import '../../../app/theme.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/presentation/form_exit_guard.dart';
@@ -101,6 +102,7 @@ class _CorrectionBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<CorrectionFormProvider>();
+    final action = state.sale ? 'm4CancelSale' : 'm4CancelPayment';
     return FormExitGuard(
       dirty:
           state.reason.text.isNotEmpty ||
@@ -115,15 +117,17 @@ class _CorrectionBody extends StatelessWidget {
       busy: state.busy,
       child: ProtectedDialog(
         child: AlertDialog(
-          title: Text(
-            tr(context, state.sale ? 'm4CancelSale' : 'm4CancelPayment'),
-          ),
+          title: Text(tr(context, action)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(tr(context, 'm4CorrectionNotice')),
-                Text(state.id.value),
+                Text(
+                  tr(
+                    context,
+                    state.sale ? 'm4CorrectionNotice' : 'salePaymentUndoNotice',
+                  ),
+                ),
                 ManagedTextField(
                   controller: state.reason,
                   enabled: !state.busy,
@@ -165,6 +169,7 @@ class _CorrectionBody extends StatelessWidget {
               child: Text(tr(context, 'cancel')),
             ),
             FilledButton(
+              style: destructiveButtonStyle(context),
               onPressed: state.busy
                   ? null
                   : () async {
@@ -216,9 +221,7 @@ class _CorrectionBody extends StatelessWidget {
                         state.prepare(false);
                       }
                     },
-              child: Text(
-                tr(context, state.saving ? 'loading' : 'm4ConfirmCancellation'),
-              ),
+              child: Text(tr(context, state.busy ? 'loading' : action)),
             ),
           ],
         ),

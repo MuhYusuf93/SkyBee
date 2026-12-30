@@ -38,7 +38,9 @@ void m572SearchSuite(
     maximumPriceMinor: 15000,
     currencyCode: 'IDR',
   );
-  Finder tile(EntityId id) => find.byKey(ValueKey(id));
+  Finder tile(EntityId id) => find.byWidgetPredicate(
+    (widget) => widget is ListTile && widget.key == ValueKey(id),
+  );
 
   Future<void> wait(
     WidgetTester tester,

@@ -142,6 +142,7 @@ class _SupplierReturnScreenState extends State<SupplierReturnScreen> {
     if (!await confirmSupplierFact(
           context,
           tr(context, 'm53ReturnUndoHelp'),
+          destructiveAction: 'm53ReturnUndo',
           capability: ManagementCapability.inventory,
         ) ||
         !mounted) {
@@ -442,6 +443,8 @@ class _SupplierReturnScreenState extends State<SupplierReturnScreen> {
                                       if (await confirmSupplierFact(
                                             context,
                                             tr(context, 'm53ReturnCancelHelp'),
+                                            destructiveAction:
+                                                'm53ReturnCancel',
                                             capability:
                                                 ManagementCapability.inventory,
                                           ) &&

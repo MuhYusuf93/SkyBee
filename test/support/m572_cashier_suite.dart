@@ -385,7 +385,14 @@ void m572CashierMenuSuite(
                 find.byKey(const ValueKey('cashier-sale-returns')),
                 returns ? findsOneWidget : findsNothing,
               );
-              viewport.position.jumpTo(0);
+              tester
+                  .state<NestedScrollViewState>(
+                    find.byKey(const ValueKey('cashier-header-viewport')),
+                  )
+                  .outerController
+                  .jumpTo(0);
+              await settle();
+              expectSync(more.hitTestable(), findsOneWidget);
               final cart = tester.element(more).read<CartProvider>().snapshot!;
               expectSync(cart.lines, hasLength(populated ? 1 : 0));
               for (final (key, route) in [

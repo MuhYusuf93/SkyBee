@@ -45,13 +45,15 @@ Future<List<String>?> _form(
   List<_Field> fields, {
   List<String> summary = const [],
   bool analytics = false,
+  String? destructiveAction,
 }) async {
   final payroll = context.read<AppServices>().payroll;
   final grant = payroll.grant;
   final form = await showManagedDialog<List<String>>(
     context: context,
-    builder: (_) =>
-        ProtectedDialog(child: _PayrollDialog(title, fields, summary)),
+    builder: (_) => ProtectedDialog(
+      child: _PayrollDialog(title, fields, summary, destructiveAction),
+    ),
   );
   if (form == null || !context.mounted) return null;
   if (analytics) {
@@ -63,10 +65,16 @@ Future<List<String>?> _form(
 }
 
 class _PayrollDialog extends StatefulWidget {
-  const _PayrollDialog(this.title, this.fields, this.summary);
+  const _PayrollDialog(
+    this.title,
+    this.fields,
+    this.summary,
+    this.destructiveAction,
+  );
   final String title;
   final List<_Field> fields;
   final List<String> summary;
+  final String? destructiveAction;
   @override
   State<_PayrollDialog> createState() => _PayrollDialogState();
 }
@@ -168,11 +176,14 @@ class _PayrollDialogState extends State<_PayrollDialog> {
       ),
       if (widget.fields.isNotEmpty)
         FilledButton(
+          style: widget.destructiveAction == null
+              ? null
+              : destructiveButtonStyle(context),
           onPressed: () => Navigator.pop(
             context,
             _values.map((c) => c.text.trim()).toList(),
           ),
-          child: Text(tr(context, 'save')),
+          child: Text(tr(context, widget.destructiveAction ?? 'save')),
         ),
     ],
   );

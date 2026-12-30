@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../l10n/localization.dart';
 import '../../management/domain/management_role.dart';
@@ -57,6 +58,7 @@ Future<bool> confirmSupplierFact(
   BuildContext context,
   String message, {
   ManagementCapability capability = ManagementCapability.owner,
+  String? destructiveAction,
 }) async =>
     await showManagedDialog<bool>(
       context: context,
@@ -72,8 +74,11 @@ Future<bool> confirmSupplierFact(
               child: Text(tr(context, 'cancel')),
             ),
             FilledButton(
+              style: destructiveAction == null
+                  ? null
+                  : destructiveButtonStyle(dialog),
               onPressed: () => Navigator.pop(dialog, true),
-              child: Text(tr(context, 'm5Confirm')),
+              child: Text(tr(dialog, destructiveAction ?? 'm5Confirm')),
             ),
           ],
         ),

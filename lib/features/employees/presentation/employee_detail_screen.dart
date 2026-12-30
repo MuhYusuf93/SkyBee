@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/presentation/load_failure.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
@@ -449,13 +450,12 @@ class _TimelineState extends State<_Timeline> {
             const SizedBox(height: 12),
           ],
         ),
-      if (_busy) const LinearProgressIndicator(),
-      if (_error case final error?) Text(tr(context, error)),
-      if (_next != null || _error != null)
-        TextButton(
-          onPressed: _busy ? null : _load,
-          child: Text(tr(context, 'employeeMore')),
-        ),
+      if (_busy)
+        LinearProgressIndicator(semanticsLabel: tr(context, 'loading')),
+      if (_error case final error?)
+        LoadFailure(message: tr(context, error), onAction: _busy ? null : _load)
+      else if (_next != null && !_busy)
+        TextButton(onPressed: _load, child: Text(tr(context, 'employeeMore'))),
     ],
   );
 }

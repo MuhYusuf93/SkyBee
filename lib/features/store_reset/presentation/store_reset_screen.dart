@@ -142,7 +142,31 @@ class _StoreResetScreenState extends State<StoreResetScreen> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               const SizedBox(height: 16),
-              Text(tr(context, 'm53ResetArchivesKept')),
+              Row(
+                children: [
+                  Expanded(child: Text(tr(context, 'm53ResetArchivesKept'))),
+                  IconButton(
+                    tooltip: tr(context, 'resetDeviceScopeTitle'),
+                    icon: const Icon(Icons.info_outline),
+                    onPressed: () => showManagedDialog<void>(
+                      context: context,
+                      builder: (dialog) => ProtectedDialog(
+                        child: AlertDialog(
+                          scrollable: true,
+                          title: Text(tr(dialog, 'resetDeviceScopeTitle')),
+                          content: Text(tr(dialog, 'resetDeviceScopeHelp')),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialog),
+                              child: Text(tr(dialog, 'close')),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
               Text(tr(context, 'm53ResetRecoveryReminder')),
               if (busy) const LinearProgressIndicator(),

@@ -1,5 +1,21 @@
 # Matriks persyaratan
 
+## Penyempurnaan penutup M5.6.1 · OPEN
+
+| Temuan | Kontrak penerimaan |
+| --- | --- |
+| 9.1 | Pesan ID/EN mengikuti fakta proses, risiko dan tindakan berikutnya. |
+| 9.2 | Konfirmasi pembalikan atau penghapusan berisiko memakai label tindakan spesifik dan warna semantik. |
+| 9.3 | Riwayat membedakan gagal, belum memuat, kosong, filter dan gagal halaman berikutnya. |
+| 9.4 | Pemulihan jurnal dan kasbon memakai pembacaan baru atau kembali ke daftar sesuai penyebab. |
+| 9.5 | Status stok terlihat pada label ringkas tanpa mengubah fakta bisnis. |
+| 9.6 | Bukti lintas modul, aksesibilitas otomatis dan kinerja sebanding pada tiga perangkat. TalkBack fisik **DEFERRED**. |
+| Tambahan 1 | Header Kasir mengikuti gulir keranjang sampai tersembunyi dan terbuka kembali di ujung atas. Pencarian, kamera, filter dan bayar tetap terjangkau sesuai keadaan fokus dan alur. |
+| Tambahan 2 | Ketukan atau aktivasi keyboard pada histori Pengaturan toko mengisi kueri dan menampilkan hasil, dengan penghapusan histori tetap tersedia. ID/EN dan 10 variasi tema diuji. |
+| Tambahan 3 | Pratinjau Tampilan menampilkan Contoh tombol / Example button dengan mode, palet dan font draft, tanpa aksi dan peran semantik tombol. |
+
+[Matriks implementasi dan bukti](M561_FINAL_REFINEMENT.md).
+
 ## M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED
 
 | ID | Kontrak | Bukti dan gerbang |

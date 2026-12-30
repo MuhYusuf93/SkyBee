@@ -71,6 +71,33 @@ final class PagedController<T, C, F> extends ChangeNotifier {
     }
   }
 
+  /// Replace a still-valid view only when its refreshed first page arrives.
+  /// A refresh uses a fresh cursor; an append retry can still reuse its cursor.
+  Future<void> refresh(F filter) async {
+    if (_disposed) return;
+    final generation = ++_generation;
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final page = await _load(filter, null);
+      if (_disposed || generation != _generation) return;
+      _filter = filter;
+      _pages
+        ..clear()
+        ..add(page);
+      _cursor = page.nextCursor;
+      _hasMore = page.hasMore;
+    } catch (_) {
+      if (!_disposed && generation == _generation) _error = 'listLoadFailed';
+    } finally {
+      if (!_disposed && generation == _generation) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;

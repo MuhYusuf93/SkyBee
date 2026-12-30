@@ -19,6 +19,7 @@
 - Gunakan sistem desain terpusat, lima palet dan warna semantik yang independen. Ikuti panduan bahasa ID/EN, hierarki, disclosure, status, aksesibilitas, umpan balik dan interaksi aman. Catat alasan, dampak, bukti dan keputusan setiap penyimpangan. Minta persetujuan Pemilik untuk penyimpangan material.
 - Alur normal `.skybee` mengikuti standar pengguna produksi. Batasi galeri dokumentasi dan diagnostik ke akses khusus yang disetujui. Isolasi seed otomatis, fault injection dan uji destruktif pada paket integrasi sesuai aturan perangkat. Jangan menyisipkan label atau output fixture ke antarmuka normal.
 - Sertakan bagian **Kepatuhan UI/UX** dalam penerimaan setiap pekerjaan yang memengaruhi UI. Tentukan kombinasi palet, mode, bahasa, state, jalur, aksesibilitas dan regresi berdasarkan dampak, tambah uji terulang bila diperlukan dan simpan bukti tampilan aktual. Pertahankan status OPEN selama gerbang wajib belum lulus. Perubahan tanpa dampak UI cukup mencatat alasan gerbang visual tidak berlaku.
+- TalkBack fisik **DEFERRED** atas keputusan Pemilik. Jangan meminta atau mengubah aktivasi maupun konfigurasi TalkBack pada perangkat, termasuk lewat ADB. TalkBack fisik bukan gerbang M5.6.1 atau M5.18. Pemilik akan menentukan pekerjaan khusus tanpa jadwal atau nomor saat ini. Pertahankan uji aksesibilitas otomatis serta tiga perangkat.
 
 ## Batas arsitektur
 

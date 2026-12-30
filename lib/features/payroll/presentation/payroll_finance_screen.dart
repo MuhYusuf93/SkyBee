@@ -18,9 +18,8 @@ class _PayrollAdvanceView extends StatefulWidget {
 }
 
 class _PayrollAdvanceViewState extends State<_PayrollAdvanceView> {
-  late final _detail = context.read<AppServices>().payroll.payrollAdvanceDetail(
-    widget.id,
-  );
+  late final _read = context.read<AppServices>().payroll.payrollAdvanceDetail;
+  late var _detail = _read(widget.id);
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -28,11 +27,42 @@ class _PayrollAdvanceViewState extends State<_PayrollAdvanceView> {
     body: FutureBuilder(
       future: _detail,
       builder: (context, result) {
-        if (result.hasError) {
-          return _contents([Text(tr(context, safeError(result.error!)))]);
+        if (result.connectionState != ConnectionState.done) {
+          return Center(
+            child: CircularProgressIndicator(
+              semanticsLabel: tr(context, 'loading'),
+            ),
+          );
         }
-        if (!result.hasData) {
-          return const Center(child: CircularProgressIndicator());
+        if (result.error case final failure?) {
+          final missing =
+              failure is AppError && failure.message == 'payrollInvalid';
+          final retry = canRetryRead(failure, {
+            'payrollInvalid',
+            'payrollChanged',
+            'payrollDisabled',
+            'storeProfileSensitiveNeedsPin',
+            'm53OwnerRequired',
+            'managementSessionLockedEnterPinAgain',
+            'sessionLockedEnterPinAgain',
+          });
+          return _contents([
+            LoadFailure(
+              message: tr(
+                context,
+                missing ? 'payrollAdvanceMissing' : safeError(failure),
+              ),
+              onAction: retry
+                  ? () {
+                      final detail = _read(widget.id);
+                      setState(() {
+                        _detail = detail;
+                      });
+                    }
+                  : () => Navigator.maybePop(context),
+              action: retry ? 'tryAgain' : 'goBack',
+            ),
+          ]);
         }
         final row = result.data!.advance;
         return _contents([

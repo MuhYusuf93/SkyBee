@@ -899,7 +899,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportAmountOutOfRange =>
-      'A total exceeds the supported range for this report. Choose a smaller range when the total is period-based.';
+      'A report total is too large to show. For a total based on dates, try a shorter period.';
 
   @override
   String get stocktakeCauseAllocation =>
@@ -2637,7 +2637,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warehouseNoArchivedProducts => 'No archived products.';
 
   @override
+  String get warehouseStockUntracked => 'Stock is not tracked';
+
+  @override
   String get noRecordsYet => 'No records yet.';
+
+  @override
+  String get saleHistoryFilteredEmpty => 'No transactions match these filters.';
+
+  @override
+  String get memberHistoryPeriodEmpty => 'No member activity in this period.';
+
+  @override
+  String get financeJournalFilteredEmpty =>
+      'No journal entries match these filters.';
+
+  @override
+  String get payrollAdvanceMissing =>
+      'This employee advance could not be found.';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get backupSimpleFileAccess =>
+      'Anyone with a new Simple Backup file can open its store data.';
+
+  @override
+  String get salePaymentUndoNotice =>
+      'Cancelling the payment reverses its records and updates the outstanding balance. The original payment remains in history.';
+
+  @override
+  String get supplierInvoiceVoidNotice =>
+      'This invoice will be cancelled and removed from the outstanding balance. The original invoice stays in history.';
+
+  @override
+  String get supplierPaymentUndoNotice =>
+      'This reversal corrects the payment and updates the outstanding invoice balance. The original payment stays in history.';
+
+  @override
+  String get payrollCancelDraftAction => 'Cancel draft payslip';
+
+  @override
+  String get payrollReversePaymentAction => 'Reverse wage payment';
+
+  @override
+  String get payrollCancelDraftNotice =>
+      'This draft will be cancelled. Its history will be kept.';
+
+  @override
+  String get payrollReverseNotice =>
+      'SkyBee records the reversal and keeps the original in history.';
+
+  @override
+  String get resetDeviceScopeHelp =>
+      'Deleting the store does not change Google accounts, device biometrics, or other apps.';
+
+  @override
+  String get resetDeviceScopeTitle => 'What stays on this device';
 
   @override
   String get noHistoryYet => 'No history yet.';
@@ -3369,7 +3426,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnRefundAfterSave => 'Refund owed after saving';
 
   @override
-  String get checkoutWaitingDatabase => 'Waiting for database access…';
+  String get checkoutWaitingDatabase => 'Waiting for another task to finish…';
 
   @override
   String get checkoutSavingTender => 'Saving payment input…';
@@ -3839,7 +3896,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m4CorrectionNotice =>
-      'A correction adds reversal records and keeps the original transaction. Full sale cancellation is refused while a later repayment remains active.';
+      'Cancelling this sale reverses its records and keeps the original in history. Cancel any later repayments for this sale first.';
 
   @override
   String get m4ConfirmCancellation => 'Confirm cancellation';
@@ -3886,7 +3943,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m4AggregateTooLarge =>
-      'The report total exceeds the database integer limit. Choose a smaller period or filter.';
+      'The report total is too large to process. Choose a shorter period or narrow the filters.';
 
   @override
   String get m4LaterFeatures =>
@@ -4298,15 +4355,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m5DatabaseKeyMissing =>
-      'Installation database key is missing. Files are retained; no empty database was created. Use a verified backup on another installation or investigate key recovery.';
+      'The security key for opening the store data could not be found. SkyBee has not created a new store. If you have a verified backup, restore it in a separate installation.';
 
   @override
   String get m5DatabaseKeyUnavailable =>
-      'Keystore could not unlock the database key. Existing files are retained.';
+      'This device could not unlock the security key for the store data. SkyBee has not created a new store.';
 
   @override
   String get m5DatabaseUnlockFailed =>
-      'Database could not be opened with the installation key. Files are retained; check backups and storage status.';
+      'The device security key could not open the store data. The store files are still on this device. Check device storage and any available backup.';
 
   @override
   String get m5EncryptedExportFailed =>
@@ -4314,7 +4371,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m5DatabaseInUse =>
-      'Database is still in use. Wait for other operations to finish, then retry.';
+      'Store data is still in use. Wait for other tasks to finish, then try again.';
 
   @override
   String get m5PrintSending => 'Sending print data';
@@ -4389,7 +4446,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m5DatabaseNewerSchema =>
-      'This database requires a newer app version. Use a compatible version; data was not replaced.';
+      'This store data requires a newer version of SkyBee. Your store data was not replaced.';
 
   @override
   String get m5CopyWarning =>
@@ -6049,7 +6106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m53StocktakeDraft => 'Saved draft · stock unchanged';
 
   @override
-  String get m53StocktakePosted => 'Completed stocktake · snapshot saved';
+  String get m53StocktakePosted => 'Stock count saved';
 
   @override
   String get m53StocktakeSystem => 'System stock at baseline';
@@ -6457,7 +6514,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m53SupplierOverdue => 'Past due';
 
   @override
-  String get m53SupplierInvoiceVoid => 'Void invoice';
+  String get m53SupplierInvoiceVoid => 'Cancel invoice';
 
   @override
   String get m53SupplierAmendDue => 'Amend due date with reason';
@@ -6466,7 +6523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m53SupplierPayments => 'Payment history';
 
   @override
-  String get m53SupplierReversePayment => 'Reverse payment';
+  String get m53SupplierReversePayment => 'Cancel supplier payment';
 
   @override
   String get m53SupplierPaymentReversedLabel => 'Payment reversed';
@@ -7077,7 +7134,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m53ReceiptPolicyUnavailable =>
-      'The receipt policy requires a database upgrade.';
+      'Update SkyBee to configure receipt rules.';
 
   @override
   String get m53ReceiptPolicyChanged =>
@@ -7771,7 +7828,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m53ResetArchivesKept =>
-      'Local and Drive backup archives are kept. Google accounts, device biometric enrollment, and other apps are unchanged. The store returns to initial setup with a new identity and key.';
+      'Local and Google Drive backups are kept. After deletion, SkyBee returns to store setup.';
 
   @override
   String get m53ResetRecoveryReminder =>
@@ -7820,7 +7877,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m53ResetOutcomeCheck =>
-      'Check the deletion outcome before continuing. If it failed before commit, the old store data is retained.';
+      'SkyBee could not confirm the deletion result. Before continuing, check whether your previous store opens or the setup screen appears.';
 
   @override
   String get m53ResetBack => 'Back';
@@ -7833,7 +7890,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m53BackupResumeInvalid =>
-      'The saved backup snapshot is missing, changed, or cannot be verified. Start a new backup. The old file is kept.';
+      'The previous backup is missing, changed, or could not be verified. Create a new backup. Any remaining files are kept.';
 
   @override
   String get m54EmployeeHardLocked =>
@@ -8935,7 +8992,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearancePaletteRoyalIndigo => 'Royal Indigo';
 
   @override
-  String get appearancePreviewAction => 'View details';
+  String get appearancePreviewAction => 'Example button';
 
   @override
   String get appearancePreviewReady => 'Ready';
@@ -10555,7 +10612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduledBackupHint =>
-      'Transactions may wait briefly during the snapshot. Back up when the store is quiet.';
+      'Checkout may have to wait while a backup is created. Choose a quiet time for the store.';
 
   @override
   String scheduledBackupDeadline(String time) {
@@ -10587,15 +10644,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduledBackupSnapshot =>
-      'The store data snapshot is in progress. Transactions may wait briefly.';
+      'A store backup is being created. Checkout may wait briefly.';
 
   @override
   String get scheduledBackupFinishing =>
       'Verifying or uploading the encrypted backup.';
 
   @override
-  String get scheduledBackupCheckoutWaiting =>
-      'Waiting for the backup snapshot. Your transaction will continue when the database is available.';
+  String get scheduledBackupCheckoutWaiting => 'Waiting for the store backup…';
 
   @override
   String get scheduledBackupSettings => 'Automatic backup schedule';

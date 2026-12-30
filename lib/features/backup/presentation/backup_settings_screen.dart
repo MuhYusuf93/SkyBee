@@ -752,6 +752,8 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
             child: Text(tr(context, 'm572ReviewPortableSimple')),
           ),
         ],
+        if (active == BackupMode.simple)
+          Text(tr(context, 'backupSimpleFileAccess')),
       ],
       key: const ValueKey('backup-active-mode-card'),
       background: active == BackupMode.simple

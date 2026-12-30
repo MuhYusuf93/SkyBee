@@ -894,7 +894,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reportAmountOutOfRange =>
-      'Total melampaui rentang yang didukung laporan ini. Pilih periode lebih pendek untuk total berbasis periode.';
+      'Ada nilai laporan yang terlalu besar untuk ditampilkan. Jika nilai dihitung berdasarkan tanggal, coba pilih periode yang lebih pendek.';
 
   @override
   String get stocktakeCauseAllocation =>
@@ -2642,7 +2642,66 @@ class AppLocalizationsId extends AppLocalizations {
   String get warehouseNoArchivedProducts => 'Belum ada barang yang diarsipkan.';
 
   @override
+  String get warehouseStockUntracked => 'Stok tidak dilacak';
+
+  @override
   String get noRecordsYet => 'Belum ada data.';
+
+  @override
+  String get saleHistoryFilteredEmpty =>
+      'Tidak ada transaksi yang sesuai dengan filter.';
+
+  @override
+  String get memberHistoryPeriodEmpty =>
+      'Tidak ada aktivitas member pada periode ini.';
+
+  @override
+  String get financeJournalFilteredEmpty =>
+      'Tidak ada catatan keuangan yang sesuai dengan filter.';
+
+  @override
+  String get payrollAdvanceMissing =>
+      'Catatan kasbon karyawan ini tidak ditemukan.';
+
+  @override
+  String get goBack => 'Kembali';
+
+  @override
+  String get backupSimpleFileAccess =>
+      'Siapa pun yang memiliki berkas Backup Sederhana baru dapat membuka data toko di dalamnya.';
+
+  @override
+  String get salePaymentUndoNotice =>
+      'Pembatalan mengoreksi catatan pembayaran dan memperbarui sisa kasbon. Riwayat pembayaran asli tetap tersimpan.';
+
+  @override
+  String get supplierInvoiceVoidNotice =>
+      'Tagihan ini akan dibatalkan dan dikeluarkan dari saldo yang terutang. Riwayat tagihan tetap tersimpan.';
+
+  @override
+  String get supplierPaymentUndoNotice =>
+      'Pembatalan ini mengoreksi pembayaran dan memperbarui sisa tagihan. Riwayat pembayaran tetap tersimpan.';
+
+  @override
+  String get payrollCancelDraftAction => 'Batalkan draf slip';
+
+  @override
+  String get payrollReversePaymentAction => 'Batalkan pembayaran gaji';
+
+  @override
+  String get payrollCancelDraftNotice =>
+      'Draf ini akan dibatalkan. Riwayat slip tetap tersimpan.';
+
+  @override
+  String get payrollReverseNotice =>
+      'SkyBee mencatat pembalikan dan mempertahankan catatan asli dalam riwayat.';
+
+  @override
+  String get resetDeviceScopeHelp =>
+      'Penghapusan toko tidak mengubah akun Google, biometrik perangkat, atau aplikasi lain.';
+
+  @override
+  String get resetDeviceScopeTitle => 'Yang tetap ada di perangkat';
 
   @override
   String get noHistoryYet => 'Belum ada riwayat.';
@@ -3377,7 +3436,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Pengembalian dana yang harus dibayar setelah disimpan';
 
   @override
-  String get checkoutWaitingDatabase => 'Menunggu akses database…';
+  String get checkoutWaitingDatabase => 'Menunggu proses lain selesai…';
 
   @override
   String get checkoutSavingTender => 'Menyimpan masukan pembayaran…';
@@ -3851,7 +3910,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m4CorrectionNotice =>
-      'Koreksi menambah catatan pembalik tanpa menghapus transaksi asli. Pembatalan penjualan penuh tidak diizinkan selama ada pelunasan lanjutan yang masih aktif.';
+      'Pembatalan mengoreksi catatan penjualan. Riwayat asli tetap tersimpan. Jika ada pelunasan kasbon sesudah penjualan ini, batalkan pelunasan tersebut terlebih dahulu.';
 
   @override
   String get m4ConfirmCancellation => 'Konfirmasi pembatalan';
@@ -3898,7 +3957,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m4AggregateTooLarge =>
-      'Total laporan melebihi batas integer database. Pilih periode atau filter yang lebih kecil.';
+      'Nilai laporan terlalu besar untuk diproses. Pilih periode yang lebih pendek atau persempit filter.';
 
   @override
   String get m4LaterFeatures =>
@@ -4313,15 +4372,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m5DatabaseKeyMissing =>
-      'Key database instalasi tidak ditemukan. Berkas dipertahankan; tidak dibuat database kosong. Gunakan salinan backup terverifikasi pada instalasi lain atau periksa pemulihan key.';
+      'Kunci keamanan untuk membuka data toko tidak ditemukan. SkyBee belum membuat toko baru. Jika memiliki cadangan yang sudah diperiksa, pulihkan di pemasangan lain.';
 
   @override
   String get m5DatabaseKeyUnavailable =>
-      'Keystore tidak dapat membuka key database. Berkas tetap dipertahankan.';
+      'Perangkat tidak dapat membuka kunci keamanan data toko. SkyBee belum membuat toko baru.';
 
   @override
   String get m5DatabaseUnlockFailed =>
-      'Database tidak dapat dibuka dengan key instalasi. Berkas tetap dipertahankan; periksa backup dan status penyimpanan.';
+      'Data toko tidak dapat dibuka dengan kunci keamanan perangkat. Berkas toko masih ada. Periksa penyimpanan perangkat dan cadangan yang tersedia.';
 
   @override
   String get m5EncryptedExportFailed =>
@@ -4329,7 +4388,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m5DatabaseInUse =>
-      'Database masih digunakan. Tunggu operasi lain selesai lalu coba kembali.';
+      'Data toko masih digunakan. Tunggu proses lain selesai, lalu coba lagi.';
 
   @override
   String get m5PrintSending => 'Sedang mengirim data cetak';
@@ -4404,7 +4463,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m5DatabaseNewerSchema =>
-      'Database berasal dari versi aplikasi lebih baru. Gunakan versi yang sesuai; data tidak diganti.';
+      'Data toko ini memerlukan versi SkyBee yang lebih baru. Data toko tidak diganti.';
 
   @override
   String get m5CopyWarning =>
@@ -6062,7 +6121,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m53StocktakeDraft => 'Draft tersimpan · stok belum berubah';
 
   @override
-  String get m53StocktakePosted => 'Opname selesai · snapshot tersimpan';
+  String get m53StocktakePosted => 'Hasil opname tersimpan';
 
   @override
   String get m53StocktakeSystem => 'Stok sistem saat baseline';
@@ -6481,7 +6540,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m53SupplierPayments => 'Riwayat pembayaran';
 
   @override
-  String get m53SupplierReversePayment => 'Balik pembayaran';
+  String get m53SupplierReversePayment => 'Batalkan pembayaran supplier';
 
   @override
   String get m53SupplierPaymentReversedLabel => 'Pembayaran sudah dibalik';
@@ -7093,7 +7152,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m53ReceiptPolicyUnavailable =>
-      'Kebijakan struk memerlukan pembaruan database.';
+      'Perbarui SkyBee untuk mengatur kebijakan struk.';
 
   @override
   String get m53ReceiptPolicyChanged =>
@@ -7797,7 +7856,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m53ResetArchivesKept =>
-      'Arsip cadangan lokal dan Drive tetap disimpan. Akun Google, biometrik perangkat, dan aplikasi lain tidak dihapus. Toko akan kembali ke penyiapan awal dengan identitas dan kunci baru.';
+      'Cadangan lokal dan Google Drive tetap tersedia. Setelah data dihapus, SkyBee kembali ke penyiapan toko.';
 
   @override
   String get m53ResetRecoveryReminder =>
@@ -7846,7 +7905,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m53ResetOutcomeCheck =>
-      'Periksa hasil penghapusan sebelum melanjutkan. Bila gagal sebelum commit, data toko lama tetap dipertahankan.';
+      'Hasil penghapusan belum dapat dipastikan. Periksa apakah toko lama masih terbuka atau penyiapan toko ditampilkan sebelum melanjutkan.';
 
   @override
   String get m53ResetBack => 'Kembali';
@@ -7859,7 +7918,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m53BackupResumeInvalid =>
-      'Snapshot cadangan tersimpan hilang, berubah, atau tidak dapat diverifikasi. Buat cadangan baru. Berkas lama tetap disimpan.';
+      'Cadangan yang sebelumnya dibuat hilang, berubah, atau tidak dapat diperiksa. Buat cadangan baru. Berkas lama yang masih ada tetap disimpan.';
 
   @override
   String get m54EmployeeHardLocked =>
@@ -8966,7 +9025,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get appearancePaletteRoyalIndigo => 'Royal Indigo';
 
   @override
-  String get appearancePreviewAction => 'Lihat rincian';
+  String get appearancePreviewAction => 'Contoh tombol';
 
   @override
   String get appearancePreviewReady => 'Siap';
@@ -10583,7 +10642,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get scheduledBackupHint =>
-      'Transaksi dapat tertunda sementara selama snapshot. Lakukan backup saat aktivitas toko sedang sepi.';
+      'Pembuatan cadangan dapat membuat pembayaran menunggu. Pilih waktu saat toko sepi.';
 
   @override
   String scheduledBackupDeadline(String time) {
@@ -10615,7 +10674,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get scheduledBackupSnapshot =>
-      'Snapshot data toko sedang dibuat. Transaksi mungkin tertunda sementara.';
+      'Cadangan data toko sedang dibuat. Pembayaran mungkin tertunda sementara.';
 
   @override
   String get scheduledBackupFinishing =>
@@ -10623,7 +10682,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get scheduledBackupCheckoutWaiting =>
-      'Menunggu snapshot backup. Transaksi akan dilanjutkan saat database tersedia.';
+      'Menunggu pembuatan cadangan toko…';
 
   @override
   String get scheduledBackupSettings => 'Jadwal backup otomatis';

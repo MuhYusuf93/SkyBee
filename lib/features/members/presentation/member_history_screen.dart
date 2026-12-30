@@ -181,7 +181,14 @@ class _HistoryBodyState extends State<_HistoryBody> {
                           '${tr(context, 'm54MemberCurrentDebt')} ${moneyLabel(context, page.outstanding, currency: page.currency)}',
                         ),
                         if (page.events.items.isEmpty && !_loading)
-                          Text(tr(context, 'noHistoryYet')),
+                          Text(
+                            tr(
+                              context,
+                              _from == null
+                                  ? 'noHistoryYet'
+                                  : 'memberHistoryPeriodEmpty',
+                            ),
+                          ),
                       ],
                     ],
                   ],

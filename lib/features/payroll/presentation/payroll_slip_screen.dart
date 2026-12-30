@@ -925,9 +925,23 @@ class _SlipViewState extends State<_SlipView> {
 
   Future<void> _reverse(PayrollSlip slip, {_Row? payment}) => _run((app) async {
     final draft = slip.state == PayrollState.draft;
-    final form = await _form(context, draft ? 'cancel' : 'payrollReverse', [
-      _field('payrollReason'),
-    ]);
+    final action = draft
+        ? 'payrollCancelDraftAction'
+        : payment == null
+        ? 'payrollReverse'
+        : 'payrollReversePaymentAction';
+    final form = await _form(
+      context,
+      action,
+      [_field('payrollReason')],
+      destructiveAction: action,
+      summary: [
+        tr(
+          context,
+          draft ? 'payrollCancelDraftNotice' : 'payrollReverseNotice',
+        ),
+      ],
+    );
     if (form == null || !mounted) return;
     final operation = _ids.next().value;
     if (draft) {

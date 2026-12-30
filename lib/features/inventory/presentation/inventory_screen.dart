@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../app/skybee_colors.dart';
+import '../../../core/presentation/load_failure.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/managed_text_field.dart';
 import 'inventory_provider.dart';
@@ -572,10 +573,11 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                 },
               ),
             ),
-            const SizedBox(height: 10),
-            if (state.service.database.schemaVersion >= 56)
+            if (state.service.database.schemaVersion >= 56) ...[
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   OutlinedButton.icon(
                     icon: const Icon(Icons.filter_alt_outlined),
@@ -590,6 +592,8 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                     ),
                 ],
               ),
+            ],
+            const SizedBox(height: 10),
             LayoutBuilder(
               builder: (context, constraints) {
                 if (constraints.maxWidth < 308 ||
@@ -725,16 +729,26 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                     );
                   }
                   final InventoryProduct product = items[index];
+                  final roles = SkyBeeColors.of(context);
                   final warnings = [
                     if (product.referenceExpired)
-                      tr(context, 'm53WarehouseReferenceExpired'),
-                    if (product.lowStock) tr(context, 'lowStock'),
+                      (
+                        tr(context, 'm53WarehouseReferenceExpired'),
+                        roles.warning.ink,
+                      ),
+                    if (product.lowStock)
+                      (tr(context, 'lowStock'), roles.warning.ink),
                     if (product.expired > 0)
-                      AppLocalizations.of(
-                        context,
-                      )!.expiredUnits(product.expired),
-                    if (product.undated > 0) tr(context, 'dateNotRecorded'),
-                    if (product.nearExpiry > 0) tr(context, 'expiringSoon'),
+                      (
+                        AppLocalizations.of(
+                          context,
+                        )!.expiredUnits(product.expired),
+                        roles.danger.ink,
+                      ),
+                    if (product.undated > 0)
+                      (tr(context, 'dateNotRecorded'), roles.information.ink),
+                    if (product.nearExpiry > 0)
+                      (tr(context, 'expiringSoon'), roles.warning.ink),
                   ];
                   final attrs = product.attributes;
                   final size = attrs.sizeMilli == null
@@ -742,7 +756,7 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                       : '${attrs.sizeText(Localizations.localeOf(context).languageCode)} ${attrs.unit}';
                   final stock = product.stockTracked
                       ? '${tr(context, 'm56Saleable')} ${product.saleable} ${product.baseUnit}'
-                      : tr(context, 'm52Untracked');
+                      : tr(context, 'warehouseStockUntracked');
                   return Card(
                     margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                     clipBehavior: Clip.antiAlias,
@@ -755,19 +769,25 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                         product.displayName,
                         style: theme.textTheme.titleMedium,
                       ),
-                      subtitle: Text(
-                        [
-                              ?size,
-                              operationalMoneyLabel(
-                                context,
-                                product.priceMinor,
+                      subtitle: Text.rich(
+                        TextSpan(
+                          text: [
+                            ?size,
+                            operationalMoneyLabel(context, product.priceMinor),
+                            stock,
+                            if (product.isDeleted) tr(context, 'archive'),
+                          ].join(' · '),
+                          children: [
+                            for (final (index, (label, color))
+                                in warnings.indexed) ...[
+                              TextSpan(text: index == 0 ? '\n' : ' · '),
+                              TextSpan(
+                                text: label,
+                                style: TextStyle(color: color),
                               ),
-                              stock,
-                              if (product.isDeleted) tr(context, 'archive'),
-                            ].join(' · ') +
-                            (warnings.isEmpty
-                                ? ''
-                                : '\n${warnings.join(' · ')}'),
+                            ],
+                          ],
+                        ),
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openProduct(product),
@@ -785,22 +805,9 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        liveRegion: true,
-                        child: SkyBeeStatus(
-                          label: message(context, error),
-                          colors: SkyBeeColors.of(context).danger,
-                          icon: Icons.error_outline,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: paging.loadMore,
-                        child: Text(tr(context, 'tryAgain')),
-                      ),
-                    ],
+                  child: LoadFailure(
+                    message: message(context, error),
+                    onAction: paging.loadMore,
                   ),
                 ),
               ),

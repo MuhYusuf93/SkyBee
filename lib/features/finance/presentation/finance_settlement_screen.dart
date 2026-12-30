@@ -1160,7 +1160,8 @@ Future<String?> _payoutReason(BuildContext context) async {
                 Navigator.pop(context, reason.text.trim());
               }
             },
-            child: Text(tr(context, 'financeManualProceed')),
+            style: destructiveButtonStyle(context),
+            child: Text(tr(context, 'financePayoutReverse')),
           ),
         ],
       ),
@@ -1187,6 +1188,7 @@ class _PayoutDetailState extends State<_PayoutDetail> {
   Object? error;
 
   Future<void> _reverse() async {
+    if (busy) return;
     final app = context.read<AppServices>();
     final generation = app.database.generation;
     setState(() {

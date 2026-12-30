@@ -168,30 +168,29 @@ class _SupplierInvoiceScreenState extends State<SupplierInvoiceScreen> {
     });
   }
 
-  Future<void> voidInvoice() async {
+  Future<void> voidInvoice() => run(() async {
     if (!await validReason() || !mounted) return;
     final revision = invoice!.revision, note = reason.text;
     if (!await confirmSupplierFact(
           context,
-          '${tr(context, "m53SupplierInvoiceVoid")}\n$note',
+          '${tr(context, "supplierInvoiceVoidNotice")}\n$note',
+          destructiveAction: 'm53SupplierInvoiceVoid',
         ) ||
         !mounted) {
       return;
     }
     final key = const IdGenerator().next().value;
-    await run(() async {
-      await context.read<AppServices>().suppliers.voidInvoice(
-        widget.id,
-        revision,
-        reason: note,
-        operationKey: key,
-      );
-      reason.clear();
-      await refresh();
-    });
-  }
+    await context.read<AppServices>().suppliers.voidInvoice(
+      widget.id,
+      revision,
+      reason: note,
+      operationKey: key,
+    );
+    reason.clear();
+    await refresh();
+  });
 
-  Future<void> reverse(Map<String, Object?> payment) async {
+  Future<void> reverse(Map<String, Object?> payment) => run(() async {
     if (!await validReason() || !mounted) return;
     final revision = invoice!.revision,
         note = reason.text,
@@ -220,25 +219,24 @@ class _SupplierInvoiceScreenState extends State<SupplierInvoiceScreen> {
     }
     if (!await confirmSupplierFact(
           context,
-          '${tr(context, "m53SupplierReversePayment")}\n${moneyLabel(context, payment['amount_minor'] as int, currency: invoice!.currency)}\n$note',
+          '${tr(context, "supplierPaymentUndoNotice")}\n${moneyLabel(context, payment['amount_minor'] as int, currency: invoice!.currency)}\n$note',
+          destructiveAction: 'm53SupplierReversePayment',
         ) ||
         !mounted) {
       return;
     }
     final key = const IdGenerator().next().value;
-    await run(() async {
-      await app.suppliers.reversePayment(
-        EntityId(payment['id'] as String),
-        revision,
-        reason: note,
-        operationKey: key,
-        returned: returned,
-        drawerSession: session,
-      );
-      reason.clear();
-      await refresh();
-    });
-  }
+    await app.suppliers.reversePayment(
+      EntityId(payment['id'] as String),
+      revision,
+      reason: note,
+      operationKey: key,
+      returned: returned,
+      drawerSession: session,
+    );
+    reason.clear();
+    await refresh();
+  });
 
   @override
   void dispose() {

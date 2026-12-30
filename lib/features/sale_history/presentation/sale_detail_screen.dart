@@ -6,6 +6,7 @@ import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
+import '../../../core/presentation/load_failure.dart';
 import '../../../l10n/localization.dart';
 import '../../cashier/domain/cashier_models.dart';
 import '../../cashier/presentation/receipt_view.dart';
@@ -89,7 +90,19 @@ class _DetailBody extends StatelessWidget {
           child: Column(
             children: [
               if (state.loading) const LinearProgressIndicator(),
-              if (state.error != null) Text(tr(context, state.error!)),
+              if (state.error case final error?)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: LoadFailure(
+                    message: tr(context, error),
+                    onAction: error == 'm3SaleUnavailable'
+                        ? () => Navigator.maybePop(context)
+                        : state.load,
+                    action: error == 'm3SaleUnavailable'
+                        ? 'goBack'
+                        : 'tryAgain',
+                  ),
+                ),
               if (receipt != null)
                 Expanded(
                   child: ListView(
@@ -132,8 +145,8 @@ class _DetailBody extends StatelessWidget {
                             child: Text(tr(context, 'm53CashSaleAudit')),
                           ),
                           if (!receipt.reversed && receipt.nonCash == null)
-                            FilledButton(
-                              onPressed: state.loading
+                            TextButton(
+                              onPressed: state.loading || state.error != null
                                   ? null
                                   : () => showCorrection(
                                       context,
@@ -148,11 +161,6 @@ class _DetailBody extends StatelessWidget {
                         Text(tr(context, 'm54UseSaleReturn')),
                     ],
                   ),
-                ),
-              if (!state.loading && receipt == null)
-                TextButton(
-                  onPressed: state.load,
-                  child: Text(tr(context, 'tryAgain')),
                 ),
             ],
           ),

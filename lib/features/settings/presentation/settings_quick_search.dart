@@ -40,6 +40,7 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
   final _index = SettingsSearchIndex();
   final _input = TextEditingController();
   final _focus = FocusNode();
+  final _historyFocus = FocusNode(skipTraversal: true, canRequestFocus: false);
   final _resultsScroll = ScrollController();
   late final AppServices _app;
   late final StreamSubscription<int> _authorization;
@@ -62,6 +63,7 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
     super.initState();
     _app = context.read<AppServices>();
     _focus.addListener(_focusChanged);
+    _historyFocus.addListener(_focusChanged);
     _authorization = _app.management.sessionChanges.listen((_) {
       if (!_owner) {
         _clearSession();
@@ -145,6 +147,7 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
     _inline?.remove();
     _input.dispose();
     _focus.dispose();
+    _historyFocus.dispose();
     _resultsScroll.dispose();
     super.dispose();
   }
@@ -224,7 +227,6 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
       for (final value in _history)
         ListTile(
           key: ValueKey('settings-recent-${_history.indexOf(value)}'),
-          dense: true,
           leading: const Icon(Icons.history),
           title: Text(value),
           onTap: () {
@@ -284,9 +286,10 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
     final resultsVisible = query.isNotEmpty && _inline == null;
     final showHistory =
         _owner &&
+        widget.enabled &&
         _inline == null &&
         _input.text.isEmpty &&
-        _focus.hasFocus &&
+        (_focus.hasFocus || _historyFocus.hasFocus) &&
         _history.isNotEmpty;
     return Column(
       children: [
@@ -345,7 +348,14 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
                       Flexible(
                         flex: 2,
                         fit: FlexFit.loose,
-                        child: SingleChildScrollView(child: _suggestions()),
+                        // The TextField's outside-tap handler fires on pointer
+                        // down. History must stay in its tap group until release.
+                        child: TextFieldTapRegion(
+                          child: Focus(
+                            focusNode: _historyFocus,
+                            child: SingleChildScrollView(child: _suggestions()),
+                          ),
+                        ),
                       ),
                     Expanded(child: widget.hierarchy),
                   ],

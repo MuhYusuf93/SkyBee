@@ -1,6 +1,7 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/appearance_scope.dart';
 import 'package:kasir_app/app/skybee_colors.dart';
@@ -136,6 +137,16 @@ Future<void> exerciseDisplayMatrix(
                   : SkyBeeColors.dark)
               .success,
         );
+        final example = find.descendant(
+          of: preview,
+          matching: find.text(
+            language == 'id' ? 'Contoh tombol' : 'Example button',
+          ),
+        );
+        expect(example, findsOneWidget);
+        final data = tester.getSemantics(example).getSemanticsData();
+        expect(data.flagsCollection.isButton, isFalse);
+        expect(data.hasAction(SemanticsAction.tap), isFalse);
         expect(
           tester.takeException(),
           isNull,
@@ -144,6 +155,29 @@ Future<void> exerciseDisplayMatrix(
         await capture?.call(palette, brightness);
       }
     }
+    final example = find.text(
+      language == 'id' ? 'Contoh tombol' : 'Example button',
+    );
+    final originalScale = MediaQuery.textScalerOf(
+      tester.element(example),
+    ).scale(16);
+    await tapVisible(
+      tester,
+      find.byType(DropdownButtonFormField<AppearanceFont>),
+    );
+    final large = find
+        .text(
+          localizedMessage(
+            lookupAppLocalizations(Locale(language)),
+            'appearanceLarge',
+          ),
+        )
+        .last;
+    await tapVisible(tester, large);
+    expect(
+      MediaQuery.textScalerOf(tester.element(example)).scale(16),
+      closeTo(originalScale * 1.15, .01),
+    );
     expect(memory.attempts, 0);
     expect(controller.preferences.palette, AppearancePalette.emerald);
     expect(find.byType(AppearanceScreen), findsOneWidget);

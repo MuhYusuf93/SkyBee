@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/presentation/load_failure.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
@@ -248,6 +249,7 @@ class _SupplierPreparationScreenState extends State<SupplierPreparationScreen> {
     if (!await confirmSupplierFact(
       context,
       tr(context, 'm53ReturnCancelHelp'),
+      destructiveAction: 'm53ReturnCancel',
       capability: _inventory,
     )) {
       return;

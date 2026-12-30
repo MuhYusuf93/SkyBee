@@ -305,11 +305,32 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
             ValueKey('cashier-favorite-${fixtureId(2)}'),
           );
           final draftId = cart.snapshot!.id;
+          // Favorites sit below Quick Search. Dismiss its result panel while
+          // retaining the query that the favorite action must preserve.
+          FocusManager.instance.primaryFocus?.unfocus();
           tester.view.viewInsets = const FakeViewPadding();
-          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
           expectSync(
             find.byKey(const ValueKey('cashier-favorites')),
             findsNothing,
+          );
+          final cartViewport = find.byKey(
+            const ValueKey('cashier-products-viewport'),
+          );
+          await drain(
+            tester,
+            () => cartViewport.hitTestable().evaluate().isNotEmpty,
+          );
+          final basketScroll = find
+              .descendant(of: cartViewport, matching: find.byType(Scrollable))
+              .first;
+          final basketPosition = tester
+              .state<ScrollableState>(basketScroll)
+              .position;
+          await tester.scrollUntilVisible(
+            find.text(tr(context, 'm54CashierFavorites')),
+            72,
+            scrollable: basketScroll,
           );
           await drain(tester, () => favorites.evaluate().isNotEmpty);
           expectSync(
@@ -321,20 +342,15 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
             ),
           );
           for (final quantity in [1, 2]) {
-            final outer = find
-                .descendant(
-                  of: find.byKey(const ValueKey('cashier-products-viewport')),
-                  matching: find.byType(Scrollable),
-                )
-                .first;
-            final position = tester.state<ScrollableState>(outer).position;
             // A cart mutation can resize the footer and recycle the product pane.
             for (
               var step = 0;
               favorite.evaluate().isEmpty && step < 16;
               step++
             ) {
-              position.jumpTo((step * 95.0).clamp(0, position.maxScrollExtent));
+              basketPosition.jumpTo(
+                (step * 95.0).clamp(0, basketPosition.maxScrollExtent),
+              );
               await tester.runAsync(
                 () => Future<void>.delayed(const Duration(milliseconds: 20)),
               );
