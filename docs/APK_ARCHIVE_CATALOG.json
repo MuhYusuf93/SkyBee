@@ -1,7 +1,2484 @@
 {
-  "schema": 1,
+  "schema": 2,
   "scope": "reviewed metadata; last-known offline availability",
   "objects": [
+    {
+      "sha256": "0110ce08637ddb9571164863cf1c05cf29db026746936aa4e26389c4b03bcde4",
+      "size": 163479156,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/integration-r72d.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72e-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5161/native-first-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5161/native-first-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5",
+        "M5.16.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 72,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "0110ce08637ddb9571164863cf1c05cf29db026746936aa4e26389c4b03bcde4",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:18:57.830633+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "0110ce08637ddb9571164863cf1c05cf29db026746936aa4e26389c4b03bcde4",
+      "cloudVerifiedAt": "2026-12-30T20:18:57.830633+00:00"
+    },
+    {
+      "sha256": "04fa7ca9c60189b726c17fe3b6121ea1205c3a316f16422015c758dc2dbfa6f4",
+      "size": 157679220,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/dv-final/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-fixture-scope.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/device-phones/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3",
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "04fa7ca9c60189b726c17fe3b6121ea1205c3a316f16422015c758dc2dbfa6f4",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:25:44.472718+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "04fa7ca9c60189b726c17fe3b6121ea1205c3a316f16422015c758dc2dbfa6f4",
+      "cloudVerifiedAt": "2026-12-30T20:25:44.472718+00:00"
+    },
+    {
+      "sha256": "0661ac57b828008a98d9bfa67cca55370f8695a0f22a5bfb8f75641c5871cb6f",
+      "size": 102317908,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171/dashboard/core-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171/realme-resumed/core-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 82,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "0661ac57b828008a98d9bfa67cca55370f8695a0f22a5bfb8f75641c5871cb6f",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:43:00.681480+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171/dv.json",
+        "docs/evidence/m5171/platforms.json",
+        "docs/evidence/m5171/poco.json",
+        "docs/evidence/m5171/realme.json"
+      ],
+      "cloudObjectId": "0661ac57b828008a98d9bfa67cca55370f8695a0f22a5bfb8f75641c5871cb6f",
+      "cloudVerifiedAt": "2026-12-30T20:43:00.681480+00:00"
+    },
+    {
+      "sha256": "0c3dc2a5910323709a732df47345df8a43134bcd0dd7aa8eacb3e294dc09de02",
+      "size": 47914898,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/picker-dv-assisted-1798050068/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-fixture-dv.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/device-phones/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3",
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "0c3dc2a5910323709a732df47345df8a43134bcd0dd7aa8eacb3e294dc09de02",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:28:11.067109+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "0c3dc2a5910323709a732df47345df8a43134bcd0dd7aa8eacb3e294dc09de02",
+      "cloudVerifiedAt": "2026-12-30T20:28:11.067109+00:00"
+    },
+    {
+      "sha256": "0dcd57581e44bcc6b7cfb541fc1002c30c1c2a5f1e3e528bd85cfc1671c1d5dd",
+      "size": 112475764,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/devices/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/devices/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152/fixture-final.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 65,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "0dcd57581e44bcc6b7cfb541fc1002c30c1c2a5f1e3e528bd85cfc1671c1d5dd",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:25:19.719841+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "0dcd57581e44bcc6b7cfb541fc1002c30c1c2a5f1e3e528bd85cfc1671c1d5dd",
+      "cloudVerifiedAt": "2026-12-30T20:25:19.719841+00:00"
+    },
+    {
+      "sha256": "12da14faf446e7d3224a2e97aaf6aa3de0acb39b905576796e1440ee831d9377",
+      "size": 215776884,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/candidate-debug-final-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/candidate-debug-final-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/candidate-debug-final-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/candidate-profile-final.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 78,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "12da14faf446e7d3224a2e97aaf6aa3de0acb39b905576796e1440ee831d9377",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:23:01.878099+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163-final/profile-dv-78.json",
+        "docs/evidence/m5163-final/profile-poco-78.json",
+        "docs/evidence/m5163-final/profile-realme-78.json"
+      ],
+      "cloudObjectId": "12da14faf446e7d3224a2e97aaf6aa3de0acb39b905576796e1440ee831d9377",
+      "cloudVerifiedAt": "2026-12-30T20:23:01.878099+00:00"
+    },
+    {
+      "sha256": "153f19bd3a4f458b078cc309e5a15e5c4a79185d3020f47ee8e58af49af97865",
+      "size": 94822182,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/realme-finance/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/review.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/native/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/precheck/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2",
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 67,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "153f19bd3a4f458b078cc309e5a15e5c4a79185d3020f47ee8e58af49af97865",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:20:44.180041+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "153f19bd3a4f458b078cc309e5a15e5c4a79185d3020f47ee8e58af49af97865",
+      "cloudVerifiedAt": "2026-12-30T20:20:44.180041+00:00"
+    },
+    {
+      "sha256": "1ba4acfacd7523a47fb6f33fad740c39358176d13790da3c9342fd8f5dd4a569",
+      "size": 137275798,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5131-pc/poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131/arm-retry/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131/poco-quiescent/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131/regression-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131/settings-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.13.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.13",
+      "versionCode": 56,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "1ba4acfacd7523a47fb6f33fad740c39358176d13790da3c9342fd8f5dd4a569",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:08:30.132330+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "1ba4acfacd7523a47fb6f33fad740c39358176d13790da3c9342fd8f5dd4a569",
+      "cloudVerifiedAt": "2026-12-30T20:08:30.132330+00:00"
+    },
+    {
+      "sha256": "1d9ded53a211a17562117a37caed2ff8598a5a2fd0054b3b446d162c1f9aaee9",
+      "size": 46627256,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514-close/devices/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/service-final.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/service-retry-device/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 59,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "1d9ded53a211a17562117a37caed2ff8598a5a2fd0054b3b446d162c1f9aaee9",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:23:39.813812+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m514/realme-service-logcat-timeout.json"
+      ],
+      "cloudObjectId": "1d9ded53a211a17562117a37caed2ff8598a5a2fd0054b3b446d162c1f9aaee9",
+      "cloudVerifiedAt": "2026-12-30T20:23:39.813812+00:00"
+    },
+    {
+      "sha256": "215ecbc974f80aa4dcde4b7160be28c4b66bfc35ccbbcab2dffcf20af1e291f2",
+      "size": 150224500,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-accepted.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/devices/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/devices/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/pilot/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "215ecbc974f80aa4dcde4b7160be28c4b66bfc35ccbbcab2dffcf20af1e291f2",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:16:01.034039+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "215ecbc974f80aa4dcde4b7160be28c4b66bfc35ccbbcab2dffcf20af1e291f2",
+      "cloudVerifiedAt": "2026-12-30T20:16:01.034039+00:00"
+    },
+    {
+      "sha256": "2265e5fde35f83835a64ef3ed3e10e466040a143e71562820a7efaef0423ca17",
+      "size": 178962036,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162/ui-device/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162/ui-initial-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 75,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "2265e5fde35f83835a64ef3ed3e10e466040a143e71562820a7efaef0423ca17",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:34:02.662735+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "2265e5fde35f83835a64ef3ed3e10e466040a143e71562820a7efaef0423ca17",
+      "cloudVerifiedAt": "2026-12-30T20:34:02.662735+00:00"
+    },
+    {
+      "sha256": "24282314f138ea0228206b03334e417a012c0dd2a0e0d8f0ccdabdd61b5ff68c",
+      "size": 114359924,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot-unchanged/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot-unchanged/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot-unchanged/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "24282314f138ea0228206b03334e417a012c0dd2a0e0d8f0ccdabdd61b5ff68c",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:15:23.951679+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "24282314f138ea0228206b03334e417a012c0dd2a0e0d8f0ccdabdd61b5ff68c",
+      "cloudVerifiedAt": "2026-12-30T20:15:23.951679+00:00"
+    },
+    {
+      "sha256": "27b4f7a31b0743039bcb38ec9e4b947007d6be6f472e9b33ec4df71b1e1f6d9e",
+      "size": 176832116,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/ui.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "27b4f7a31b0743039bcb38ec9e4b947007d6be6f472e9b33ec4df71b1e1f6d9e",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:20:59.829662+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "27b4f7a31b0743039bcb38ec9e4b947007d6be6f472e9b33ec4df71b1e1f6d9e",
+      "cloudVerifiedAt": "2026-12-30T20:20:59.829662+00:00"
+    },
+    {
+      "sha256": "2ae967c74a9839c5a8b51503f8378c4cc4ef8ce3c8745e84c60047f19a1e9469",
+      "size": 114048628,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/realme-retry.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/realme-review/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 67,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "2ae967c74a9839c5a8b51503f8378c4cc4ef8ce3c8745e84c60047f19a1e9469",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:40:25.476303+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "2ae967c74a9839c5a8b51503f8378c4cc4ef8ce3c8745e84c60047f19a1e9469",
+      "cloudVerifiedAt": "2026-12-30T20:40:25.476303+00:00"
+    },
+    {
+      "sha256": "2c7843bdc306abae1de293cf0fae1c0036cf55e28774b2f3919b77516dde66d4",
+      "size": 125232630,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/picker-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/realme-return/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/final-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/final-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/picker-poco-retry/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/profile-picker.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/resume-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "2c7843bdc306abae1de293cf0fae1c0036cf55e28774b2f3919b77516dde66d4",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:07:55.734780+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "2c7843bdc306abae1de293cf0fae1c0036cf55e28774b2f3919b77516dde66d4",
+      "cloudVerifiedAt": "2026-12-30T20:07:55.734780+00:00"
+    },
+    {
+      "sha256": "2cc0c8c9fca89d391824d029877e6baab060b4f99cc37fa6a40739faad9ca29e",
+      "size": 165461620,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153/final-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/picker-realme-resume/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/profile-resume-native.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "2cc0c8c9fca89d391824d029877e6baab060b4f99cc37fa6a40739faad9ca29e",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:26:55.283312+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "2cc0c8c9fca89d391824d029877e6baab060b4f99cc37fa6a40739faad9ca29e",
+      "cloudVerifiedAt": "2026-12-30T20:26:55.283312+00:00"
+    },
+    {
+      "sha256": "2ded85a0908072af7f574c77ca44de509ce20b65ddceb0d299f64fdfad4833ed",
+      "size": 146407028,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-accepted/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-closure.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "2ded85a0908072af7f574c77ca44de509ce20b65ddceb0d299f64fdfad4833ed",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:35:35.226038+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "2ded85a0908072af7f574c77ca44de509ce20b65ddceb0d299f64fdfad4833ed",
+      "cloudVerifiedAt": "2026-12-30T20:35:35.226038+00:00"
+    },
+    {
+      "sha256": "2ebb4601ce724af578d43d663eee660b299910c425d1b5e8077f9f0a6df18e31",
+      "size": 49161094,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/integration-r72e.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5161/native-first-dv/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5",
+        "M5.16.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 72,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "2ebb4601ce724af578d43d663eee660b299910c425d1b5e8077f9f0a6df18e31",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:30:01.312044+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "2ebb4601ce724af578d43d663eee660b299910c425d1b5e8077f9f0a6df18e31",
+      "cloudVerifiedAt": "2026-12-30T20:30:01.312044+00:00"
+    },
+    {
+      "sha256": "310cacb5b91ea3f4e1afb49be4475a84c9de41fa04e53d444fb0d4532f4ec842",
+      "size": 123610458,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154/final-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/final-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/profile-analytics-phones.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "310cacb5b91ea3f4e1afb49be4475a84c9de41fa04e53d444fb0d4532f4ec842",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:23:51.712160+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "310cacb5b91ea3f4e1afb49be4475a84c9de41fa04e53d444fb0d4532f4ec842",
+      "cloudVerifiedAt": "2026-12-30T20:23:51.712160+00:00"
+    },
+    {
+      "sha256": "326d43ffacbeb600173a67d8cb331e8ed0ded63fcfe0031d5d42940e2545ad2d",
+      "size": 163462772,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/preliminary-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/investor-profile-picker-focus.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 71,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "326d43ffacbeb600173a67d8cb331e8ed0ded63fcfe0031d5d42940e2545ad2d",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:26:31.631261+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "326d43ffacbeb600173a67d8cb331e8ed0ded63fcfe0031d5d42940e2545ad2d",
+      "cloudVerifiedAt": "2026-12-30T20:26:31.631261+00:00"
+    },
+    {
+      "sha256": "358a12aeda7bcf119c5a0374ea4ed6e24cc0a61cb25748ba69dd93dc862e158a",
+      "size": 107544404,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/retest/restore-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/verified-restore-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 84,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "358a12aeda7bcf119c5a0374ea4ed6e24cc0a61cb25748ba69dd93dc862e158a",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:41:49.779768+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171-closure/results.json"
+      ],
+      "cloudObjectId": "358a12aeda7bcf119c5a0374ea4ed6e24cc0a61cb25748ba69dd93dc862e158a",
+      "cloudVerifiedAt": "2026-12-30T20:41:49.779768+00:00"
+    },
+    {
+      "sha256": "36b77665f9b18a5e77ecd07ff742a8f2fcb9a6e8ad3aca060c6c48444a653065",
+      "size": 163364468,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155/investor-profile-certified.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/localized-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/release-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/release-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 71,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "36b77665f9b18a5e77ecd07ff742a8f2fcb9a6e8ad3aca060c6c48444a653065",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:17:20.690398+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "36b77665f9b18a5e77ecd07ff742a8f2fcb9a6e8ad3aca060c6c48444a653065",
+      "cloudVerifiedAt": "2026-12-30T20:17:20.690398+00:00"
+    },
+    {
+      "sha256": "372c1ee18c283260dd72b3d5f79a4cf4abb2dbdfbb11dc93b192b6e7dd5550cd",
+      "size": 111640404,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171/archive-fixed/restore-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171/realme-resumed/restore-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171/report/restore-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 82,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "372c1ee18c283260dd72b3d5f79a4cf4abb2dbdfbb11dc93b192b6e7dd5550cd",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:28:54.883666+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171/dv.json",
+        "docs/evidence/m5171/platforms.json",
+        "docs/evidence/m5171/poco.json",
+        "docs/evidence/m5171/realme.json"
+      ],
+      "cloudObjectId": "372c1ee18c283260dd72b3d5f79a4cf4abb2dbdfbb11dc93b192b6e7dd5550cd",
+      "cloudVerifiedAt": "2026-12-30T20:28:54.883666+00:00"
+    },
+    {
+      "sha256": "376fe15f33a485a5913e06aedd7c0ab4d804279894f887e652e012d68be43a5d",
+      "size": 123610458,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154/layout-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/layout-retry-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/picker-profile-phones.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "376fe15f33a485a5913e06aedd7c0ab4d804279894f887e652e012d68be43a5d",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:24:48.487011+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "376fe15f33a485a5913e06aedd7c0ab4d804279894f887e652e012d68be43a5d",
+      "cloudVerifiedAt": "2026-12-30T20:24:48.487011+00:00"
+    },
+    {
+      "sha256": "3bc2c17f0302ef21b8587d7d12b581bb15901bb3e77dcf83f892e1e37fc702d6",
+      "size": 38097374,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m572-e1/baseline/build/app/outputs/apk/profile/app-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m572-e1/baseline/build/app/outputs/flutter-apk/app-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.7.2"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.8",
+      "versionCode": 37,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "3bc2c17f0302ef21b8587d7d12b581bb15901bb3e77dcf83f892e1e37fc702d6",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:29:01.080757+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/dv8910-20261014/build-smoke-profile.log",
+        "docs/evidence/m5-20261016/performance-profile-1792135081518/build.log",
+        "docs/evidence/m5-20261016/performance-profile-1792135269138/build.log",
+        "docs/evidence/realme-c11-20261015/build-smoke-profile-before-pin-opt.log",
+        "docs/evidence/realme-c11-20261015/build-smoke-profile-mixed-abi.log",
+        "docs/evidence/realme-c11-20261015/build-smoke-profile.log"
+      ],
+      "cloudObjectId": "3bc2c17f0302ef21b8587d7d12b581bb15901bb3e77dcf83f892e1e37fc702d6",
+      "cloudVerifiedAt": "2026-12-30T20:29:01.080757+00:00"
+    },
+    {
+      "sha256": "3d90d87fa763371e7d135cea9dff0a0c89954926d3132fa7e75aaa00a7818127",
+      "size": 39443034,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5151/dv-candidate.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5151/dv-retry/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 63,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "3d90d87fa763371e7d135cea9dff0a0c89954926d3132fa7e75aaa00a7818127",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:02.036671+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "3d90d87fa763371e7d135cea9dff0a0c89954926d3132fa7e75aaa00a7818127",
+      "cloudVerifiedAt": "2026-12-30T20:31:02.036671+00:00"
+    },
+    {
+      "sha256": "3e7f1144902ecd023ce61823e59f190e79439ea3727c67eb7a1deb4fe6464402",
+      "size": 37706330,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m513-fix/devices/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m513-native-perf/m513-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.13"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.13",
+      "versionCode": 54,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "3e7f1144902ecd023ce61823e59f190e79439ea3727c67eb7a1deb4fe6464402",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:30:19.638717+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "3e7f1144902ecd023ce61823e59f190e79439ea3727c67eb7a1deb4fe6464402",
+      "cloudVerifiedAt": "2026-12-30T20:30:19.638717+00:00"
+    },
+    {
+      "sha256": "3eb24d3d8fd6377dafb63c38938edb51cac04dea14ef6f1f8b214e2d37e821c2",
+      "size": 154648186,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-retry/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-retry/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "3eb24d3d8fd6377dafb63c38938edb51cac04dea14ef6f1f8b214e2d37e821c2",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:25:32.075514+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "3eb24d3d8fd6377dafb63c38938edb51cac04dea14ef6f1f8b214e2d37e821c2",
+      "cloudVerifiedAt": "2026-12-30T20:25:32.075514+00:00"
+    },
+    {
+      "sha256": "3fa0d0ecf2b074fc57be298614516a1f5b811ac5c724cfa6acffaa7bc8f993b5",
+      "size": 81852856,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5131-pc/dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131-pc/realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131/dv-stay-awake/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131/settings-arm-retry.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.13.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.13",
+      "versionCode": 56,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "3fa0d0ecf2b074fc57be298614516a1f5b811ac5c724cfa6acffaa7bc8f993b5",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:12:42.678714+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "3fa0d0ecf2b074fc57be298614516a1f5b811ac5c724cfa6acffaa7bc8f993b5",
+      "cloudVerifiedAt": "2026-12-30T20:12:42.678714+00:00"
+    },
+    {
+      "sha256": "40e0d5f075d3139e8ec62f116fed57884591ec2838df3d26a99285f283cfde72",
+      "size": 90922982,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/large-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/scale-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 84,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "40e0d5f075d3139e8ec62f116fed57884591ec2838df3d26a99285f283cfde72",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:43:19.735607+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171-closure/results.json"
+      ],
+      "cloudObjectId": "40e0d5f075d3139e8ec62f116fed57884591ec2838df3d26a99285f283cfde72",
+      "cloudVerifiedAt": "2026-12-30T20:43:19.735607+00:00"
+    },
+    {
+      "sha256": "4113c3cb94f1409db9c3afa602099e077b9c8f8809f50597fdd0074949bc9110",
+      "size": 37935706,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514/perf.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/search-device/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 59,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "4113c3cb94f1409db9c3afa602099e077b9c8f8809f50597fdd0074949bc9110",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:30:57.671222+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m514/realme-service-partial.json"
+      ],
+      "cloudObjectId": "4113c3cb94f1409db9c3afa602099e077b9c8f8809f50597fdd0074949bc9110",
+      "cloudVerifiedAt": "2026-12-30T20:30:57.671222+00:00"
+    },
+    {
+      "sha256": "439aaaa6d4b8128626b51a3702bc3bb118d87b01aaa40259cf5cbd4accc78332",
+      "size": 37804634,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514-close/perf-final-60.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514-close/realme-perf-resume/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m515/realme-perf/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14",
+        "M5.15"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 60,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "439aaaa6d4b8128626b51a3702bc3bb118d87b01aaa40259cf5cbd4accc78332",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:23:33.317628+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m514-correction/realme-checkout-final.json",
+        "docs/evidence/m514-correction/realme-checkout-partial.json"
+      ],
+      "cloudObjectId": "439aaaa6d4b8128626b51a3702bc3bb118d87b01aaa40259cf5cbd4accc78332",
+      "cloudVerifiedAt": "2026-12-30T20:23:33.317628+00:00"
+    },
+    {
+      "sha256": "4673f9de93c5e2c8a787fcef10c0137c9240e3e217e5ffa740b560a3a96e0a75",
+      "size": 120579162,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/poco-retry/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-fixture-final.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "4673f9de93c5e2c8a787fcef10c0137c9240e3e217e5ffa740b560a3a96e0a75",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:40:12.859889+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "4673f9de93c5e2c8a787fcef10c0137c9240e3e217e5ffa740b560a3a96e0a75",
+      "cloudVerifiedAt": "2026-12-30T20:40:12.859889+00:00"
+    },
+    {
+      "sha256": "483ea57c38cddb53360eb1bbcb934f544f6f562bd73f250b4ef29a97ef4dc7fe",
+      "size": 106036852,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-75/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-75/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-75/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/snapshot-unchanged.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "483ea57c38cddb53360eb1bbcb934f544f6f562bd73f250b4ef29a97ef4dc7fe",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:14:22.904527+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "483ea57c38cddb53360eb1bbcb934f544f6f562bd73f250b4ef29a97ef4dc7fe",
+      "cloudVerifiedAt": "2026-12-30T20:14:22.904527+00:00"
+    },
+    {
+      "sha256": "48cc27b47b797173c5c833bc89db7bcbe75dfc4b1f3ef3535f451ee0cd10f375",
+      "size": 42065218,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514-close/donor-59.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514-close/poco-final/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 60,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "48cc27b47b797173c5c833bc89db7bcbe75dfc4b1f3ef3535f451ee0cd10f375",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:44:21.581272+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m514-correction/poco-archive-baseline.json",
+        "docs/evidence/m514-correction/poco-sqlcipher.json"
+      ],
+      "cloudObjectId": "48cc27b47b797173c5c833bc89db7bcbe75dfc4b1f3ef3535f451ee0cd10f375",
+      "cloudVerifiedAt": "2026-12-30T20:44:21.581272+00:00"
+    },
+    {
+      "sha256": "4bc8e516fae993b85cbfed7cc3559a770c5e5d88cdb8b3e7214b4c8247e1e028",
+      "size": 111647554,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-74.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-76/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-76/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-76/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "4bc8e516fae993b85cbfed7cc3559a770c5e5d88cdb8b3e7214b4c8247e1e028",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:12:52.432232+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "4bc8e516fae993b85cbfed7cc3559a770c5e5d88cdb8b3e7214b4c8247e1e028",
+      "cloudVerifiedAt": "2026-12-30T20:12:52.432232+00:00"
+    },
+    {
+      "sha256": "4c3a9b1f91c90fd72a3403d7226fff2e9c83385d37adc6647b3250675187e198",
+      "size": 40374318,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/dv-scope/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/picker-dv-retry/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-picker-final.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "4c3a9b1f91c90fd72a3403d7226fff2e9c83385d37adc6647b3250675187e198",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:23:26.791210+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "4c3a9b1f91c90fd72a3403d7226fff2e9c83385d37adc6647b3250675187e198",
+      "cloudVerifiedAt": "2026-12-30T20:23:26.791210+00:00"
+    },
+    {
+      "sha256": "4fffde37409d9dd43e763c42324a4d76839aaf0d5c39d3f8a640eb8706a42d60",
+      "size": 59636152,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/picker-dv-assisted-1798050870/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-picker-assisted-retry.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "4fffde37409d9dd43e763c42324a4d76839aaf0d5c39d3f8a640eb8706a42d60",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:41.546181+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "4fffde37409d9dd43e763c42324a4d76839aaf0d5c39d3f8a640eb8706a42d60",
+      "cloudVerifiedAt": "2026-12-30T20:31:41.546181+00:00"
+    },
+    {
+      "sha256": "5124db796e7fe2caca819474a0a42dc21160a05c04b9dda17257c18f93f52e6b",
+      "size": 163479156,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/integration-r72c.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 72,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "5124db796e7fe2caca819474a0a42dc21160a05c04b9dda17257c18f93f52e6b",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:45:25.067635+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "5124db796e7fe2caca819474a0a42dc21160a05c04b9dda17257c18f93f52e6b",
+      "cloudVerifiedAt": "2026-12-30T20:45:25.067635+00:00"
+    },
+    {
+      "sha256": "525fa353b1da4b4c21547f0bbd20ab18bde80d6355ebe7a2924a054310e86a39",
+      "size": 157662836,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/poco-scope/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-fixture-retry.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "525fa353b1da4b4c21547f0bbd20ab18bde80d6355ebe7a2924a054310e86a39",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:34:37.087138+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "525fa353b1da4b4c21547f0bbd20ab18bde80d6355ebe7a2924a054310e86a39",
+      "cloudVerifiedAt": "2026-12-30T20:34:37.087138+00:00"
+    },
+    {
+      "sha256": "5418b05a7f1f7f623270d65ab0090d617c1069eb1821c0fd56d767681d566722",
+      "size": 214728308,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/report-77-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/report-77-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/report-77-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-retry.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "5418b05a7f1f7f623270d65ab0090d617c1069eb1821c0fd56d767681d566722",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:21:23.144491+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163-final/runtime-poco-77-preliminary.json"
+      ],
+      "cloudObjectId": "5418b05a7f1f7f623270d65ab0090d617c1069eb1821c0fd56d767681d566722",
+      "cloudVerifiedAt": "2026-12-30T20:21:23.144491+00:00"
+    },
+    {
+      "sha256": "545b4f504ed17e933a8565ea00e10e9b65938dbbd079784590d7cf31faee630f",
+      "size": 155352698,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/report-77.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-matched-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-matched-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-matched-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "545b4f504ed17e933a8565ea00e10e9b65938dbbd079784590d7cf31faee630f",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:16:11.423121+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163-final/report-dv-77-first-attempt.json",
+        "docs/evidence/m5163-final/report-poco-77-first-attempt.json",
+        "docs/evidence/m5163-final/report-realme-77-first-attempt.json"
+      ],
+      "cloudObjectId": "545b4f504ed17e933a8565ea00e10e9b65938dbbd079784590d7cf31faee630f",
+      "cloudVerifiedAt": "2026-12-30T20:16:11.423121+00:00"
+    },
+    {
+      "sha256": "547c5bb071e0f64348b4ef2fd362e46e705304e77e55cc08e07877e48bfd58f1",
+      "size": 106027618,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/core-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171-refinement/core-marker-fixed/core-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 83,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "547c5bb071e0f64348b4ef2fd362e46e705304e77e55cc08e07877e48bfd58f1",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:42:00.007643+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171-closure/results.json",
+        "docs/evidence/m5171-refinement/results.json"
+      ],
+      "cloudObjectId": "547c5bb071e0f64348b4ef2fd362e46e705304e77e55cc08e07877e48bfd58f1",
+      "cloudVerifiedAt": "2026-12-30T20:42:00.007643+00:00"
+    },
+    {
+      "sha256": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+      "size": 154680394,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163/receiving-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/scale-profile-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/scale-reviewed-profile-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/scale-reviewed-profile-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:14:02.582928+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163-final/replay-dv-77.json",
+        "docs/evidence/m5163-final/replay-poco-77.json",
+        "docs/evidence/m5163/receiving-dv-profile.json",
+        "docs/evidence/m5163/receiving-poco-profile.json",
+        "docs/evidence/m5163/receiving-realme-profile.json",
+        "docs/evidence/m5163/scale-dv-profile.json",
+        "docs/evidence/m5163/scale-initial-poco-profile.json",
+        "docs/evidence/m5163/scale-realme-profile.json"
+      ],
+      "cloudObjectId": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+      "cloudVerifiedAt": "2026-12-30T20:14:02.582928+00:00"
+    },
+    {
+      "sha256": "59f24290d22bc066e2a1bbe8b9642ee81e4011b3ef3c886b6ae9222b6bdcd46a",
+      "size": 104709424,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/realme-batch/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/realme-fee.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 67,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "59f24290d22bc066e2a1bbe8b9642ee81e4011b3ef3c886b6ae9222b6bdcd46a",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:42:19.605726+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "59f24290d22bc066e2a1bbe8b9642ee81e4011b3ef3c886b6ae9222b6bdcd46a",
+      "cloudVerifiedAt": "2026-12-30T20:42:19.605726+00:00"
+    },
+    {
+      "sha256": "5cfbcfd1ca570ed49e3129de5d21a3fad485661f103e09e87f51e469d31d7326",
+      "size": 40036163,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5151/arm-final-native.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5151/realme-archive/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 63,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "5cfbcfd1ca570ed49e3129de5d21a3fad485661f103e09e87f51e469d31d7326",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:30:06.832379+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "5cfbcfd1ca570ed49e3129de5d21a3fad485661f103e09e87f51e469d31d7326",
+      "cloudVerifiedAt": "2026-12-30T20:30:06.832379+00:00"
+    },
+    {
+      "sha256": "5d626bd8845483214ac71161a4686154b3b0957a8d908af34acc7252d4bf30aa",
+      "size": 113589876,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/fixture-final.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-accepted/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-accepted/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-first/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "5d626bd8845483214ac71161a4686154b3b0957a8d908af34acc7252d4bf30aa",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:32:18.797840+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "5d626bd8845483214ac71161a4686154b3b0957a8d908af34acc7252d4bf30aa",
+      "cloudVerifiedAt": "2026-12-30T20:32:18.797840+00:00"
+    },
+    {
+      "sha256": "5ff95f480eb884cdbac05dc069e70cc4ca1f3b712045a1f04eee59a600b816db",
+      "size": 162676340,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154/final-profile-phones.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/picker-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/picker-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "5ff95f480eb884cdbac05dc069e70cc4ca1f3b712045a1f04eee59a600b816db",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:26:20.326376+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "5ff95f480eb884cdbac05dc069e70cc4ca1f3b712045a1f04eee59a600b816db",
+      "cloudVerifiedAt": "2026-12-30T20:26:20.326376+00:00"
+    },
+    {
+      "sha256": "64a3af7c9b26db37441393c533a2a29c1fb57e094e2b2ef0677f573ec65a7a16",
+      "size": 111418178,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/cashier-frames-77-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/search-78-replay.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 78,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "64a3af7c9b26db37441393c533a2a29c1fb57e094e2b2ef0677f573ec65a7a16",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:41:38.801756+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163-final/search-replay-realme-78.json"
+      ],
+      "cloudObjectId": "64a3af7c9b26db37441393c533a2a29c1fb57e094e2b2ef0677f573ec65a7a16",
+      "cloudVerifiedAt": "2026-12-30T20:41:38.801756+00:00"
+    },
+    {
+      "sha256": "64bed25f158a2867763abbbe9bca268f59974a6bb6f8b56fb939138ecc405d5d",
+      "size": 114048628,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/fixture.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/retry-devices/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/review-devices/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/review-devices/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 67,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "64bed25f158a2867763abbbe9bca268f59974a6bb6f8b56fb939138ecc405d5d",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:15:12.785019+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "64bed25f158a2867763abbbe9bca268f59974a6bb6f8b56fb939138ecc405d5d",
+      "cloudVerifiedAt": "2026-12-30T20:15:12.785019+00:00"
+    },
+    {
+      "sha256": "64db98bb9ce1762333aa495586bd649ffccfcd3ea2f2af1205f14af6f08bed45",
+      "size": 94002982,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514-close/donor-device/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514-close/fixture-60.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514-close/realme-final/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 60,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "64db98bb9ce1762333aa495586bd649ffccfcd3ea2f2af1205f14af6f08bed45",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:27:50.738113+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m514-correction/poco-archive-baseline.json",
+        "docs/evidence/m514-correction/realme-sqlcipher.json"
+      ],
+      "cloudObjectId": "64db98bb9ce1762333aa495586bd649ffccfcd3ea2f2af1205f14af6f08bed45",
+      "cloudVerifiedAt": "2026-12-30T20:27:50.738113+00:00"
+    },
+    {
+      "sha256": "6924282447116d2645c2279ecb77a1a0e3429c5e943164939b876a5c2b342175",
+      "size": 50658032,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m515-correction/poco-fixture-exact.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5151/poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15",
+        "M5.15.1"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 62,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "6924282447116d2645c2279ecb77a1a0e3429c5e943164939b876a5c2b342175",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:54.659572+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "6924282447116d2645c2279ecb77a1a0e3429c5e943164939b876a5c2b342175",
+      "cloudVerifiedAt": "2026-12-30T20:31:54.659572+00:00"
+    },
     {
       "sha256": "69b4f261df371b1e1eb72e7ab39aa887fcc30ad2c76945cfaf6d28dbe60d3f76",
       "size": 193743005,
@@ -28,8 +2505,488 @@
         "x86_64"
       ],
       "legacyCategory": "A",
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m561-final/rollout-poco-91.json"
+      ],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "6a882e680831d1c27aa3a7b791ea9fb6cd224112c45c35307f9f383532328a3b",
+      "size": 106027618,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-refinement/final/core-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171-refinement/physical-live/physical-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 83,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "6a882e680831d1c27aa3a7b791ea9fb6cd224112c45c35307f9f383532328a3b",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:42:08.740320+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171-refinement/results.json",
+        "docs/evidence/m5171/platforms.json"
+      ],
+      "cloudObjectId": "6a882e680831d1c27aa3a7b791ea9fb6cd224112c45c35307f9f383532328a3b",
+      "cloudVerifiedAt": "2026-12-30T20:42:08.740320+00:00"
+    },
+    {
+      "sha256": "6acf0635b075f6b33ed6ad5da19efc030a81a2f0946d4e1c227cb9442c68cc24",
+      "size": 159612532,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154-refinement/ratio-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/device-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/device-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/device-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4",
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 70,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "6acf0635b075f6b33ed6ad5da19efc030a81a2f0946d4e1c227cb9442c68cc24",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:16:34.018988+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "6acf0635b075f6b33ed6ad5da19efc030a81a2f0946d4e1c227cb9442c68cc24",
+      "cloudVerifiedAt": "2026-12-30T20:16:34.018988+00:00"
+    },
+    {
+      "sha256": "704a416f4858117a63b70cf91a2b3ae1b7b4993b0846122c4e2fc14590489fce",
+      "size": 154680394,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163/native-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/receiving-profile-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/receiving-profile-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/receiving-profile-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "704a416f4858117a63b70cf91a2b3ae1b7b4993b0846122c4e2fc14590489fce",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:14:12.813231+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163/native-dv-profile.json",
+        "docs/evidence/m5163/native-poco-profile.json",
+        "docs/evidence/m5163/native-realme-profile.json",
+        "docs/evidence/m5163/receiving-dv-profile.json",
+        "docs/evidence/m5163/receiving-poco-profile.json",
+        "docs/evidence/m5163/receiving-realme-profile.json"
+      ],
+      "cloudObjectId": "704a416f4858117a63b70cf91a2b3ae1b7b4993b0846122c4e2fc14590489fce",
+      "cloudVerifiedAt": "2026-12-30T20:14:12.813231+00:00"
+    },
+    {
+      "sha256": "70535f5b7128467cd0d6d5ebc836cede30544c2bce4e52579ae7ad572eda46c7",
+      "size": 113589876,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/devices-final/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/devices-final/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/devices-final/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/fixture-current.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "70535f5b7128467cd0d6d5ebc836cede30544c2bce4e52579ae7ad572eda46c7",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:32:26.178569+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "70535f5b7128467cd0d6d5ebc836cede30544c2bce4e52579ae7ad572eda46c7",
+      "cloudVerifiedAt": "2026-12-30T20:32:26.178569+00:00"
+    },
+    {
+      "sha256": "729534ee698202407601ee0ffb5777c6743294cfd8191a72224c3cf96524628b",
+      "size": 37886554,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m515/realme-fixture.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m515/realme-native/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 61,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "729534ee698202407601ee0ffb5777c6743294cfd8191a72224c3cf96524628b",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:30:50.310216+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "729534ee698202407601ee0ffb5777c6743294cfd8191a72224c3cf96524628b",
+      "cloudVerifiedAt": "2026-12-30T20:30:50.310216+00:00"
+    },
+    {
+      "sha256": "746efad5acd4c0e0fd5f8e55b595a8b08794ba774772854189c396d4d2fa180f",
+      "size": 37673562,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m512-realme-profile/m512-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m512-realme-retry/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.12"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.12",
+      "versionCode": 53,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "746efad5acd4c0e0fd5f8e55b595a8b08794ba774772854189c396d4d2fa180f",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:30:13.312071+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "746efad5acd4c0e0fd5f8e55b595a8b08794ba774772854189c396d4d2fa180f",
+      "cloudVerifiedAt": "2026-12-30T20:30:13.312071+00:00"
+    },
+    {
+      "sha256": "785a1cb6c8adad575ef13e664e6000b97e86f469e8bf24f3cf5940b9a355ea59",
+      "size": 48963726,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154/final-profile-dv.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/layout-dv/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "785a1cb6c8adad575ef13e664e6000b97e86f469e8bf24f3cf5940b9a355ea59",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:29:07.630542+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "785a1cb6c8adad575ef13e664e6000b97e86f469e8bf24f3cf5940b9a355ea59",
+      "cloudVerifiedAt": "2026-12-30T20:29:07.630542+00:00"
+    },
+    {
+      "sha256": "7ad6c154707a5e792258b427af71ab759ea3cfdd358d67e1b67b3ad24be98827",
+      "size": 163479156,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/integration-r72.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72b-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72b-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72b-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 72,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "7ad6c154707a5e792258b427af71ab759ea3cfdd358d67e1b67b3ad24be98827",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:19:07.885514+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "7ad6c154707a5e792258b427af71ab759ea3cfdd358d67e1b67b3ad24be98827",
+      "cloudVerifiedAt": "2026-12-30T20:19:07.885514+00:00"
+    },
+    {
+      "sha256": "7b31618463ca0f361476d6baab8bd53d293277581da5473598bf564482fbd748",
+      "size": 177733236,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-75-poco-replay/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/baseline-debug/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/baseline-debug/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2",
+        "M5.16.3"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "7b31618463ca0f361476d6baab8bd53d293277581da5473598bf564482fbd748",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:28:45.479399+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "7b31618463ca0f361476d6baab8bd53d293277581da5473598bf564482fbd748",
+      "cloudVerifiedAt": "2026-12-30T20:28:45.479399+00:00"
+    },
+    {
+      "sha256": "7c94fffbc04b2fc47b97dbea0ec6a7f63a684cd388092d7b31290f0aba39a224",
+      "size": 93904678,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152/device-final/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152/device-final/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152/fixture.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 65,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "7c94fffbc04b2fc47b97dbea0ec6a7f63a684cd388092d7b31290f0aba39a224",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:27:14.581753+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "7c94fffbc04b2fc47b97dbea0ec6a7f63a684cd388092d7b31290f0aba39a224",
+      "cloudVerifiedAt": "2026-12-30T20:27:14.581753+00:00"
     },
     {
       "sha256": "80c9c05a7263b50efd0d844e36e7e41e9ff91d46717f898da1b0c6e641aad53b",
@@ -57,8 +3014,424 @@
         "x86_64"
       ],
       "legacyCategory": "D",
+      "providers": [],
+      "evidence": [],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+      "size": 123610458,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154-refinement/device-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154-refinement/device-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/layout-analytics-retry.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/picker-dv-1798054902/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:12:34.472070+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+      "cloudVerifiedAt": "2026-12-30T20:12:34.472070+00:00"
+    },
+    {
+      "sha256": "824171ab0b2511ee0b3639e2025c7eff4bc38eb73a33be6acbd6dc994ba8f60f",
+      "size": 163298932,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/integration-current.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 72,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "824171ab0b2511ee0b3639e2025c7eff4bc38eb73a33be6acbd6dc994ba8f60f",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:34:25.174582+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "824171ab0b2511ee0b3639e2025c7eff4bc38eb73a33be6acbd6dc994ba8f60f",
+      "cloudVerifiedAt": "2026-12-30T20:34:25.174582+00:00"
+    },
+    {
+      "sha256": "854465301d32b35508e150e7df4dab9584b762f1c7b59615aef2cbba67c09b59",
+      "size": 163364468,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155/certified-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/certified-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/certified-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/investor-profile-final.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 71,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "854465301d32b35508e150e7df4dab9584b762f1c7b59615aef2cbba67c09b59",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:17:38.378279+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "854465301d32b35508e150e7df4dab9584b762f1c7b59615aef2cbba67c09b59",
+      "cloudVerifiedAt": "2026-12-30T20:17:38.378279+00:00"
+    },
+    {
+      "sha256": "878cba2d576707ae64671adef26fa0bd3f91b532b16159cafe15ac6ab3ea9f19",
+      "size": 46102968,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m512-release/fixture-perf-final-arm32.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m513-native-safe/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.12",
+        "M5.13"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.12",
+      "versionCode": 53,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "878cba2d576707ae64671adef26fa0bd3f91b532b16159cafe15ac6ab3ea9f19",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:06.638438+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "878cba2d576707ae64671adef26fa0bd3f91b532b16159cafe15ac6ab3ea9f19",
+      "cloudVerifiedAt": "2026-12-30T20:31:06.638438+00:00"
+    },
+    {
+      "sha256": "8a79e98a568cb35a325863481dbef52fa1ef14226da8d14c50d1e809b76e9545",
+      "size": 111647554,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-74/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-74/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-74/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-75.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-76-poco-replay/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "8a79e98a568cb35a325863481dbef52fa1ef14226da8d14c50d1e809b76e9545",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:09:03.982195+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "8a79e98a568cb35a325863481dbef52fa1ef14226da8d14c50d1e809b76e9545",
+      "cloudVerifiedAt": "2026-12-30T20:09:03.982195+00:00"
+    },
+    {
+      "sha256": "8c2e8181addc1ca23dcf017b29110d74cbc383ad221b800a36c212a85de819b8",
+      "size": 163462772,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155/investor-profile-release.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/localized-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/localized-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 71,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "8c2e8181addc1ca23dcf017b29110d74cbc383ad221b800a36c212a85de819b8",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:26:42.686099+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "8c2e8181addc1ca23dcf017b29110d74cbc383ad221b800a36c212a85de819b8",
+      "cloudVerifiedAt": "2026-12-30T20:26:42.686099+00:00"
+    },
+    {
+      "sha256": "8cf26ad43c54bc4f21aac1e83d34936c89f92de08a1fb5c91b877c440bbe44ca",
+      "size": 219037524,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/role-retest/ui-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 84,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "8cf26ad43c54bc4f21aac1e83d34936c89f92de08a1fb5c91b877c440bbe44ca",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:45:04.338269+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171-closure/results.json"
+      ],
+      "cloudObjectId": "8cf26ad43c54bc4f21aac1e83d34936c89f92de08a1fb5c91b877c440bbe44ca",
+      "cloudVerifiedAt": "2026-12-30T20:45:04.338269+00:00"
+    },
+    {
+      "sha256": "93b62dd9c0f324020f87dd68106e182ef071a3d9a72998cd475b84629a0e4c50",
+      "size": 146407028,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-final.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-v78/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "93b62dd9c0f324020f87dd68106e182ef071a3d9a72998cd475b84629a0e4c50",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:36:05.192790+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "93b62dd9c0f324020f87dd68106e182ef071a3d9a72998cd475b84629a0e4c50",
+      "cloudVerifiedAt": "2026-12-30T20:36:05.192790+00:00"
+    },
+    {
+      "sha256": "93b870d4b5b452f6c67fa12fbcc22518d144870e5b23951139ee04fe385a8771",
+      "size": 65731000,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5151/arm-ui.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5151/realme-final/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 63,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "93b870d4b5b452f6c67fa12fbcc22518d144870e5b23951139ee04fe385a8771",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:43:37.568745+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "93b870d4b5b452f6c67fa12fbcc22518d144870e5b23951139ee04fe385a8771",
+      "cloudVerifiedAt": "2026-12-30T20:43:37.568745+00:00"
     },
     {
       "sha256": "96a4b0bcc5bd0e0d1fbc60e7552106c3a4e23ce556efb826b69b7440915fb869",
@@ -82,6 +3455,10 @@
       "sourceCommit": "9174c2469f333ea4a920464da14e2a6e5ed6241f",
       "abi": [],
       "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m561-final/rollout-poco-91.json"
+      ],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
     },
@@ -112,6 +3489,8 @@
         "armeabi-v7a"
       ],
       "legacyCategory": "B",
+      "providers": [],
+      "evidence": [],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
     },
@@ -142,8 +3521,65 @@
         "arm64-v8a"
       ],
       "legacyCategory": "B",
+      "providers": [],
+      "evidence": [],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "a11ee8292e5fa92d6782df9d5f258762dfbcb9a5529b019c3bad77d8f7817226",
+      "size": 153353718,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/cashier-frames-77.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/cashier-frames-78-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/cashier-frames-78-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/cashier-frames-78-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 78,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "a11ee8292e5fa92d6782df9d5f258762dfbcb9a5529b019c3bad77d8f7817226",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:15:50.769911+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163-final/cashier-frames-dv-77.json",
+        "docs/evidence/m5163-final/cashier-frames-poco-77.json",
+        "docs/evidence/m5163-final/cashier-frames-realme-77.json"
+      ],
+      "cloudObjectId": "a11ee8292e5fa92d6782df9d5f258762dfbcb9a5529b019c3bad77d8f7817226",
+      "cloudVerifiedAt": "2026-12-30T20:15:50.769911+00:00"
     },
     {
       "sha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
@@ -174,8 +3610,789 @@
         "x86_64"
       ],
       "legacyCategory": "B",
+      "providers": [],
+      "evidence": [],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "a66acb7891357efc63d0dfa5c03a2c9f95f312779dcb60a7d10d1fbaa24a6ef6",
+      "size": 168394580,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5173-final/refinement-native-final.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 88,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "a66acb7891357efc63d0dfa5c03a2c9f95f312779dcb60a7d10d1fbaa24a6ef6",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:45:14.799888+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5173-final/dv-safe-and-initial-ui.json",
+        "docs/evidence/m5173-final/poco-safe-and-initial-ui.json"
+      ],
+      "cloudObjectId": "a66acb7891357efc63d0dfa5c03a2c9f95f312779dcb60a7d10d1fbaa24a6ef6",
+      "cloudVerifiedAt": "2026-12-30T20:45:14.799888+00:00"
+    },
+    {
+      "sha256": "a6eac64409d3ac4e565bb03c927797f9ffd8e1fc762308c8130e44013cc8e1a5",
+      "size": 56668026,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5131/arm-retry/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5131/regression-arm-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.13.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.13",
+      "versionCode": 56,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "a6eac64409d3ac4e565bb03c927797f9ffd8e1fc762308c8130e44013cc8e1a5",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:43:45.096970+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "a6eac64409d3ac4e565bb03c927797f9ffd8e1fc762308c8130e44013cc8e1a5",
+      "cloudVerifiedAt": "2026-12-30T20:43:45.096970+00:00"
+    },
+    {
+      "sha256": "aac865bef72e436bcb9c435e89c82befb0b63169447846c56090aa562e363146",
+      "size": 113721172,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171/realme-resumed/mixed-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171/report/mixed-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 82,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "aac865bef72e436bcb9c435e89c82befb0b63169447846c56090aa562e363146",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:41:27.281789+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171/dv.json",
+        "docs/evidence/m5171/platforms.json",
+        "docs/evidence/m5171/poco.json",
+        "docs/evidence/m5171/realme.json"
+      ],
+      "cloudObjectId": "aac865bef72e436bcb9c435e89c82befb0b63169447846c56090aa562e363146",
+      "cloudVerifiedAt": "2026-12-30T20:41:27.281789+00:00"
+    },
+    {
+      "sha256": "abaf252a2b34ff1ea9b8c0d4df42e688a84c9d3493379d6e54b2fa63836a00fb",
+      "size": 66107832,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514/search-final.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/service-device/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 59,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "abaf252a2b34ff1ea9b8c0d4df42e688a84c9d3493379d6e54b2fa63836a00fb",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:43:28.405319+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m514/realme-service-logcat-timeout.json"
+      ],
+      "cloudObjectId": "abaf252a2b34ff1ea9b8c0d4df42e688a84c9d3493379d6e54b2fa63836a00fb",
+      "cloudVerifiedAt": "2026-12-30T20:43:28.405319+00:00"
+    },
+    {
+      "sha256": "abdbe80f3290c3a93ed0397112c990ea9b01fd0427186c5cc54136d0fd9efa1d",
+      "size": 163364468,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155/investor-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/recheck-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/recheck-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/recheck-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 71,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "abdbe80f3290c3a93ed0397112c990ea9b01fd0427186c5cc54136d0fd9efa1d",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:17:47.743212+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "abdbe80f3290c3a93ed0397112c990ea9b01fd0427186c5cc54136d0fd9efa1d",
+      "cloudVerifiedAt": "2026-12-30T20:17:47.743212+00:00"
+    },
+    {
+      "sha256": "b22eddbcc72c35c0baee265fec0cbe4cc292f9b5676afdd8f792d9a73fd9f096",
+      "size": 137374102,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5131-pc/settings-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/devices/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.13.1",
+        "M5.14"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.13",
+      "versionCode": 57,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "b22eddbcc72c35c0baee265fec0cbe4cc292f9b5676afdd8f792d9a73fd9f096",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:36:37.775113+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "b22eddbcc72c35c0baee265fec0cbe4cc292f9b5676afdd8f792d9a73fd9f096",
+      "cloudVerifiedAt": "2026-12-30T20:36:37.775113+00:00"
+    },
+    {
+      "sha256": "b49bbc09f071d582a685333a6237775936e6d684036b072dcaf950302c99f976",
+      "size": 163462772,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155/investor-profile-localized.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/picker-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/picker-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/picker-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 71,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "b49bbc09f071d582a685333a6237775936e6d684036b072dcaf950302c99f976",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:17:58.892287+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "b49bbc09f071d582a685333a6237775936e6d684036b072dcaf950302c99f976",
+      "cloudVerifiedAt": "2026-12-30T20:17:58.892287+00:00"
+    },
+    {
+      "sha256": "b93a1319197a81450126806eace6e4ecd53579a66afdf7431a66945f18c58a2c",
+      "size": 47914898,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/picker-dv-assisted-1798050466/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-picker-assisted.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "b93a1319197a81450126806eace6e4ecd53579a66afdf7431a66945f18c58a2c",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:44:13.355350+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "b93a1319197a81450126806eace6e4ecd53579a66afdf7431a66945f18c58a2c",
+      "cloudVerifiedAt": "2026-12-30T20:44:13.355350+00:00"
+    },
+    {
+      "sha256": "bc7194ea88f4209e6d09946bbc5162a0446eb235f799c406182ceb7a7ebc9d9e",
+      "size": 37853786,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m515-correction/perf.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5151/realme-ui/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15",
+        "M5.15.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 62,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "bc7194ea88f4209e6d09946bbc5162a0446eb235f799c406182ceb7a7ebc9d9e",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:30:43.819472+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "bc7194ea88f4209e6d09946bbc5162a0446eb235f799c406182ceb7a7ebc9d9e",
+      "cloudVerifiedAt": "2026-12-30T20:30:43.819472+00:00"
+    },
+    {
+      "sha256": "bd3d7a4d8f6afec8fc0043713381a00ea75107d7990a589eecde2a831bf202f0",
+      "size": 125232630,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/picker-dv-final/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-picker.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "bd3d7a4d8f6afec8fc0043713381a00ea75107d7990a589eecde2a831bf202f0",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:39:53.146945+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "bd3d7a4d8f6afec8fc0043713381a00ea75107d7990a589eecde2a831bf202f0",
+      "cloudVerifiedAt": "2026-12-30T20:39:53.146945+00:00"
+    },
+    {
+      "sha256": "bda626b38a4c520747250586008a22390dc2ac7237cef9505ec8e9a0c0344317",
+      "size": 112705140,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514-close/fixture-final-60.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514-close/realme-perf/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m515-correction/poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m515/poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14",
+        "M5.15"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 60,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "bda626b38a4c520747250586008a22390dc2ac7237cef9505ec8e9a0c0344317",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:14:32.934165+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m514-correction/poco-sqlcipher.json",
+        "docs/evidence/m514-correction/realme-sqlcipher.json"
+      ],
+      "cloudObjectId": "bda626b38a4c520747250586008a22390dc2ac7237cef9505ec8e9a0c0344317",
+      "cloudVerifiedAt": "2026-12-30T20:14:32.934165+00:00"
+    },
+    {
+      "sha256": "bed83b5de7c5dad497861a69c40afed9d66e1097732d04073597cb55f29c1413",
+      "size": 178962036,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162/ui-final/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162/ui-r2-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 75,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "bed83b5de7c5dad497861a69c40afed9d66e1097732d04073597cb55f29c1413",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:34:13.307053+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "bed83b5de7c5dad497861a69c40afed9d66e1097732d04073597cb55f29c1413",
+      "cloudVerifiedAt": "2026-12-30T20:34:13.307053+00:00"
+    },
+    {
+      "sha256": "c2e9026aa371e758d6f5551b1723f43af6b697f87636673cd4ba62022ad7e6a9",
+      "size": 48963726,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154-refinement/device-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/dv-picker-1798054902.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "c2e9026aa371e758d6f5551b1723f43af6b697f87636673cd4ba62022ad7e6a9",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:29:41.018407+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "c2e9026aa371e758d6f5551b1723f43af6b697f87636673cd4ba62022ad7e6a9",
+      "cloudVerifiedAt": "2026-12-30T20:29:41.018407+00:00"
+    },
+    {
+      "sha256": "c5edb0d3ee9763a03610cf748515c383e52df2cbda40c697ff7dfc27156d99c2",
+      "size": 93855526,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/devices/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152/device/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152/device/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 64,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "c5edb0d3ee9763a03610cf748515c383e52df2cbda40c697ff7dfc27156d99c2",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:27:05.963475+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "c5edb0d3ee9763a03610cf748515c383e52df2cbda40c697ff7dfc27156d99c2",
+      "cloudVerifiedAt": "2026-12-30T20:27:05.963475+00:00"
+    },
+    {
+      "sha256": "c7c5298a5482aa44985c8c95c6454c7be2cbcd042c43edfa24db57b3bc01d88c",
+      "size": 165461620,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/poco-final/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/picker-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/picker-realme-final/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/profile-final-fixture.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "c7c5298a5482aa44985c8c95c6454c7be2cbcd042c43edfa24db57b3bc01d88c",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:19:38.815180+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "c7c5298a5482aa44985c8c95c6454c7be2cbcd042c43edfa24db57b3bc01d88c",
+      "cloudVerifiedAt": "2026-12-30T20:19:38.815180+00:00"
+    },
+    {
+      "sha256": "cad65b241d86690b882d26fe1fc65f02f95cba001fc88e54b65c8a5482eebc92",
+      "size": 215940724,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-dv-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-retry/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/scale-profile-reviewed.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "cad65b241d86690b882d26fe1fc65f02f95cba001fc88e54b65c8a5482eebc92",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:23:19.971613+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163/scale-dv-profile.json",
+        "docs/evidence/m5163/scale-poco-profile.json",
+        "docs/evidence/m5163/scale-realme-profile.json"
+      ],
+      "cloudObjectId": "cad65b241d86690b882d26fe1fc65f02f95cba001fc88e54b65c8a5482eebc92",
+      "cloudVerifiedAt": "2026-12-30T20:23:19.971613+00:00"
+    },
+    {
+      "sha256": "cbcdff3d3f92f0a16e8f3aaed6db9c1e932c599b5a7a72b6a4f1f4efecb27f58",
+      "size": 49641912,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5151/arm-candidate.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5151/dv-ui/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 63,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "cbcdff3d3f92f0a16e8f3aaed6db9c1e932c599b5a7a72b6a4f1f4efecb27f58",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:38.181665+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "cbcdff3d3f92f0a16e8f3aaed6db9c1e932c599b5a7a72b6a4f1f4efecb27f58",
+      "cloudVerifiedAt": "2026-12-30T20:31:38.181665+00:00"
     },
     {
       "sha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
@@ -206,8 +4423,335 @@
         "x86_64"
       ],
       "legacyCategory": "B",
+      "providers": [],
+      "evidence": [],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "cee91d4fb97bf91d437b9f32a11e37d0bae75d57ec74af9979e79ccb5a8b41b6",
+      "size": 214810228,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163-final/candidate-debug-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/candidate-profile-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/candidate-profile-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163-final/runtime-77-matched.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "cee91d4fb97bf91d437b9f32a11e37d0bae75d57ec74af9979e79ccb5a8b41b6",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:21:37.152537+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163-final/runtime-dv-77.json",
+        "docs/evidence/m5163-final/runtime-poco-77.json",
+        "docs/evidence/m5163-final/runtime-realme-77.json"
+      ],
+      "cloudObjectId": "cee91d4fb97bf91d437b9f32a11e37d0bae75d57ec74af9979e79ccb5a8b41b6",
+      "cloudVerifiedAt": "2026-12-30T20:21:37.152537+00:00"
+    },
+    {
+      "sha256": "cf610b6fa6e8b3849d6059d710500f981b758ec1583fd0af4c9c90c6f1084b55",
+      "size": 134430548,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/retest/ui-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/verified-ui-profile.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 84,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "cf610b6fa6e8b3849d6059d710500f981b758ec1583fd0af4c9c90c6f1084b55",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:39:44.651006+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171-closure/results.json"
+      ],
+      "cloudObjectId": "cf610b6fa6e8b3849d6059d710500f981b758ec1583fd0af4c9c90c6f1084b55",
+      "cloudVerifiedAt": "2026-12-30T20:39:44.651006+00:00"
+    },
+    {
+      "sha256": "cf652569d93ed6a181e80ecf44e96c7d930dfe04b9c679308ad5d2e22c81fd81",
+      "size": 125232630,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153/native/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/profile-precheck.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "cf652569d93ed6a181e80ecf44e96c7d930dfe04b9c679308ad5d2e22c81fd81",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:40:02.497603+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "cf652569d93ed6a181e80ecf44e96c7d930dfe04b9c679308ad5d2e22c81fd81",
+      "cloudVerifiedAt": "2026-12-30T20:40:02.497603+00:00"
+    },
+    {
+      "sha256": "cf89ed391470616252b919cc03e4e718779f11e46e73384c5b7b0f1a72cf4a26",
+      "size": 93806374,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m514-close/devices/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/fixture.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/perf-device/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5151/dv/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.14",
+        "M5.15.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.14",
+      "versionCode": 59,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "cf89ed391470616252b919cc03e4e718779f11e46e73384c5b7b0f1a72cf4a26",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:20:34.246780+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "cf89ed391470616252b919cc03e4e718779f11e46e73384c5b7b0f1a72cf4a26",
+      "cloudVerifiedAt": "2026-12-30T20:20:34.246780+00:00"
+    },
+    {
+      "sha256": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+      "size": 135610196,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-refinement/final/ui-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5171-refinement/physical-diagnostic/physical-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17.1"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 83,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:38:01.654896+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5171-refinement/results.json",
+        "docs/evidence/m5171/platforms.json"
+      ],
+      "cloudObjectId": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+      "cloudVerifiedAt": "2026-12-30T20:38:01.654896+00:00"
+    },
+    {
+      "sha256": "d39cabee4fe310c2c37de6d10d11df421321b383e7f3b0a7b19eeaca5d64e7bf",
+      "size": 48963726,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154/final-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/profile-analytics-dv.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "d39cabee4fe310c2c37de6d10d11df421321b383e7f3b0a7b19eeaca5d64e7bf",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:29:54.085638+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "d39cabee4fe310c2c37de6d10d11df421321b383e7f3b0a7b19eeaca5d64e7bf",
+      "cloudVerifiedAt": "2026-12-30T20:29:54.085638+00:00"
+    },
+    {
+      "sha256": "d769c1f8b1882f470b01d84265e18a831cc1b29a8ae0af099a40d393835527ec",
+      "size": 146407028,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-closure/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-v78.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "d769c1f8b1882f470b01d84265e18a831cc1b29a8ae0af099a40d393835527ec",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:36:13.330435+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "d769c1f8b1882f470b01d84265e18a831cc1b29a8ae0af099a40d393835527ec",
+      "cloudVerifiedAt": "2026-12-30T20:36:13.330435+00:00"
     },
     {
       "sha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
@@ -238,8 +4782,158 @@
         "x86_64"
       ],
       "legacyCategory": "B",
+      "providers": [],
+      "evidence": [],
       "cloudObjectId": null,
       "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "dfe95dc32079288e9a6e54f4224232bdead9c166a090ec58efb8105256a36051",
+      "size": 165461620,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153/picker-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/picker-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/profile-device.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/resume-dv/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "dfe95dc32079288e9a6e54f4224232bdead9c166a090ec58efb8105256a36051",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:19:47.614645+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "dfe95dc32079288e9a6e54f4224232bdead9c166a090ec58efb8105256a36051",
+      "cloudVerifiedAt": "2026-12-30T20:19:47.614645+00:00"
+    },
+    {
+      "sha256": "e347da254f2773f38959e2715d9af4eeb22a0380aa2bccd05247349a02816f86",
+      "size": 163462772,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72-realme/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/investor-profile-picker.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/picker-focus-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155/picker-focus-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 71,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "e347da254f2773f38959e2715d9af4eeb22a0380aa2bccd05247349a02816f86",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:18:08.015038+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "e347da254f2773f38959e2715d9af4eeb22a0380aa2bccd05247349a02816f86",
+      "cloudVerifiedAt": "2026-12-30T20:18:08.015038+00:00"
+    },
+    {
+      "sha256": "e6f741ca30cc1f51af4bada283414538fbb146421f14426a25ebedcfe184df1c",
+      "size": 79100344,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5131-pc/settings-arm-final.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/devices/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m514/devices/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.13.1",
+        "M5.14"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.13",
+      "versionCode": 57,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "e6f741ca30cc1f51af4bada283414538fbb146421f14426a25ebedcfe184df1c",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:25:09.261075+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "e6f741ca30cc1f51af4bada283414538fbb146421f14426a25ebedcfe184df1c",
+      "cloudVerifiedAt": "2026-12-30T20:25:09.261075+00:00"
     },
     {
       "sha256": "e77c6e69e583b7273a24f0a205dacc6ffa3d03dba144d017611df164b262431c",
@@ -267,9 +4961,636 @@
         "x86_64"
       ],
       "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "e77c6e69e583b7273a24f0a205dacc6ffa3d03dba144d017611df164b262431c",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:04:39.489539+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        },
+        {
+          "provider": "MEGA",
+          "objectId": "e77c6e69e583b7273a24f0a205dacc6ffa3d03dba144d017611df164b262431c",
+          "status": "MEGA_VERIFIED",
+          "verifiedAt": "2026-12-30T19:32:13.686995+00:00",
+          "cacheAtVerification": null
+        }
+      ],
+      "evidence": [
+        "docs/STATUS.md"
+      ],
       "cloudObjectId": "e77c6e69e583b7273a24f0a205dacc6ffa3d03dba144d017611df164b262431c",
-      "cloudVerifiedAt": "2026-12-30T19:32:13.686995+00:00"
+      "cloudVerifiedAt": "2026-12-30T20:04:39.489539+00:00"
+    },
+    {
+      "sha256": "eab0f7f3415a2e18fc779a16d66011cf0fa86f9ca4f0424b2247c4176ff3e049",
+      "size": 146013812,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-checked/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "eab0f7f3415a2e18fc779a16d66011cf0fa86f9ca4f0424b2247c4176ff3e049",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:36:27.141262+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "eab0f7f3415a2e18fc779a16d66011cf0fa86f9ca4f0424b2247c4176ff3e049",
+      "cloudVerifiedAt": "2026-12-30T20:36:27.141262+00:00"
+    },
+    {
+      "sha256": "eda53b120f53dc39268fe4175ac75013b5c3376c4c02241992244325d03bb6aa",
+      "size": 134823540,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5162-final/native-final/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/native-final/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/native-final/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5162-final/perf-76.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/baseline-debug-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.2",
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "eda53b120f53dc39268fe4175ac75013b5c3376c4c02241992244325d03bb6aa",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:12:06.786913+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "eda53b120f53dc39268fe4175ac75013b5c3376c4c02241992244325d03bb6aa",
+      "cloudVerifiedAt": "2026-12-30T20:12:06.786913+00:00"
+    },
+    {
+      "sha256": "ee02360f744487a517a2784d7f5f0587613c8687992616036e708b582981be86",
+      "size": 85874342,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163/baseline-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/l10n-debug-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/l10n-debug-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/l10n-debug-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 76,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "ee02360f744487a517a2784d7f5f0587613c8687992616036e708b582981be86",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:12:24.988482+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163/localization-dv-profile-baseline.json",
+        "docs/evidence/m5163/localization-poco-profile-baseline.json",
+        "docs/evidence/m5163/localization-realme-profile-baseline.json"
+      ],
+      "cloudObjectId": "ee02360f744487a517a2784d7f5f0587613c8687992616036e708b582981be86",
+      "cloudVerifiedAt": "2026-12-30T20:12:24.988482+00:00"
+    },
+    {
+      "sha256": "ee8688cbf2ffcfdbc383510422dcf998622e528d3c6e6eacb5832f146c5a3c2e",
+      "size": 59636152,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5153-refine/profile-picker-assisted-active.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/device-dv/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.3",
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 68,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "ee8688cbf2ffcfdbc383510422dcf998622e528d3c6e6eacb5832f146c5a3c2e",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:45.911284+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "ee8688cbf2ffcfdbc383510422dcf998622e528d3c6e6eacb5832f146c5a3c2e",
+      "cloudVerifiedAt": "2026-12-30T20:31:45.911284+00:00"
+    },
+    {
+      "sha256": "eebfa50f7f7267ae93a1b208bcdc7072f9e5c7b5a70956efa796fda76068525e",
+      "size": 94822182,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-refinement/realme-batch.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5153/native/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2",
+        "M5.15.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 67,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "eebfa50f7f7267ae93a1b208bcdc7072f9e5c7b5a70956efa796fda76068525e",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:43:10.759926+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "eebfa50f7f7267ae93a1b208bcdc7072f9e5c7b5a70956efa796fda76068525e",
+      "cloudVerifiedAt": "2026-12-30T20:43:10.759926+00:00"
+    },
+    {
+      "sha256": "f006a738403e33c7dd716b8bc96c5a45f82345140f737e6ee327c6b5305fe85c",
+      "size": 155352698,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163/scale-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/scale-reviewed-profile-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "f006a738403e33c7dd716b8bc96c5a45f82345140f737e6ee327c6b5305fe85c",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:34:49.403407+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163/scale-initial-poco-profile.json",
+        "docs/evidence/m5163/scale-poco-profile.json"
+      ],
+      "cloudObjectId": "f006a738403e33c7dd716b8bc96c5a45f82345140f737e6ee327c6b5305fe85c",
+      "cloudVerifiedAt": "2026-12-30T20:34:49.403407+00:00"
+    },
+    {
+      "sha256": "f2a2a32327ced6ce6d958b77e68d301857d441c2b8996362d5ad4b03182cf67c",
+      "size": 163479156,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/integration-r72b.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72d-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72d-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5155-refinement/r72d-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.5"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 72,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "f2a2a32327ced6ce6d958b77e68d301857d441c2b8996362d5ad4b03182cf67c",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:19:17.540492+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "f2a2a32327ced6ce6d958b77e68d301857d441c2b8996362d5ad4b03182cf67c",
+      "cloudVerifiedAt": "2026-12-30T20:19:17.540492+00:00"
+    },
+    {
+      "sha256": "f6f29537cafabfb6b723067e2b88750d4c10b9ddd99c825d24972f0d168c21c8",
+      "size": 146308724,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-checked.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5152-audit/overview-final/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "f6f29537cafabfb6b723067e2b88750d4c10b9ddd99c825d24972f0d168c21c8",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:36:20.223571+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "f6f29537cafabfb6b723067e2b88750d4c10b9ddd99c825d24972f0d168c21c8",
+      "cloudVerifiedAt": "2026-12-30T20:36:20.223571+00:00"
+    },
+    {
+      "sha256": "f80a94c857bbee19174d0e3d75ba5b29e74b261becafc40230d8e139a2a6f7f8",
+      "size": 47430072,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m515-correction/realme-perf/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m515/realme-native.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 61,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "f80a94c857bbee19174d0e3d75ba5b29e74b261becafc40230d8e139a2a6f7f8",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:31.675041+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "f80a94c857bbee19174d0e3d75ba5b29e74b261becafc40230d8e139a2a6f7f8",
+      "cloudVerifiedAt": "2026-12-30T20:31:31.675041+00:00"
+    },
+    {
+      "sha256": "f89189df9b0203bd2abe10875e062c0562a246983f9cf17bcfd43c8556a3ebce",
+      "size": 46102968,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m512-realme-final/realme-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m512-release/fixture-perf-arm32.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.12"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.12",
+      "versionCode": 53,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "f89189df9b0203bd2abe10875e062c0562a246983f9cf17bcfd43c8556a3ebce",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:11.180459+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "f89189df9b0203bd2abe10875e062c0562a246983f9cf17bcfd43c8556a3ebce",
+      "cloudVerifiedAt": "2026-12-30T20:31:11.180459+00:00"
+    },
+    {
+      "sha256": "f967d8d4f8a21bd6958570efe5e595067972a0d8dcfdb79728e2e663c0e8cdf9",
+      "size": 42130326,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m515-correction/poco-exact/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m515-correction/poco-fixture.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 62,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "f967d8d4f8a21bd6958570efe5e595067972a0d8dcfdb79728e2e663c0e8cdf9",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:31:50.362329+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "f967d8d4f8a21bd6958570efe5e595067972a0d8dcfdb79728e2e663c0e8cdf9",
+      "cloudVerifiedAt": "2026-12-30T20:31:50.362329+00:00"
+    },
+    {
+      "sha256": "fa1f6012753bef92f94904e447cbd356e23231e2527d0d96b5d02d3ca72be8f0",
+      "size": 123610458,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5154/layout-analytics.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/layout-retry-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5154/layout-retry-poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.15.4"
+      ],
+      "availability": "CLOUD_VERIFIED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.15",
+      "versionCode": 69,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "fa1f6012753bef92f94904e447cbd356e23231e2527d0d96b5d02d3ca72be8f0",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:24:57.622001+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [],
+      "cloudObjectId": "fa1f6012753bef92f94904e447cbd356e23231e2527d0d96b5d02d3ca72be8f0",
+      "cloudVerifiedAt": "2026-12-30T20:24:57.622001+00:00"
+    },
+    {
+      "sha256": "ff32dde17ea9288438060f21b90713d0253e8cfed8fb8336e3f77b9a668e9a5b",
+      "size": 85317286,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5163/l10n-profile.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/native-debug-dv/dv-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/native-debug-poco/poco-prior.apk"
+        },
+        {
+          "root": "main",
+          "path": "build/m5163/native-debug-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.16.3"
+      ],
+      "availability": "LOCAL_AND_CLOUD",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 77,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "providers": [
+        {
+          "provider": "Dropbox",
+          "objectId": "ff32dde17ea9288438060f21b90713d0253e8cfed8fb8336e3f77b9a668e9a5b",
+          "status": "DROPBOX_VERIFIED",
+          "verifiedAt": "2026-12-30T20:12:16.291323+00:00",
+          "cacheAtVerification": "DROPBOX_ONLINE_ONLY"
+        }
+      ],
+      "evidence": [
+        "docs/evidence/m5163/localization-dv-profile-candidate.json",
+        "docs/evidence/m5163/localization-poco-profile-candidate.json",
+        "docs/evidence/m5163/localization-realme-profile-candidate.json",
+        "docs/evidence/m5163/native-dv-debug.json",
+        "docs/evidence/m5163/native-poco-debug.json",
+        "docs/evidence/m5163/native-realme-debug.json"
+      ],
+      "cloudObjectId": "ff32dde17ea9288438060f21b90713d0253e8cfed8fb8336e3f77b9a668e9a5b",
+      "cloudVerifiedAt": "2026-12-30T20:12:16.291323+00:00"
     }
   ],
-  "snapshotAt": "2026-12-30T19:33:00.497295+00:00"
+  "snapshotAt": "2026-12-30T20:46:15.471569+00:00"
 }

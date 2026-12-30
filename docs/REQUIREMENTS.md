@@ -1,7 +1,8 @@
 # Matriks persyaratan
 
-Arsip APK hibrida mempertahankan persyaratan bukti exact-binary dan jalur
-pemulihan. Pelepasan lokal menunggu verifikasi byte dan persetujuan batch.
+Arsip APK hibrida mempertahankan bukti exact-binary dan jalur pemulihan.
+Whitelist pelepasan Dropbox memerlukan round-trip byte, status online-only,
+dan pemeriksaan perlindungan. Lokasi MEGA lama tetap terwakili.
 [Kebijakan dan prosedur arsip](ARCHIVE_POLICY.md).
 
 ## Penyempurnaan penutup M5.6.1 · CLOSED

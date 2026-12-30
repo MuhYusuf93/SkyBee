@@ -4,8 +4,9 @@ Gunakan [katalog APK](APK_ARCHIVE_CATALOG.json) dan
 [indeks artefak](MILESTONE_ARTIFACT_INDEX.md) untuk mencari versi, hash,
 tujuan pemulihan, atau pengujian yang memerlukan APK historis. Katalog Git
 menampilkan metadata yang telah disaring dan status terakhir saat ekspor.
-Manifest privat dan jurnal adalah rujukan lengkap. Status cloud mencatat
-waktu verifikasi terakhir. Ketersediaan MEGA saat ini diperiksa oleh Pemilik.
+Manifest privat dan jurnal adalah rujukan lengkap. Dropbox adalah penyedia
+utama. Lokasi MEGA yang telah diverifikasi tetap tercatat sebagai arsip
+lama independen. Status cloud mencatat waktu verifikasi terakhir.
 
 ## Retensi
 
@@ -13,7 +14,7 @@ waktu verifikasi terakhir. Ketersediaan MEGA saat ini diperiksa oleh Pemilik.
 | --- | --- |
 | T0 | Pertahankan source, Git, bukti pengujian, fixture unik penting, konfigurasi, manifest dan alat pemulihan secara lokal. |
 | T1 | Pertahankan APK aktif, versi diterima, rollback, baseline migrasi yang akan dipakai, dan artefak investigasi terbuka secara lokal. |
-| T2 | APK historis yang belum diperlukan boleh dipindahkan ke MEGA setelah pemeriksaan isi, verifikasi byte dan persetujuan batch. |
+| T2 | APK historis yang belum diperlukan boleh dilepas dari checkout setelah pemeriksaan isi, round-trip Dropbox dan verifikasi online-only. |
 | T3 | Pertahankan satu objek per SHA-256 jika kompatibel dengan penggunaan, cadangan independen dan jalur pemulihan. Lima blob CAS lama tetap lokal pada pelaksanaan ini. |
 | T4 | Bersihkan hanya cache yang diketahui bisa dibuat kembali, setelah memeriksa proses, identitas berkas, dan perlindungan artefak. |
 
@@ -29,9 +30,11 @@ Checkout memuat `lib/`, `pubspec.lock`, `docs/SPEC.md`, `docs/STATUS.md`,
 `docs/evidence/`, dan tooling. Git menyimpan branch dan riwayat source.
 Di folder induk checkout, `SkyBee-Preservasi-Lokal/APK-Archive` menyimpan
 blob asli, `manifests/records/`, indeks CAS, `tools/`, dan `transactions/`.
-`manifests/hybrid-availability.json` menambahkan root alias privat, batch,
-status lokasi, serta ledger salinan sementara, tanpa mengubah skema 1 dari
-catatan lama. Python standar 3.11+ diperlukan untuk tooling Windows/NTFS.
+`manifests/hybrid-availability.json` menyimpan root alias privat, lokasi
+independen Dropbox/MEGA, batch, dan lease pemulihan. Catatan CAS lama
+tetap memakai skema 1. Python standar 3.11+ dan Dropbox desktop Windows
+yang telah login diperlukan untuk operasi cloud. Alat lokal CAS tetap
+tersedia tanpa Dropbox.
 JSON, CSV, dan Markdown juga dapat dibaca langsung di komputer lain.
 
 Dari checkout, jalankan PowerShell ini dengan lokasi aktual.
@@ -43,7 +46,11 @@ py -B .\tools\hybrid_apk_archive.py --archive $archive find --milestone M5.15.2
 py -B .\tools\hybrid_apk_archive.py --archive $archive find --version 91 --role accepted-release
 py -B .\tools\hybrid_apk_archive.py --archive $archive find --path build/m5173/native-legacy/dv/dv-prior.apk
 py -B .\tools\hybrid_apk_archive.py --archive $archive prepare --milestone M5.13.2
+py -B .\tools\hybrid_apk_archive.py --archive $archive prepare --scenario product-photos
+py -B .\tools\hybrid_apk_archive.py --archive $archive prepare --scenario m518
 py -B .\tools\hybrid_apk_archive.py --archive $archive export --format csv
+py -B .\tools\dropbox_apk_archive.py --archive $archive health
+py -B .\tools\dropbox_apk_archive.py --archive $archive inventory
 ```
 
 `find` menampilkan path absolut dan locator privat bila ada. Bagikan hanya
@@ -59,7 +66,65 @@ tooling secara independen. CAS lama dapat membentuk kembali indeks dari
 catatan immutable. Salinan manifest hibrida tetap diperlukan untuk riwayat
 cloud, persetujuan dan lokasi privat.
 
-## Upload, verifikasi, dan pelepasan lokal
+## Dropbox online-only
+
+Periksa kapasitas pada **Sync & storage** di Dropbox dan status sinkronisasi
+pada ikon Dropbox di area notifikasi Windows. `health` mendeteksi root akun
+yang sudah terkonfigurasi, registrasi Cloud Files, dan proses desktop.
+Kapasitas yang hanya dilaporkan Pemilik dicatat sebagai estimasi. Atur
+`--root <root-aktual>` jika ada beberapa akun. Backup manifest, catatan CAS,
+ledger dan tooling secara independen sebelum berpindah komputer. Locator
+memakai path relatif. Jika root berubah, selesaikan batch dan lease terlebih
+dahulu, lalu pakai `--root <root-baru> reattach`. Jalankan `refresh --sha
+<hash>` hanya untuk objek yang diperlukan. Receipt lama tetap tercatat
+dan provider diperiksa ulang sebelum pelepasan sumber.
+
+1. Skrining setiap APK dan daftarkan alias terpilih melalui `enroll` pada
+   alat hibrida. `plan <batch> <sha> ...` pada alat Dropbox membuat whitelist
+   build Git-ignored yang dapat dipulihkan. Bukti, signing key, database
+   pribadi, APK aktif dan rollback tidak masuk upload.
+2. `verify <batch>` membuat salinan independen, lalu memublikasikan blob
+   lengkap ke folder Dropbox. Blob yang sudah ada diperiksa tanpa overwrite.
+   Alat menunggu sinyal Cloud Files **in sync**, memanggil aksi Dropbox
+   **Make online-only** melalui Windows Shell, lalu memeriksa alokasi nol
+   tanpa membaca APK. Pembacaan berikutnya memicu hydrate dan menguji lengkap
+   SHA-256 dan panjang. Aksi online-only diulang setelah verifikasi.
+3. `release <batch>` hanya melepas whitelist yang cocok dengan receipt
+   verifikasi. Alat memeriksa perubahan identitas, hash, hardlink, file
+   aktif serta batas root sinkronisasi, dan menulis intent sebelum melepas
+   path lokal. File di dalam Dropbox tidak pernah dihapus. Pemilik telah
+   mengotorisasi batch yang memenuhi seluruh gate.
+4. Jika sinkronisasi tertunda, simpan sumber. `status` membaca ledger
+   tanpa hydrate. `reconcile` menutup intent yang terbukti dan membiarkan
+   sumber atau stage yang statusnya belum jelas. Jalankan ulang `verify`
+   atau `release` pada ID yang sama sesuai fase.
+
+```powershell
+py -B .\tools\dropbox_apk_archive.py --archive $archive plan <batch> <SHA256>
+py -B .\tools\dropbox_apk_archive.py --archive $archive verify <batch>
+py -B .\tools\dropbox_apk_archive.py --archive $archive release <batch>
+py -B .\tools\dropbox_apk_archive.py --archive $archive reconcile
+```
+
+Untuk pemulihan, jalankan `restore --sha <hash> --to <APK-absolut> --dry-run`
+pada alat Dropbox. Hapus `--dry-run` dan beri `--session <id>` untuk
+memulihkan salinan independen. Alat memilih APK lokal yang valid jika ada,
+atau mengunduh otomatis objek Dropbox yang diperlukan. Gunakan tujuan
+alternatif jika isi yang berbeda sudah tersedia. `--from-dropbox` berguna
+untuk menguji sumber cloud secara eksplisit. Ketika sesi selesai dan bukti
+tersimpan, jalankan `discard --to <APK-absolut> --session <id>` untuk hanya
+melepas salinan kerja yang direkam. `online-only --sha <hash>` memakai aksi
+Dropbox yang sama dan memeriksa isi lokal nol byte. Tanpa tooling, buka
+placeholder di Explorer untuk hydrate dan pilih **Make online-only**
+sesudah selesai. Penghapusan file sinkron dapat menghapus objek cloud.
+
+Objek cloud-only memerlukan koneksi, akun aktif, dan objek yang masih
+tersedia. Satu receipt menyatakan byte yang berhasil dipulihkan pada
+waktu tercatat. Cadangan independen tetap penting untuk artefak yang
+tidak bisa diganti. APK produksi dan tooling lokal CAS tetap independen
+dari langganan AI.
+
+## Lokasi MEGA lama
 
 1. Tinjau satu objek pada satu waktu. Rekam hash, panjang, root, path,
    tingkat, peran, asosiasi bukti, status privasi, dan whitelist. `enroll`
@@ -82,14 +147,12 @@ cloud, persetujuan dan lokasi privat.
    dan ekspor kembali katalog. `cloud-unavailable --sha <hash>` menahan
    pelepasan bila Pemilik kehilangan akses atau melihat masalah integritas.
 
-MEGA bisa menjadi satu-satunya salinan yang diketahui untuk objek
-cloud-only. Kehilangan akun, kuota, atau objek dapat menghambat pemulihan.
-Pertahankan cadangan independen untuk artefak yang tidak dapat diganti.
-MEGA dikelola manual oleh Pemilik. APK SkyBee berjalan tanpa MEGA dan
-tooling ini. Simpan kata sandi, link berbagi, nama akun, APK, audit mentah,
+Prosedur ini dipertahankan untuk lokasi lama yang diperlukan. Pemilik
+mengelola MEGA secara manual. B01 mencatat bukti Dropbox dan MEGA secara
+independen. Simpan kata sandi, link berbagi, nama akun, APK, audit mentah,
 recovery sheet, signing key, dan locator privat di luar GitHub.
 
-## Restore dan melanjutkan sesi
+## Restore CAS lokal atau MEGA lama
 
 1. Cari hash atau path, lalu pilih versi dan tujuan. Untuk cloud-only,
    temukan folder cloud privat dari `find`, unduh ke staging batch, dan
@@ -111,9 +174,11 @@ recovery sheet, signing key, dan locator privat di luar GitHub.
 
 ## Pekerjaan berikutnya dan pemantauan
 
-Saat merencanakan pekerjaan, periksa daftar artefak pada instruksi Pemilik
-dan cocokkan hash dengan manifest serta filesystem. Kelompokkan hanya
-unduhan yang diperlukan. Bukti aplikasi pada DV8910, Realme C11 dan Poco
+Saat merencanakan pekerjaan, cocokkan permintaan artefak dengan katalog,
+manifest dan filesystem. Tandai artefak wajib, bersyarat, dan tidak
+diperlukan. Codex atau tooling mengambil objek Dropbox yang diperlukan
+secara otomatis saat pekerjaan dimulai. Pemilik tidak perlu menyiapkan
+unduhan terlebih dahulu. Bukti aplikasi pada DV8910, Realme C11 dan Poco
 F6 tetap mengikuti AGENTS.md. Untuk pengembangan tanpa AI, buka checkout
 dengan [petunjuk toolchain dan build](../README.md#membuka-di-android-studio).
 Gunakan Flutter 3.44.7, Dart 3.12.2 serta konfigurasi SDK/JDK proyek,
@@ -135,3 +200,6 @@ Pedoman ini tidak menetapkan batas ukuran/jumlah artefak, penghapusan
 otomatis, atau kebijakan berbasis umur. Setelah perubahan status penting,
 ekspor ulang JSON dan CSV, tinjau sanitasi, jalankan tes tooling dan simpan
 snapshot Git agar persiapan pekerjaan bisa dilakukan offline atau dari GitHub.
+
+[Aksi dan status sinkronisasi Dropbox di Windows](https://help.dropbox.com/sync/sync-icons-windows) ·
+[Metadata placeholder Windows Cloud Files](https://learn.microsoft.com/en-us/windows/win32/api/cfapi/nf-cfapi-cfgetplaceholderinfo)

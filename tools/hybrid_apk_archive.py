@@ -143,6 +143,16 @@ class HybridArchive:
                 require(mapping.get("keepLocal") is True or mapping.get("keepLocal") is False,
                         "Each path needs an explicit retention flag")
             state["objects"][sha] = obj
+        for sha, aliases in review.get("retainedAliases", {}).items():
+            obj = state["objects"][sha]
+            present = {self.ntfs.norm(self.resolve(state, link, require_parent=False)) for link in obj["paths"]}
+            for mapping in aliases:
+                path = self.resolve(state, mapping)
+                if self.ntfs.norm(path) in present:
+                    continue
+                self.checked(path, sha, obj["size"])
+                obj["paths"].append(dict(root=mapping["root"], path=mapping["path"], keepLocal=True, publish=False))
+                present.add(self.ntfs.norm(path))
         if review.get("legacyPublic"):
             main = state["roots"].get("main")
             require(main, "The legacy public paths require a reviewed main root")
@@ -433,13 +443,25 @@ class HybridArchive:
                 local = True
                 break
             cloud = self.cloud(state, sha)
+            dropbox = state.get("dropbox", {}).get("identities", {}).get(sha)
+            dropbox_verified = dropbox and dropbox.get("status") == "verified"
+            providers = []
+            if dropbox_verified:
+                providers.append(dict(provider="Dropbox", locator=dropbox["locator"], verifiedAt=dropbox["verifiedAt"],
+                                      status="DROPBOX_VERIFIED", cacheAtVerification="DROPBOX_ONLINE_ONLY"))
+            if cloud:
+                providers.append(dict(provider="MEGA", locator=cloud["locator"], verifiedAt=cloud["time"], status="MEGA_VERIFIED"))
             pending = any(b["sha256"] == sha and b["phase"] == "planned" for b in state["batches"].values())
+            pending = pending or any(sha in b["objects"] and b["phase"] == "planned"
+                                     for b in state.get("dropbox", {}).get("batches", {}).values())
             active = any(r["sha256"] == sha and r["phase"] == "held" for r in state["restores"].values())
-            status = ("TEMP_RESTORED" if active else "LOCAL_AND_CLOUD" if cloud and local
-                      else "CLOUD_VERIFIED" if cloud else "CLOUD_UNAVAILABLE" if obj.get("cloud")
+            active = active or any(r["sha256"] == sha and r["phase"] == "held"
+                                   for r in state.get("dropbox", {}).get("leases", {}).values())
+            status = ("TEMP_RESTORED" if active else "LOCAL_AND_CLOUD" if providers and local
+                      else "CLOUD_VERIFIED" if providers else "CLOUD_UNAVAILABLE" if obj.get("cloud") or dropbox
                       else "CLOUD_PENDING" if pending else "LOCAL_ACTIVE" if local else "LOCAL_MISSING")
             previous = entries.get(sha, {})
-            entries[sha] = dict(obj, sha256=sha, paths=[*previous.get("paths", []), *paths], availability=status,
+            entries[sha] = dict(obj, sha256=sha, paths=[*previous.get("paths", []), *paths], availability=status, providers=providers,
                                 milestones=set(obj.get("milestones", [])) | previous.get("milestones", set()))
         return [dict(entry, milestones=sorted(entry["milestones"])) for _, entry in sorted(entries.items())]
 
@@ -469,6 +491,20 @@ def sanitized(entries):
         version = str(apk.get("versionName", ""))
         code = str(apk.get("versionCode", ""))
         cloud = entry.get("cloud", {})
+        providers = [dict(provider=location["provider"], objectId=entry["sha256"], status=location["status"],
+                          verifiedAt=location["verifiedAt"],
+                          cacheAtVerification="DROPBOX_ONLINE_ONLY" if location["provider"] == "Dropbox" else None)
+                     for location in entry.get("providers", [])
+                     if location["provider"] in {"Dropbox", "MEGA"}
+                     and location["status"] in {"DROPBOX_VERIFIED", "MEGA_VERIFIED"}
+                     and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[0-9:.+Z-]+", location["verifiedAt"])]
+        evidence = [path for path in entry.get("evidence", []) if isinstance(path, str)
+                    and re.fullmatch(r"docs/[a-zA-Z0-9_./-]+", path) and ".." not in PurePosixPath(path).parts
+                    and not PRIVATE_WORDS.search(path)]
+        legacy_time = cloud.get("time", "")
+        verification = max((location["verifiedAt"] for location in providers), default=None)
+        if not verification and cloud.get("status") == "verified" and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[0-9:.+Z-]+", legacy_time):
+            verification = legacy_time
         records.append(dict(sha256=entry["sha256"], size=entry["size"], paths=links, tier=entry["tier"],
                             role=entry["role"], milestones=entry["milestones"], availability=entry["availability"],
                             package=package, versionName=version if re.fullmatch(r"[0-9.]+", version) else None,
@@ -478,10 +514,10 @@ def sanitized(entries):
                             abi=[abi for abi in apk.get("abis", apk.get("nativeAbi", []))
                                  if abi in {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}],
                             legacyCategory=entry.get("legacyCategory") if entry.get("legacyCategory") in {"A", "B", "C", "D", "E"} else None,
-                            cloudObjectId=entry["sha256"] if cloud.get("status") == "verified" else None,
-                            cloudVerifiedAt=cloud["time"] if cloud.get("status") == "verified"
-                            and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[0-9:.+Z-]+", cloud["time"]) else None))
-    return {"schema": 1, "scope": "reviewed metadata; last-known offline availability", "objects": records}
+                            providers=providers, evidence=evidence,
+                            cloudObjectId=entry["sha256"] if providers or cloud.get("status") == "verified" else None,
+                            cloudVerifiedAt=verification))
+    return {"schema": 2, "scope": "reviewed metadata; last-known offline availability", "objects": records}
 
 
 def main():
@@ -500,6 +536,8 @@ def main():
             command.add_argument("--role", choices=sorted(ROLES))
             command.add_argument("--path")
             command.add_argument("--version")
+        if name == "prepare":
+            command.add_argument("--scenario", choices=("product-photos", "m518"))
         if name in {"restore", "discard-restore"}:
             command.add_argument("--to", type=Path, required=True)
             command.add_argument("--session")
@@ -526,10 +564,11 @@ def main():
             data["snapshotAt"] = state.get("updatedAt")
             if args.format == "csv":
                 writer = csv.writer(sys.stdout, lineterminator="\n")
-                writer.writerow(("SHA-256", "Bytes", "Tier", "Role", "Root", "Path", "Availability"))
+                writer.writerow(("SHA-256", "Bytes", "Tier", "Role", "Root", "Path", "Availability", "Providers"))
                 for row in data["objects"]:
                     for path in row["paths"]:
-                        writer.writerow((row["sha256"], row["size"], row["tier"], row["role"], path["root"], path["path"], row["availability"]))
+                        writer.writerow((row["sha256"], row["size"], row["tier"], row["role"], path["root"], path["path"],
+                                         row["availability"], ", ".join(p["provider"] for p in row["providers"])))
                 return
         else:
             wanted_path = args.path.replace("\\", "/").casefold() if args.path else None
@@ -540,7 +579,13 @@ def main():
                         and (not wanted_path or any(wanted_path in {p["path"].casefold(), p["absolute"].replace("\\", "/").casefold()}
                                                     for p in e["paths"]))]
             if action == "prepare":
-                data = dict(objects=selected, instruction=("Periksa kebutuhan exact-binary sesuai skenario sebelum meminta unduhan."
+                if args.scenario:
+                    required = {"accepted-release"}
+                    conditional = {"rollback", "experimental"} if args.scenario == "product-photos" else {"rollback", "migration-baseline"}
+                    selected = [dict(entry, priority="Wajib sebagai baseline" if entry["role"] in required else "Bersyarat")
+                                for entry in selected if entry["role"] in required | conditional]
+                data = dict(objects=selected, otherObjects="Tidak diperlukan berdasarkan skenario ini" if args.scenario else None,
+                    instruction=("Periksa kebutuhan exact-binary. Ambil objek Dropbox secara otomatis bila hash diperlukan."
                     if any(e["availability"] in {"CLOUD_VERIFIED", "CLOUD_UNAVAILABLE", "LOCAL_MISSING"} for e in selected)
                     else "Tidak ada APK historis yang perlu diunduh sebelum memulai pekerjaan ini."))
             else:

@@ -1,9 +1,11 @@
 # Status proyek
 
-Pemeliharaan arsip hibrida memverifikasi CAS lokal dan membersihkan cache
-yang dapat dibuat ulang. Batch MEGA B01 selesai setelah verifikasi unduhan,
-uji pemulihan, dan persetujuan Pemilik. Satu APK historis dilepas dari
-checkout dengan penghematan fisik 191,93 MB. Target 100 GB belum tercapai.
+Dropbox menjadi arsip APK utama dengan verifikasi round-trip dan
+pengembalian cache ke online-only. B01 lulus pemulihan Dropbox dan tetap
+memiliki lokasi MEGA terverifikasi. Dua puluh batch melepas 323 path
+lokal dan membebaskan 39,15 GB alokasi NTFS. Drive C mencapai 100,41 GB
+bebas. Seluruh 823 SHA-256 baseline revisi dan 287 rekaman CAS lama
+terpelihara. Bukti pengujian dan 29 worktree lulus verifikasi.
 [Panduan dan status verifikasi arsip](ARCHIVE_POLICY.md).
 
 ## Penyempurnaan penutup M5.6.1 · CLOSED
