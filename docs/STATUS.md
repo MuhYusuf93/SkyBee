@@ -1,12 +1,14 @@
 # Status proyek
 
-## Penyempurnaan penutup M5.17.3 · CLOSED
+## Penyempurnaan penutup M5.17.3 · OPEN
 
-Rilis `0.5.17+88 / V92` mengikat analitik dan ekspor ke satu pilihan
+V92 mengikat analitik dan ekspor ke satu pilihan
 laporan, memakai kalender absensi as-of, dan menyimpan riwayat pelepasan
 serta penautan ulang pengeluaran lama tanpa posting jurnal. Pengujian
-Windows, Chromium, DV8910, Realme C11 dan Poco F6 serta verifikasi paket
-lulus. Pembaruan mandiri Poco F6 menunggu verifikasi commit penutupan.
+Windows, Chromium, DV8910, Realme C11 dan Poco F6 lulus. APK mandiri `+88`
+berhasil memigrasikan 263 tabel, tetapi startup tertahan karena versi
+runtime `+87`. Pemilik mengizinkan satu pembaruan korektif `+89 / V92`
+setelah verifikasi ulang kandidat dan checkpoint terenkripsi baru.
 [Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED

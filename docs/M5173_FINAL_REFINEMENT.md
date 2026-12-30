@@ -1,11 +1,11 @@
 # Penyempurnaan penutup M5.17.3
 
-**CLOSED secara teknis.** Baseline mandiri `0.5.17+87 / V91` telah dipasang dan diverifikasi
+**OPEN selama koreksi startup.** Baseline mandiri `0.5.17+87 / V91` telah dipasang dan diverifikasi
 di Poco F6. `origin/main` pada awal pekerjaan menunjuk `0d07b1f`.
-Penerimaan awal tetap CLOSED. Rilis penyempurnaan `0.5.17+88 / V92`
-berasal dari `45c887424776e585876e9dcd6a14d331b01a35c6`. RF01–RF11 dan
-bagian teknis RF12 lulus. Pembaruan mandiri menunggu verifikasi commit
-penutupan di remote.
+Penerimaan awal tetap CLOSED. Source fitur V92 berasal dari
+`45c887424776e585876e9dcd6a14d331b01a35c6`. Pembaruan pertama `+88`
+mengungkap ketidaksesuaian versi runtime. Pemilik mengizinkan satu
+pembaruan korektif `0.5.17+89 / V92` setelah verifikasi ulang.
 [Laporan penerimaan awal](M5173_ACCEPTANCE.md).
 
 ## Temuan dan kontrak
@@ -46,7 +46,7 @@ ditampilkan sebagai kejadian.
 | RF09 | Bukti pengeluaran historis tanpa arus uang baru diuji bersama RF05. Pengakuan dan penyelesaian kewajiban reimbursement baru tetap Perlu ditinjau dalam kontrak sumber saat ini. | PASS dalam cakupan bukti historis |
 | RF10 | Migrasi V91 isi dan fresh V92, koreksi kasbon, laci, Investor, dan nol beban tambahan saat pembayaran Januari lulus pada host. Chromium, DV8910 dan Poco F6 menerima arsip Aman dengan riwayat relink dan menahan promosi untuk kronologi atau kaki jurnal yang salah. | PASS |
 | RF11 | Windows dan Chromium lulus. Realme C11 lulus benchmark dan Kasir. DV8910 dan Poco F6 lulus Restore Aman dan uji ulang rute produksi. Paket Android dan build Web terverifikasi. | PASS |
-| RF12 | Gerbang teknis lulus. Pemasangan mandiri V92 mengikuti verifikasi commit penutupan di remote. | Teknis PASS, pemasangan menunggu |
+| RF12 | APK `+88` terpasang setelah penutupan awal, tetapi startup tertahan meski migrasi V92 lulus. Satu pembaruan korektif `+89` telah disetujui Pemilik. | FAIL pada +88, koreksi OPEN |
 
 [Uji filter/ekspor](../test/m5173_analytics_snapshot_test.dart) ·
 [Uji kalender](../test/m5172_payroll_sources_test.dart) ·
@@ -59,8 +59,7 @@ ditampilkan sebagai kejadian.
 
 Flutter l10n memverifikasi 3.959 pesan dua bahasa. Pemeriksaan Windows
 dan Chromium lulus. ADB Realme C11 sempat terputus sebelum instalasi
-fixture. Pemilik menyambungkan ulang dan benchmark berhasil. Kandidat
-belum dipasang pada `.skybee`.
+fixture. Pemilik menyambungkan ulang dan benchmark berhasil.
 Pengujian arsip hanya mencakup Backup Aman dan Restore Aman karena
 kontrak sumber persisten V92 berubah. Bukti sebelumnya tetap berlaku
 untuk pemasangan `+87`, jalur perangkat keras pindai/cetak, serta mode
@@ -129,3 +128,16 @@ kode versi 88, launcher, sertifikat, tiga ABI, serta alignment ELF/ZIP
 peringatan kompatibilitas Kotlin untuk plugin `workmanager_android`
 dan peringatan pencarian font pada Web. Kedua build menghasilkan artefak.
 [Bukti build dan hash](evidence/m5173-final/candidate-builds.json).
+
+### Percobaan pemasangan +88
+
+Commit penutupan awal `9cbfc65` terverifikasi sebelum satu pemasangan
+in-place. Checkpoint terenkripsi, UID dan 179 berkas sebelum startup
+cocok. Bukti migrasi secara langsung menunjukkan 263 tabel lama cocok,
+`quick_check` menghasilkan `ok`, dan pemeriksaan foreign key lulus.
+Kasir tertahan pada layar pengamanan startup karena nilai `appVersion`
+masih `0.5.17+87`. Aplikasi memilih nama bukti startup +87 yang memuat
+V91. Pemeriksaan awal APK memverifikasi versionCode tetapi melewatkan
+kontrak deklarasi versi runtime. Bukti +88 dipertahankan. Pemilik
+menyetujui satu pembaruan korektif dengan checkpoint terenkripsi baru.
+[Bukti pemasangan +88](evidence/m5173-final/rollout-poco-88.json).

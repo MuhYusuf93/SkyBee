@@ -1,10 +1,10 @@
 # Matriks persyaratan
 
-## Penyempurnaan penutup M5.17.3 · CLOSED
+## Penyempurnaan penutup M5.17.3 · OPEN
 
-RF01–RF11 dan bagian teknis RF12 lulus untuk `0.5.17+88 / V92` sesuai
-cakupan tiap lingkungan. RF12 mencatat pembaruan mandiri setelah commit
-penutupan terverifikasi di remote.
+RF01–RF11 memiliki bukti fungsional. RF12 menemukan ketidaksesuaian
+versi runtime ketika startup `+88`. Koreksi `+89 / V92` menunggu tes
+metadata, verifikasi paket dan startup mandiri.
 [Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED

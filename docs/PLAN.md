@@ -1,10 +1,11 @@
 # Rencana milestone
 
-## Penyempurnaan penutup M5.17.3 · CLOSED
+## Penyempurnaan penutup M5.17.3 · OPEN
 
-RF01–RF11 dan bagian teknis RF12 lulus untuk `0.5.17+88 / V92`.
-Satu pembaruan mandiri Poco F6 akan dijalankan setelah commit penutupan
-terverifikasi di remote.
+Tutup kembali gerbang rilis setelah metadata runtime `0.5.17+89 / V92`
+cocok dengan APK, bukti startup dan metadata arsip. Pemilik mengizinkan
+satu pembaruan korektif Poco F6 dengan checkpoint baru. Migrasi V92
+sudah terverifikasi pada percobaan pertama.
 [Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED

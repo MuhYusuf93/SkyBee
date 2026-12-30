@@ -1,10 +1,11 @@
 # SkyBee Kasir
 
-**Penyempurnaan penutup M5.17.3 · CLOSED secara teknis.** Rilis `0.5.17+88 / V92`
+**Penyempurnaan penutup M5.17.3 · OPEN selama koreksi startup.** V92
 memperbaiki kecocokan filter dan ekspor, menghitung ulang kalender dari
 histori, serta memungkinkan pelepasan dan penautan ulang pengeluaran
-lama. Uji Windows, Chromium, DV8910, Realme C11 dan Poco F6 lulus.
-Pembaruan mandiri Poco F6 dari `0.5.17+87 / V91` menunggu verifikasi commit penutupan.
+lama. Uji Windows, Chromium dan tiga perangkat lulus. APK mandiri `+88`
+memigrasikan data lama di Poco F6, tetapi startup tertahan karena versi
+runtime. Kandidat koreksi adalah `0.5.17+89 / V92`.
 [Matriks penyempurnaan](docs/M5173_FINAL_REFINEMENT.md).
 
 **M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED secara
