@@ -12797,4 +12797,254 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get payrollComponentHistory => 'Riwayat revisi komponen';
+
+  @override
+  String get payrollFinanceTitle => 'Integrasi Keuangan penggajian';
+
+  @override
+  String get payrollFinanceSetupRequired =>
+      'Aktifkan integrasi penggajian dan konfirmasi pembukaan Keuangan terlebih dahulu.';
+
+  @override
+  String get payrollFinanceMappingRequired =>
+      'Tinjau klasifikasi sebelum membukukan penggajian.';
+
+  @override
+  String get payrollFinanceDateReview =>
+      'Tanggal sebelum cutover atau berada pada periode yang sudah ditutup atau disahkan. Tinjau tanggal pembukuan.';
+
+  @override
+  String get payrollFinanceFundsRequired =>
+      'Pilih akun dana aktif dengan saldo terverifikasi yang mencukupi.';
+
+  @override
+  String get payrollFinanceLegacyReview =>
+      'Tinjau transaksi lama terhadap posisi awal sebelum membaliknya.';
+
+  @override
+  String get payrollFinancePosted => 'Pembukuan Keuangan aktif.';
+
+  @override
+  String get payrollFinanceFunds => 'Sumber dana aktual';
+
+  @override
+  String get payrollFinanceOccurred =>
+      'Konfirmasi perpindahan dana sudah terjadi';
+
+  @override
+  String get payrollFinanceActualPayment =>
+      'Catat pembayaran yang sudah dilakukan.';
+
+  @override
+  String get payrollFinanceActualReturn =>
+      'Catat dana yang benar-benar dikembalikan ke sumber semula.';
+
+  @override
+  String get payrollFinanceDrawerPieces => 'Hitung pecahan uang yang berpindah';
+
+  @override
+  String get payrollFinanceCutover => 'Tinjau dan mulai pembukuan penggajian';
+
+  @override
+  String get payrollFinanceOpeningConfirmed => 'Konfirmasi posisi awal ini';
+
+  @override
+  String get payrollFinanceOpeningHelp =>
+      'Tinjau kewajiban dan kasbon tersisa. Pembayaran dan beban lama tetap pada catatan asal.';
+
+  @override
+  String get payrollFinancePriorExpenses =>
+      'Catatan pengeluaran lama yang perlu ditinjau';
+
+  @override
+  String get payrollFinanceClassification => 'Klasifikasi pembukuan';
+
+  @override
+  String get payrollOption_labor => 'Beban tenaga kerja';
+
+  @override
+  String get payrollOption_expenseOffset => 'Pengurangan beban tenaga kerja';
+
+  @override
+  String get payrollOption_otherPayable => 'Kewajiban terpisah';
+
+  @override
+  String get employeeAnalyticsTitle => 'Analitik Karyawan';
+
+  @override
+  String get employeeAnalyticsDisabled => 'Analitik Karyawan tidak aktif.';
+
+  @override
+  String get employeeAnalyticsEmployees => 'Karyawan dengan gaji disahkan';
+
+  @override
+  String get employeeAnalyticsDraftNet => 'Estimasi gaji bersih dari draf';
+
+  @override
+  String get employeeAnalyticsLabor =>
+      'Beban tenaga kerja terposting · tanggal pengakuan';
+
+  @override
+  String get employeeAnalyticsPreviousLabor =>
+      'Beban tenaga kerja terposting · periode sebelumnya dengan durasi sama';
+
+  @override
+  String get employeeAnalyticsLaborSales =>
+      'Rasio biaya tenaga kerja terhadap omzet usaha';
+
+  @override
+  String get employeeAnalyticsLaborGross =>
+      'Rasio biaya tenaga kerja terhadap laba kotor usaha';
+
+  @override
+  String get employeeAnalyticsLate => 'Sesi kehadiran terlambat';
+
+  @override
+  String get employeeAnalyticsEarly => 'Sesi pulang awal';
+
+  @override
+  String get employeeAnalyticsActive => 'Karyawan aktif · tanggal akhir';
+
+  @override
+  String get employeeAnalyticsLaborHour =>
+      'Beban tenaga kerja terposting per jam kerja tercatat';
+
+  @override
+  String get employeeAnalyticsAverageLate =>
+      'Rata-rata menit terlambat di luar toleransi';
+
+  @override
+  String get employeeAnalyticsOvertimePending =>
+      'Pengajuan lembur menunggu persetujuan';
+
+  @override
+  String get employeeAnalyticsLaborTab => 'Biaya tenaga kerja';
+
+  @override
+  String get financeSeed_payrollLabor => 'Biaya tenaga kerja penggajian';
+
+  @override
+  String get employeeAnalyticsAttendanceTab => 'Kehadiran';
+
+  @override
+  String get employeeAnalyticsPaymentsTab => 'Pembayaran';
+
+  @override
+  String get employeeAnalyticsActualPaid => 'Pembayaran aktual · tanggal bayar';
+
+  @override
+  String get employeeAnalyticsOvertime => 'Menit lembur disetujui';
+
+  @override
+  String get employeeAnalyticsCoverage =>
+      'Gaji mengikuti periode kerja. Pembayaran dan beban memakai tanggal masing-masing. Saldo dihitung hingga tanggal akhir.';
+
+  @override
+  String get businessReportMetric_payrollPayable => 'Utang gaji';
+
+  @override
+  String get businessReportMetric_employeeAdvanceReceivable =>
+      'Piutang kasbon karyawan';
+
+  @override
+  String get businessReportMetric_payrollOverpaid =>
+      'Kelebihan pembayaran gaji';
+
+  @override
+  String get businessReportMetric_payrollOtherPayable =>
+      'Kewajiban penggajian lain';
+
+  @override
+  String get financeName_payrollOpening => 'Posisi awal penggajian';
+
+  @override
+  String get financeName_payrollAccrual => 'Pengakuan gaji';
+
+  @override
+  String get financeName_payrollAdjustment => 'Koreksi gaji';
+
+  @override
+  String get financeName_payrollVoid => 'Pembalikan gaji';
+
+  @override
+  String get financeName_payrollPayment => 'Pembayaran gaji';
+
+  @override
+  String get financeName_payrollPaymentReversal => 'Pembalikan pembayaran gaji';
+
+  @override
+  String get financeName_payrollAdvance => 'Pencairan kasbon karyawan';
+
+  @override
+  String get payrollFinancePayBatch => 'Catat pembayaran kolektif';
+
+  @override
+  String get payrollFinancePayBatchHelp =>
+      'Pilih pembayaran yang benar-benar sudah dilakukan. Setiap pembayaran disimpan tersendiri.';
+
+  @override
+  String get payrollFinanceNoPayable =>
+      'Tidak ada slip yang tersedia untuk pembayaran kolektif baru.';
+
+  @override
+  String get payrollFinanceSelectAmounts => 'Isi nominal yang sudah dibayar';
+
+  @override
+  String get payrollFinanceSelectAll =>
+      'Isi semua sisa kewajiban untuk ditinjau';
+
+  @override
+  String get payrollFinanceBatchRetry =>
+      'Coba lagi pembayaran yang belum tercatat';
+
+  @override
+  String get payrollFinanceBatchCancel =>
+      'Tutup batch untuk pembayaran yang belum tercatat';
+
+  @override
+  String get payrollFinanceBatchCancelled =>
+      'Pembayaran yang belum tercatat dikeluarkan dari batch.';
+
+  @override
+  String get payrollFinanceOpeningPositions => 'Saldo awal untuk ditinjau';
+
+  @override
+  String get payrollFinanceRecognizeToday => 'Akui kewajiban hari ini';
+
+  @override
+  String get payrollFinancePayBatchNew => 'Kelompok pembayaran baru';
+
+  @override
+  String get payrollFinancePaymentRecorded => 'Pembayaran tercatat';
+
+  @override
+  String get payrollFinancePeriodEnd => 'Akhir periode kerja';
+
+  @override
+  String get employeeAnalyticsAttendanceRate =>
+      'Kehadiran pada hari terjadwal yang bisa dinilai';
+
+  @override
+  String get employeeAnalyticsAverage =>
+      'Rata-rata bruto disahkan per karyawan';
+
+  @override
+  String get employeeAnalyticsIncomplete => 'Sesi absensi belum lengkap';
+
+  @override
+  String get employeeAnalyticsConflicts => 'Anomali absensi';
+
+  @override
+  String get payrollFinanceReconcile => 'Tautkan pengeluaran lama';
+
+  @override
+  String get payrollFinanceReleaseLink => 'Lepas tautan rekonsiliasi';
+
+  @override
+  String get payrollFinanceNoLegacyExpenses =>
+      'Tidak ada catatan pengeluaran yang memenuhi syarat.';
+
+  @override
+  String get payrollFinanceReconcileHelp =>
+      'Cocokkan catatan sumber dengan bukti Anda. Tautan ini hanya mencatat rekonsiliasi.';
 }

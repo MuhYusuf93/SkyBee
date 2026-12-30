@@ -446,3 +446,104 @@ Future<T> withInvalidPayrollAmount<T>(
     await write(origin['amount'] as int, origin['installment'] as int?);
   }
 }
+
+/// Shared exact-value fixture for the allocation correction service and UI.
+Future<({PayrollSlip slip, String advance})> seedExactPaidPayroll(
+  AppServices app,
+) async {
+  final payroll = app.payroll;
+  if (!await payroll.enabled()) {
+    await app.settings.applyStoreProfile(
+      await app.settings.previewStoreProfile(
+        template: StoreProfileTemplate.custom,
+      ),
+    );
+  }
+  String id() => const IdGenerator().next().value;
+  const day = '2026-12-05';
+  final worker = await app.employees.create(
+    EntityId(id()),
+    const EmployeeInput(name: 'Synthetic payee', startsOn: '2026-12-01'),
+  );
+  await payroll.saveRate(
+    worker.id,
+    worker.period,
+    CalendarDate(day),
+    const PayrollRate(PayrollRateBasis.daily, 3650000, PayrollProration.review),
+    'Synthetic day rate',
+    expectedRevision: 0,
+  );
+  final period = await payroll.createPeriod(
+    id(),
+    PayrollPeriod(
+      first: CalendarDate(day),
+      last: CalendarDate(day),
+      frequency: PayrollFrequency.daily,
+      source: PayrollSource.manual,
+    ),
+  );
+  final advance = await payroll.recordAdvance(
+    id(),
+    worker.id,
+    CalendarDate(day),
+    1000000,
+    kind: PayrollAdvanceKind.advance,
+    method: PayrollMethod.cash,
+    reason: 'Synthetic advance',
+  );
+  final deduction = await payroll.saveComponent(
+    const PayrollComponent(
+      'Deduction',
+      PayrollLineKind.deduction,
+      PayrollBasis.fixed,
+      100000,
+      recurring: false,
+    ),
+    'Synthetic deduction',
+    effectiveDay: CalendarDate(day),
+  );
+  final draft = await payroll.saveDraft(
+    id(),
+    period,
+    worker.id,
+    worker.period,
+    PayrollInput(
+      unitsConfirmed: true,
+      days: [
+        (
+          day: CalendarDate(day),
+          units: const PayrollUnits(dayThousandths: 1000),
+          reason: 'Worked',
+        ),
+      ],
+      components: [
+        (id: deduction, amount: null, reason: 'Synthetic deduction reference'),
+      ],
+      advances: [(id: advance, amount: 250000)],
+    ),
+    operation: id(),
+    expectedRevision: 0,
+  );
+  await app.management.reauthenticate('0001', 'payroll');
+  final proof = app.management.claimFresh('payroll');
+  final slip = await payroll.finalize(draft.id, draft.revision, id(), proof);
+  requirePayrollFixture(
+    slip.totals.net == 3300000 &&
+        slip.paymentState == PayrollPaymentState.unpaid,
+    'exact unpaid obligation',
+  );
+  final paid = await payroll.pay(
+    slip.id,
+    slip.revision,
+    id(),
+    CalendarDate(day),
+    3300000,
+    method: PayrollMethod.transfer,
+  );
+  requirePayrollFixture(
+    paid.paymentState == PayrollPaymentState.paid,
+    'exact paid obligation',
+  );
+  app.management.releaseClaim(proof);
+  return (slip: paid, advance: advance);
+}

@@ -1,5 +1,11 @@
 # Matriks persyaratan
 
+## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · OPEN
+
+P01–P25 melacak audit payroll terdahulu, jurnal/cutover, pembayaran,
+laporan, Investor, analitik, privasi, restore Aman, perangkat dan rollout.
+[Matriks penerimaan](M5173_ACCEPTANCE.md).
+
 ## Penyempurnaan penutup M5.17.2 · CLOSED
 
 PR01–PR15 melacak replay restore, komponen bertanggal efektif, koreksi

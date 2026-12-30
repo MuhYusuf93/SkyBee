@@ -1,5 +1,10 @@
 # SkyBee Kasir
 
+**M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · OPEN.** Integrasi
+jurnal bersifat opsional dan dimulai dengan cutover Pemilik. Kandidat
+`0.5.17+87 / V91` dalam pengembangan. Poco F6 masih menjalankan
+`0.5.17+86 / V90`. [Matriks M5.17.3](docs/M5173_ACCEPTANCE.md).
+
 **M5.17.2 · Penggajian dan Slip Gaji · CLOSED.** Versi
 `0.5.17+85 / V89` menyediakan tarif efektif, slip gaji, kasbon dan
 pembayaran operasional khusus Pemilik. Pembaruan in-place pada Poco F6

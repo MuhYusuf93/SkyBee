@@ -18,11 +18,13 @@ import '../../../data/database/business_integrity_schema.dart';
 import '../../../data/database/business_refinement_schema.dart';
 import '../../../data/database/recorded_tax_queries.dart';
 import '../../../data/database/exact_sql_sum.dart';
+import '../../../data/database/payroll_finance_schema.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../reports/domain/report_models.dart';
 import 'investor_validation.dart';
 import 'business_report_models.dart';
 import 'finance_service.dart' show decodeBusinessClose;
+import 'payroll_finance_validation.dart';
 
 /// Shared by native and Web staged restores. Checks fail before promotion.
 abstract final class FinanceValidation {
@@ -41,7 +43,7 @@ abstract final class FinanceValidation {
     };
     String name(String sql) => sql
         .replaceFirst('CREATE UNIQUE INDEX ', 'CREATE INDEX ')
-        .split(RegExp(r'[ (]+'))[2];
+        .split(RegExp(r'[\s(]+'))[2];
     final statements = {
       for (final sql in financeSchema) name(sql): sql,
       if (corrected)
@@ -65,11 +67,19 @@ abstract final class FinanceValidation {
           (sql) => sql.startsWith('CREATE '),
         ))
           name(sql): sql,
+      if (version >= payrollFinanceVersion)
+        for (final sql in payrollFinanceMigration.where(
+          (sql) => sql.startsWith('CREATE '),
+        ))
+          name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
     }
     if (version >= investorVersion) await InvestorValidation.validate(db);
+    if (version >= payrollFinanceVersion) {
+      await PayrollFinanceValidation.validate(db);
+    }
     if (version >= businessIntegrityVersion) {
       await _validateStockCauses(db, invalid);
       await _validatePeriodCloses(db, invalid);
@@ -151,6 +161,7 @@ abstract final class FinanceValidation {
       invalid,
       manual: manual,
       integrity: version >= businessIntegrityVersion,
+      payroll: version >= payrollFinanceVersion,
     );
     if (manual) await _validateManual(db, invalid, clock);
     if (version >= manualFinanceRecoveryVersion) {
@@ -1080,6 +1091,7 @@ abstract final class FinanceValidation {
     FormatException invalid, {
     required bool manual,
     required bool integrity,
+    required bool payroll,
   }) async {
     const legacy =
         'e.sequence<=(SELECT legacy_last_sequence FROM finance_boundary WHERE id=1)';
@@ -1157,7 +1169,9 @@ abstract final class FinanceValidation {
     final activated = (await db.rawQuery('SELECT 1 WHERE $active')).isNotEmpty;
     for (final source in financeSources) {
       final current = source.kind == 'drawer' && manual
-          ? (integrity ? integrityDrawerSource : manualDrawerSource)
+          ? (integrity
+                ? (payroll ? payrollAwareDrawerSource : integrityDrawerSource)
+                : manualDrawerSource)
           : source.corrected;
       if ((await db.rawQuery(source.invalidEntriesFor(legacy))).isNotEmpty ||
           (await db.rawQuery(

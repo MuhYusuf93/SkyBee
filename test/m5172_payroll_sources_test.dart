@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
@@ -290,6 +292,47 @@ void main() {
       'milliseconds': 4 * 3600000,
       'shifts': 1,
     });
+    expect(
+      (credited.snapshot['sources'] as List).any((row) => row['id'] == leave),
+      isTrue,
+    );
+    // Half a worked day plus half a paid leave day is numerically identical
+    // to counting a full worked day after the leave fact has been omitted.
+    await expectLater(
+      app.database.transaction((db) async {
+        await db.execute('DROP TRIGGER payroll_slips_immutable_update');
+        await db.update(
+          'payroll_slips',
+          {
+            'snapshot': jsonEncode({
+              ...credited.snapshot,
+              'sources': [
+                for (final row in credited.snapshot['sources'] as List)
+                  if (row['id'] != leave) row,
+              ],
+            }),
+          },
+          where: 'id=? AND revision=?',
+          whereArgs: [credited.id, credited.revision],
+        );
+        expect(
+          (await db.rawQuery('PRAGMA quick_check')).single.values.single,
+          'ok',
+        );
+        expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        await PayrollRestoreValidation.validate(db);
+        throw StateError(
+          'Payroll replay accepted a missing approved leave decision',
+        );
+      }),
+      throwsA(
+        isA<FormatException>().having(
+          (value) => value.message,
+          'message',
+          'backupPayrollInvalid',
+        ),
+      ),
+    );
     await app.payroll.saveRate(
       worker.id,
       1,
@@ -299,6 +342,38 @@ void main() {
       expectedRevision: 1,
     );
     expect((await record(true)).totals.net, 70000);
+    final analytics = await app.payroll.employeeAnalytics(
+      day,
+      day,
+      employee: worker.id,
+    );
+    expect(analytics.activeEmployees, 1);
+    expect(analytics.workedDays, 1);
+    expect(analytics.workMilliseconds, 4 * 3600000);
+    expect(analytics.approvedLeave, [(category: 'leave', halfDays: 1)]);
+    expect(analytics.recordedLabor, isNull);
+    final manual = await app.payroll.employeeAnalytics(
+      day,
+      day,
+      employee: worker.id,
+      source: PayrollSource.manual,
+    );
+    expect(manual.workMilliseconds, isNull);
+    expect(manual.approvedLeave, isEmpty);
+    now = DateTime.utc(2028, 2, 3, 13);
+    await app.attendance.decideLeave(
+      leave,
+      2,
+      WorkDecision.cancelled,
+      ids.next().value,
+      'Synthetic subsequent administrative cancellation',
+    );
+    final historical = await app.payroll.employeeAnalytics(
+      day,
+      day,
+      employee: worker.id,
+    );
+    expect(historical.approvedLeave, analytics.approvedLeave);
     await app.database.read(PayrollRestoreValidation.validate);
   });
 
@@ -685,6 +760,74 @@ void main() {
       final withPremium = await save(input, onlyBase.revision);
       expect(withPremium.lines.map((line) => line.amount), [80000, 5000]);
       expect(withPremium.review, isEmpty);
+      final override = await app.payroll.saveDraft(
+        ids.next().value,
+        cycle,
+        worker.id,
+        worker.period,
+        PayrollInput(
+          unitsConfirmed: true,
+          days: [
+            (
+              day: day,
+              units: const PayrollUnits(
+                dayThousandths: 1000,
+                milliseconds: 8 * 3600000,
+                shifts: 1,
+              ),
+              reason: 'Confirmed synthetic hours',
+            ),
+          ],
+        ),
+        operation: ids.next().value,
+        expectedRevision: 0,
+      );
+      expect(override.totals.net, 80000);
+      await app.database.read(PayrollRestoreValidation.validate);
+      // The manual override preserves payroll totals even if the archived
+      // session's eligibility marker is falsified.
+      await expectLater(
+        app.database.transaction((db) async {
+          final sources = (override.snapshot['sources'] as List)
+              .cast<Map<String, Object?>>();
+          expect(
+            sources.singleWhere((s) => s['type'] == 'session')['usable'],
+            true,
+          );
+          await db.execute('DROP TRIGGER payroll_slips_immutable_update');
+          await db.update(
+            'payroll_slips',
+            {
+              'snapshot': jsonEncode({
+                ...override.snapshot,
+                'sources': [
+                  for (final source in sources)
+                    if (source['type'] == 'session')
+                      {...source, 'usable': false}
+                    else
+                      source,
+                ],
+              }),
+            },
+            where: 'id=? AND revision=?',
+            whereArgs: [override.id, override.revision],
+          );
+          expect(
+            (await db.rawQuery('PRAGMA quick_check')).single.values.single,
+            'ok',
+          );
+          expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+          await PayrollRestoreValidation.validate(db);
+          throw StateError('Payroll accepted an incorrect usability marker');
+        }),
+        throwsA(
+          isA<FormatException>().having(
+            (error) => error.message,
+            'message',
+            'backupPayrollInvalid',
+          ),
+        ),
+      );
       await app.management.reauthenticate('0001', 'payroll');
       final proof = app.management.claimFresh('payroll');
       final saved = await app.payroll.finalize(

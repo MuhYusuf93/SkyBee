@@ -7,12 +7,16 @@ import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
+import '../../../data/database/exact_sql_sum.dart';
 import '../../../core/money/money_codec.dart';
 import '../../../core/platform/browser_tools.dart';
 import '../../../core/presentation/screen_privacy.dart';
 import '../../../l10n/localization.dart';
 import '../../employees/domain/employee.dart';
 import '../../employees/presentation/employee_date_field.dart';
+import '../../finance/application/finance_service.dart';
+import '../../finance/presentation/finance_screen.dart';
+import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../management/application/management_service.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/local_owner_pin_screen.dart';
@@ -21,12 +25,16 @@ import '../../management/presentation/pin_screen.dart';
 import '../../management/presentation/protected_dialog.dart';
 import '../../printer/application/store_logo_service.dart';
 import '../../reports/application/report_destination_service.dart';
+import '../../reports/application/inline_worksheet.dart';
+import '../../printer/application/receipt_layout.dart';
+import '../../printer/application/receipt_pdf.dart';
 import '../application/payroll_export.dart';
 import '../application/payroll_service.dart';
 import '../domain/payroll.dart';
 
 part 'payroll_forms.dart';
 part 'payroll_slip_screen.dart';
+part 'payroll_finance_screen.dart';
 
 const _ids = IdGenerator();
 
@@ -102,6 +110,14 @@ class PayrollScreen extends StatelessWidget {
       _SecurePayroll((context) => _PayrollHome(advances: advances));
 }
 
+class PayrollSlipDetailScreen extends StatelessWidget {
+  const PayrollSlipDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => _SlipRoute(id: id);
+}
+
 class _PayrollHome extends StatelessWidget {
   const _PayrollHome({required this.advances});
   final bool advances;
@@ -131,17 +147,32 @@ class _PayrollHome extends StatelessWidget {
           ]);
           if (form == null || !context.mounted) return;
           final codec = await _codec(context);
-          await payroll.recordAdvance(
-            _ids.next().value,
+          final amount = codec.parse(form[1]).amountMinor;
+          final integrated = (await payroll.financeStatus()).cutover != null;
+          if (!context.mounted) return;
+          final funds = integrated
+              ? await _choosePayrollFunds(context, amount)
+              : null;
+          if (!context.mounted || integrated && funds == null) return;
+          final operation = _ids.next().value;
+          Future<void> record(FreshActionProof? proof) => payroll.recordAdvance(
+            operation,
             employee.id,
             CalendarDate(form[0]),
-            codec.parse(form[1]).amountMinor,
+            amount,
             installment: codec.parse(form[2]).amountMinor,
             kind: PayrollAdvanceKind.values.byName(form[3]),
             method: PayrollMethod.values.byName(form[4]),
             reference: form[5],
             reason: form[6],
+            funds: funds,
+            proof: proof,
           );
+          if (integrated) {
+            await _withPayrollProof(context, record);
+          } else {
+            await record(null);
+          }
         },
         row: (context, entry, refresh) => ListTile(
           title: Text(entry['name'] as String),
@@ -153,16 +184,9 @@ class _PayrollHome extends StatelessWidget {
               (entry['amount'] as int) - (entry['allocated'] as int),
             ),
           ),
-          onTap: () => _form(
+          onTap: () => _push(
             context,
-            'payrollAdvance',
-            [],
-            summary: [
-              '${tr(context, 'payrollAmount')}  ${_money(context, entry, entry['amount'] as int)}',
-              '${tr(context, 'payrollInstallment')}  ${_money(context, entry, entry['installment'] as int)}',
-              '${tr(context, 'payrollAllocated')}  ${_money(context, entry, entry['allocated'] as int)}',
-              '${tr(context, 'payrollBalance')}  ${_money(context, entry, (entry['amount'] as int) - (entry['allocated'] as int))}',
-            ],
+            PayrollAdvanceDetailScreen(id: entry['id'] as String),
           ),
         ),
       );
@@ -170,6 +194,12 @@ class _PayrollHome extends StatelessWidget {
     return _PayrollCatalog(
       title: 'payrollTitle',
       actions: [
+        if (payroll.financeSupported)
+          IconButton(
+            tooltip: tr(context, 'payrollFinanceTitle'),
+            icon: const Icon(Icons.account_balance_outlined),
+            onPressed: () => _push(context, const PayrollFinanceScreen()),
+          ),
         IconButton(
           tooltip: tr(context, 'payrollRates'),
           icon: const Icon(Icons.badge_outlined),
@@ -473,6 +503,59 @@ class _ComponentsScreen extends StatelessWidget {
   Widget build(BuildContext context) => _SecurePayroll((context) {
     final app = context.read<AppServices>();
     final payroll = app.payroll;
+    Future<void> classify(BuildContext context, _Row row) async {
+      try {
+        final id = row['id'] as String;
+        final revision = row['revision'] as int;
+        final prior = await payroll.payrollComponentClassification(
+          id,
+          revision,
+        );
+        if (!context.mounted) return;
+        final terms = PayrollComponent.fromJson(payrollJson(row['terms']));
+        final classes = [
+          PayrollClassification.review,
+          if (terms.kind == PayrollLineKind.income)
+            PayrollClassification.labor
+          else ...[
+            PayrollClassification.expenseOffset,
+            PayrollClassification.otherPayable,
+          ],
+        ];
+        final form = await _form(
+          context,
+          'payrollFinanceClassification',
+          [
+            _choices(
+              'payrollFinanceClassification',
+              classes,
+              selected: prior == null
+                  ? null
+                  : PayrollClassification.values.byName(
+                      prior['classification'] as String,
+                    ),
+            ),
+            _field('payrollReason'),
+          ],
+          summary: [terms.name, '#${row['revision']}'],
+        );
+        if (form == null || !context.mounted) return;
+        await _withPayrollProof(
+          context,
+          (proof) => payroll.classifyPayrollComponent(
+            id,
+            revision,
+            prior?['revision'] as int? ?? 0,
+            PayrollClassification.values.byName(form.first),
+            form.last,
+            proof,
+          ),
+        );
+      } catch (error) {
+        if (context.mounted) _notify(context, error);
+      }
+    }
+
     Future<void> edit([_Row? row]) async {
       final prior = row == null
           ? null
@@ -577,6 +660,16 @@ class _ComponentsScreen extends StatelessWidget {
                     subtitle: Text(
                       '${revision['reason']} · ${tr(context, revision['active'] == 1 ? 'employeeActive' : 'employeeArchived')}',
                     ),
+                    trailing: !payroll.financeSupported
+                        ? null
+                        : IconButton(
+                            tooltip: tr(
+                              context,
+                              'payrollFinanceClassification',
+                            ),
+                            icon: const Icon(Icons.account_balance_outlined),
+                            onPressed: () => classify(context, revision),
+                          ),
                   ),
                 ),
               ),

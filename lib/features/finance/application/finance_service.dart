@@ -21,6 +21,7 @@ import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
 import '../../../data/database/investor_schema.dart';
+import '../../../data/database/payroll_finance_schema.dart';
 import '../../../data/database/schema.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';

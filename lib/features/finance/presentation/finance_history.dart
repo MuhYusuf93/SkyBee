@@ -269,12 +269,33 @@ class _FinanceDetailState extends State<_FinanceDetail> {
       'supplierCreditReversal' ||
       'supplierAllocation' ||
       'supplierRefund' => SupplierCreditScreen(id: EntityId(related!)),
+      'payrollAccrual' ||
+      'payrollAdjustment' ||
+      'payrollPayment' ||
+      'payrollPaymentReversal' ||
+      'payrollVoid' when related != null => PayrollSlipDetailScreen(
+        id: related,
+      ),
+      'payrollAdvance' when related != null => PayrollAdvanceDetailScreen(
+        id: related,
+      ),
+      'payrollOpening' when related != null =>
+        source.contains('/advance/')
+            ? PayrollAdvanceDetailScreen(id: related)
+            : PayrollSlipDetailScreen(id: related),
       _ => null,
     };
   }
 
   @override
-  Widget build(BuildContext context) => ManagementGate(
+  Widget build(BuildContext context) {
+    final detail = _buildDetail(context);
+    return widget.id.startsWith('payroll:')
+        ? ScreenPrivacy(child: detail)
+        : detail;
+  }
+
+  Widget _buildDetail(BuildContext context) => ManagementGate(
     child: Scaffold(
       appBar: AppBar(title: Text(tr(context, 'financeHistory'))),
       body: SafeArea(
@@ -665,6 +686,15 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
             for (final key in [
               ...ManualFinanceKind.values.map((k) => k.name),
               ...financeSources.map((s) => s.kind),
+              if (context.read<AppServices>().payroll.financeSupported) ...[
+                'payrollOpening',
+                'payrollAccrual',
+                'payrollAdjustment',
+                'payrollVoid',
+                'payrollPayment',
+                'payrollPaymentReversal',
+                'payrollAdvance',
+              ],
               if (context.read<AppServices>().database.schemaVersion >=
                   financeSettlementVersion) ...[
                 'settlement',

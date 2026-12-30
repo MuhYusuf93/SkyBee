@@ -174,11 +174,175 @@ class _PeriodViewState extends State<_PeriodView> {
     );
   });
 
+  Future<void> _collectivePayment() async {
+    await _run(() async {
+      final app = _app;
+      if ((await app.payroll.financeStatus()).cutover == null) {
+        throw const AppError('payrollFinanceSetupRequired');
+      }
+      final batches = await app.payroll.payrollPaymentBatches(_id);
+      if (!mounted) return;
+      final remaining = batches.where(
+        (row) => row['total'] != row['recorded'] && row['cancelled'] == 0,
+      );
+      final mode = await _form(
+        context,
+        'payrollFinancePayBatch',
+        [
+          _options('payrollFinancePayBatch', {
+            'new': 'payrollFinancePayBatchNew',
+            for (final row in remaining)
+              row['id'] as String:
+                  '${row['day']} · ${row['name']} · ${row['recorded']} / ${row['total']}',
+          }),
+        ],
+        summary: [tr(context, 'payrollFinancePayBatchHelp')],
+      );
+      if (mode == null || !mounted) return;
+      String batch = mode.single;
+      Future<void> record(FreshActionProof proof) async {
+        final result = await app.payroll.recordPayrollPayments(
+          batch,
+          proof,
+          onProgress: (done, total) {
+            if (mounted) setState(() => _batchProgress = (done, total));
+          },
+        );
+        if (!mounted) return;
+        await _form(
+          context,
+          'payrollFinancePayBatch',
+          [],
+          summary: [
+            for (final row in result)
+              '${row.employee} · ${tr(context, row.error ?? 'payrollFinancePaymentRecorded')}',
+          ],
+        );
+      }
+
+      if (batch != 'new') {
+        final action = await _form(context, 'payrollFinancePayBatch', [
+          _options('payrollFinancePayBatch', {
+            'retry': 'payrollFinanceBatchRetry',
+            'cancel': 'payrollFinanceBatchCancel',
+          }),
+        ]);
+        if (action == null || !mounted) return;
+        if (action.single == 'retry') {
+          await _withPayrollProof(context, record);
+          return;
+        }
+        final reason = await _form(context, 'payrollFinanceBatchCancel', [
+          _field('payrollReason'),
+        ]);
+        if (reason == null || !mounted) return;
+        await _withPayrollProof(
+          context,
+          (proof) => app.payroll.cancelRemainingPayrollPayments(
+            batch,
+            reason.single,
+            proof,
+          ),
+        );
+        return;
+      }
+      final selected = await app.payroll.payrollPayableSlips(_id);
+      if (!mounted) return;
+      if (selected.isEmpty) {
+        await _form(
+          context,
+          'payrollFinancePayBatch',
+          [],
+          summary: [tr(context, 'payrollFinanceNoPayable')],
+        );
+        return;
+      }
+      final selection = await _form(context, 'payrollFinancePayBatch', [
+        _options('payrollFinancePayBatch', {
+          'manual': 'payrollFinanceSelectAmounts',
+          'all': 'payrollFinanceSelectAll',
+        }),
+      ]);
+      if (selection == null || !mounted) return;
+      final all = selection.single == 'all';
+      final today = await app.employees.today();
+      if (!mounted) return;
+      final codec = await _codec(context);
+      if (!mounted) return;
+      final form = await _form(
+        context,
+        'payrollFinancePayBatch',
+        [
+          _field('payrollDate', date: true, initial: today),
+          _choices('payrollMethod', PayrollMethod.values),
+          _field('payrollReference'),
+          for (final slip in selected)
+            _field(
+              '${slip.snapshot['name']} · ${codec.formatSignedMinor(BigInt.from(slip.outstanding!))}',
+              initial: all
+                  ? codec.format(
+                      Money(
+                        slip.outstanding!,
+                        codec.policy.code,
+                        codec.policy.scale,
+                      ),
+                      label: false,
+                    )
+                  : '0',
+              number: true,
+            ),
+        ],
+        summary: [tr(context, 'payrollFinancePayBatchHelp')],
+      );
+      if (form == null || !mounted) return;
+      final items = <PayrollBatchItem>[];
+      for (final (i, slip) in selected.indexed) {
+        final amount = codec.parse(form[i + 3]).amountMinor;
+        if (amount > 0) {
+          items.add((slip: slip.id, revision: slip.revision, amount: amount));
+        }
+      }
+      if (items.isEmpty) return;
+      final total = items.fold(
+        BigInt.zero,
+        (amount, item) => amount + BigInt.from(item.amount),
+      );
+      if (total > BigInt.from(payrollLimit)) invalidPayroll();
+      final funds = await _choosePayrollFunds(
+        context,
+        total.toInt(),
+        batch: true,
+      );
+      if (funds == null || !mounted) return;
+      batch = _ids.next().value;
+      await _withPayrollProof(context, (proof) async {
+        await app.payroll.preparePayrollPayments(
+          _id,
+          batch,
+          items,
+          CalendarDate(form[0]),
+          funds,
+          PayrollMethod.values.byName(form[1]),
+          form[2],
+          proof,
+        );
+        await record(proof);
+      });
+    });
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(tr(context, 'payrollPeriod')),
       actions: [
+        if (_app.payroll.financeSupported)
+          IconButton(
+            tooltip: tr(context, 'payrollFinancePayBatch'),
+            icon: const Icon(Icons.payments_outlined),
+            onPressed: _busy ? null : _collectivePayment,
+          ),
         IconButton(
           tooltip: tr(context, 'payrollFilterEmployee'),
           icon: const Icon(Icons.person_search),
@@ -305,6 +469,9 @@ class _SlipViewState extends State<_SlipView> {
   bool _busy = false;
   String? _error;
   List<_Row> _allocationHistory = [];
+  List<_Row> _journal = [];
+  List<_Row> _legacyExpenseLinks = [];
+  bool _legacyExpenseReview = false;
   bool _moreAllocations = false;
   bool _moreEvents = false;
   AppServices get _app => context.read<AppServices>();
@@ -333,10 +500,24 @@ class _SlipViewState extends State<_SlipView> {
         widget.id,
         through: widget.revision,
       );
+      final journal = widget.revision == null
+          ? await app.payroll.payrollJournal(widget.id)
+          : <_Row>[];
+      final financeCutover = widget.revision == null && _slip?.effective == true
+          ? (await app.payroll.financeStatus()).cutover
+          : null;
+      final legacyReview =
+          financeCutover != null && _slip!.recordedAt <= financeCutover;
+      final expenseLinks = legacyReview
+          ? await app.payroll.payrollHistoricalExpenseLinks(widget.id)
+          : <_Row>[];
       if (mounted) {
         setState(() {
           _events = events;
           _allocationHistory = corrections;
+          _journal = journal;
+          _legacyExpenseReview = legacyReview;
+          _legacyExpenseLinks = expenseLinks;
           _moreAllocations = corrections.length == 40;
           _moreEvents = events.length == 40;
         });
@@ -628,6 +809,7 @@ class _SlipViewState extends State<_SlipView> {
 
   Future<void> _pay(PayrollSlip slip) => _run((app) async {
     final today = await app.employees.today();
+    final integrated = (await app.payroll.financeStatus()).cutover != null;
     if (!mounted) return;
     final form = await _form(
       context,
@@ -638,27 +820,86 @@ class _SlipViewState extends State<_SlipView> {
         _choices('payrollMethod', PayrollMethod.values),
         _field('payrollReference'),
       ],
-      summary: [tr(context, 'payrollOperational')],
+      summary: [
+        tr(
+          context,
+          integrated ? 'payrollFinanceActualPayment' : 'payrollOperational',
+        ),
+      ],
     );
     if (form == null || !mounted) return;
     final codec = await _codec(context);
-    _slip = await app.payroll.pay(
-      slip.id,
-      slip.revision,
-      _ids.next().value,
-      CalendarDate(form[0]),
-      codec.parse(form[1]).amountMinor,
-      method: PayrollMethod.values.byName(form[2]),
-      reference: form[3],
-    );
+    if (!mounted) return;
+    final amount = codec.parse(form[1]).amountMinor;
+    final funds = integrated
+        ? await _choosePayrollFunds(context, amount)
+        : null;
+    if (!mounted || integrated && funds == null) return;
+    final operation = _ids.next().value;
+    Future<void> pay(FreshActionProof? proof) async {
+      _slip = await app.payroll.pay(
+        slip.id,
+        slip.revision,
+        operation,
+        CalendarDate(form[0]),
+        amount,
+        method: PayrollMethod.values.byName(form[2]),
+        reference: form[3],
+        funds: funds,
+        proof: proof,
+      );
+    }
+
+    if (integrated) {
+      await _fresh(app, pay);
+    } else {
+      await pay(null);
+    }
+  });
+
+  Future<void> _finalize(PayrollSlip slip) => _run((app) async {
+    final status = await app.payroll.financeStatus();
+    if (!mounted) return;
+    var today = false;
+    if (status.cutover != null) {
+      final choice = await _form(
+        context,
+        'payrollFinalize',
+        [
+          _options('payrollDate', {
+            'end': 'payrollFinancePeriodEnd',
+            'today': 'payrollFinanceRecognizeToday',
+          }),
+        ],
+        summary: [
+          '${tr(context, 'payrollGross')} · ${_money(context, slip.snapshot, slip.totals.gross)}',
+          '${tr(context, 'payrollNet')} · ${_money(context, slip.snapshot, slip.totals.net)}',
+        ],
+      );
+      if (choice == null || !mounted) return;
+      today = choice.single == 'today';
+    }
+    await _fresh(app, (proof) async {
+      _slip = await app.payroll.finalize(
+        slip.id,
+        slip.revision,
+        _ids.next().value,
+        proof,
+        recognizeToday: today,
+      );
+    });
   });
 
   Future<void> _adjust(PayrollSlip slip) => _run((app) async {
+    final integrated = (await app.payroll.financeStatus()).cutover != null;
+    if (!mounted) return;
     final form = await _form(context, 'payrollAdjust', [
       _field('employeeName'),
       _field('payrollAmount', number: true),
       _choices('payrollLineType', PayrollLineKind.values),
       _field('payrollReason'),
+      if (integrated)
+        _choices('payrollFinanceClassification', PayrollClassification.values),
     ]);
     if (form == null || !mounted) return;
     final codec = await _codec(context);
@@ -673,6 +914,9 @@ class _SlipViewState extends State<_SlipView> {
         amount: codec.parse(form[1]).amountMinor,
         kind: PayrollLineKind.values.byName(form[2]),
         reason: form[3],
+        classification: integrated
+            ? PayrollClassification.values.byName(form[4])
+            : null,
       );
     });
   });
@@ -692,6 +936,18 @@ class _SlipViewState extends State<_SlipView> {
         form.single,
       );
     } else {
+      final integrated =
+          payment != null &&
+          (await app.payroll.financeStatus()).cutover != null;
+      if (!mounted) return;
+      final funds = integrated
+          ? await _choosePayrollFunds(
+              context,
+              payment['amount'] as int,
+              incoming: true,
+            )
+          : null;
+      if (!mounted || integrated && funds == null) return;
       await _fresh(app, (proof) async {
         _slip = payment == null
             ? await app.payroll.reverse(
@@ -708,6 +964,7 @@ class _SlipViewState extends State<_SlipView> {
                 operation,
                 form.single,
                 proof,
+                funds: funds,
               );
       });
     }
@@ -784,6 +1041,59 @@ class _SlipViewState extends State<_SlipView> {
         proof: proof,
       );
     });
+  });
+
+  Future<void> _legacyExpense(PayrollSlip slip, {_Row? linked}) => _run((
+    app,
+  ) async {
+    List<_Row> options = [];
+    if (linked == null) {
+      options = await app.payroll.payrollHistoricalExpenseCandidates(slip.id);
+    }
+    if (!mounted) return;
+    if (linked == null && options.isEmpty) {
+      await _form(
+        context,
+        'payrollFinanceReconcile',
+        [],
+        summary: [tr(context, 'payrollFinanceNoLegacyExpenses')],
+      );
+      return;
+    }
+    final form = await _form(
+      context,
+      linked == null ? 'payrollFinanceReconcile' : 'payrollFinanceReleaseLink',
+      [
+        if (linked == null)
+          _options('payrollFinancePriorExpenses', {
+            for (final row in options)
+              row['id'] as String:
+                  '${row['category_name']} · ${_money(context, slip.snapshot, row['amount'] as int)} · ${row['note']}',
+          }),
+        _field('payrollReason'),
+      ],
+      summary: [tr(context, 'payrollFinanceReconcileHelp')],
+    );
+    if (form == null || !mounted) return;
+    final operation = _ids.next().value;
+    await _fresh(
+      app,
+      (proof) => linked == null
+          ? app.payroll.reconcileHistoricalPayroll(
+              slip.id,
+              slip.revision,
+              form.first,
+              operation,
+              form.last,
+              proof,
+            )
+          : app.payroll.releaseHistoricalPayrollExpenseLink(
+              linked['id'] as String,
+              operation,
+              form.last,
+              proof,
+            ),
+    );
   });
 
   Future<void> _olderEvents() async {
@@ -909,7 +1219,51 @@ class _SlipViewState extends State<_SlipView> {
             ),
           if (slip.paymentState case final state?)
             Text(t(payrollStateKey(state))),
-          if (slip.effective) Text(t('payrollOperational')),
+          if (slip.effective)
+            Text(
+              t(
+                _journal.isEmpty
+                    ? 'payrollOperational'
+                    : 'payrollFinancePosted',
+              ),
+            ),
+          for (final entry in _journal)
+            ListTile(
+              leading: const Icon(Icons.account_balance_outlined),
+              title: Text(t('financeName_${entry['kind']}')),
+              subtitle: Text('payroll:${entry['id']}'),
+              onTap: _busy
+                  ? null
+                  : () => _push(
+                      context,
+                      FinanceJournalEntryScreen(id: 'payroll:${entry['id']}'),
+                    ),
+            ),
+          if (_legacyExpenseReview)
+            TextButton(
+              onPressed: _busy ? null : () => _legacyExpense(slip),
+              child: Text(t('payrollFinanceReconcile')),
+            ),
+          for (final link in _legacyExpenseLinks)
+            ListTile(
+              title: Text(
+                _money(context, slip.snapshot, link['matched_minor'] as int),
+              ),
+              subtitle: Text('${link['reason']}'),
+              onTap: () => _push(
+                context,
+                FinanceJournalEntryScreen(id: 'manual:${link['manual_id']}'),
+              ),
+              trailing: link['released'] != null
+                  ? null
+                  : IconButton(
+                      tooltip: t('payrollFinanceReleaseLink'),
+                      icon: const Icon(Icons.link_off),
+                      onPressed: _busy
+                          ? null
+                          : () => _legacyExpense(slip, linked: link),
+                    ),
+            ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -928,16 +1282,7 @@ class _SlipViewState extends State<_SlipView> {
                 FilledButton(
                   onPressed: _busy || slip.review.isNotEmpty
                       ? null
-                      : () => _run(
-                          (app) => _fresh(app, (proof) async {
-                            _slip = await app.payroll.finalize(
-                              slip.id,
-                              slip.revision,
-                              _ids.next().value,
-                              proof,
-                            );
-                          }),
-                        ),
+                      : () => _finalize(slip),
                   child: Text(t('payrollFinalize')),
                 ),
                 TextButton(
@@ -1020,13 +1365,17 @@ Future<void> _savePayrollFile(
   String name,
   String extension,
   Uint8List bytes,
-  PayrollGrant grant,
-) async {
+  PayrollGrant grant, {
+  bool analytics = false,
+}) async {
   final mime = extension == 'pdf'
       ? 'application/pdf'
       : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   try {
-    await app.payroll.recheck(grant);
+    Future<void> authorize() => analytics
+        ? app.payroll.recheckEmployeeAnalytics(grant)
+        : app.payroll.recheck(grant);
+    await authorize();
     if (kIsWeb) {
       downloadBrowserFile('$name.$extension', mime, bytes);
       return;
@@ -1041,11 +1390,7 @@ Future<void> _savePayrollFile(
       mime: mime,
     );
     if (token == null) return;
-    await destination.writeBytes(
-      token,
-      bytes,
-      authorize: () => app.payroll.recheck(grant),
-    );
+    await destination.writeBytes(token, bytes, authorize: authorize);
   } finally {
     bytes.fillRange(0, bytes.length, 0);
   }

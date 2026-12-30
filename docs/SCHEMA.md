@@ -1,5 +1,22 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## M5.17.3 · V91
+
+Migrasi menambah opsi integrasi dan analitik pada `store_feature_policy`
+dengan default OFF untuk instalasi lama. `finance_payroll_cutover` mencatat
+batas dan sumber yang terlihat saat Pemilik mengonfirmasi pembukaan.
+`finance_payroll_open_positions` menyimpan rincian saldo awal per slip/revisi
+atau pencairan kasbon. Migrasi tidak menambah posting maupun mengubah
+jurnal, saldo dana, atau penetapan Investor lama.
+
+`finance_payroll_posts` dan `finance_payroll_legs` menambah jenis sumber ke
+`finance_journal_entries` dan `finance_journal_lines`. Identitas posting
+bersifat unik per kejadian atau revisi. Kaki dan posting disimpan dalam
+transaksi sumber yang sama. Konfirmasi pembayaran kolektif menyimpan kunci
+tetap per slip. Rekonsiliasi pengeluaran manual lama menyimpan tautan,
+alasan, dan audit tanpa mengubah saldo.
+[Kontrak kejadian dan pemeriksaan](M5173_ACCEPTANCE.md).
+
 ## Penyempurnaan penutup M5.17.2 · V90
 
 `payroll_components.effective_day` dapat kosong untuk revisi legacy.

@@ -5,16 +5,24 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../../data/database/exact_sql_sum.dart';
+import '../../../data/database/payroll_finance_schema.dart';
 import '../../../data/database/payroll_schema.dart';
 import '../../attendance/application/attendance_service.dart';
 import '../../attendance/domain/work_attendance.dart';
 import '../../employees/application/employee_service.dart';
 import '../../employees/domain/employee.dart';
+import '../../cash_drawer/application/cash_drawer_ledger.dart';
+import '../../cash_drawer/domain/cash_pieces.dart';
+import '../../cashier/application/cashier_store.dart';
 import '../../management/application/management_service.dart';
 import '../domain/payroll.dart';
 
 part 'payroll_calculation.dart';
 part 'payroll_settlement.dart';
+part 'payroll_finance.dart';
+part 'employee_analytics.dart';
+part 'payroll_payment_batch.dart';
 
 typedef PayrollManualDay = ({
   CalendarDate day,
@@ -168,7 +176,7 @@ final class PayrollSlip {
 }
 
 /// Owner-only transactions share the existing management and database grants.
-/// The service has no dependency on checkout, accounting or cash drawer.
+/// Journal and drawer postings share the transaction of their payroll source.
 final class PayrollService {
   PayrollService(this.database, this.access, this.attendance);
 
@@ -626,10 +634,7 @@ final class PayrollService {
     bool prior(Map<String, Object?> row) =>
         row['effective_day'] == null ||
         (row['effective_day'] as String).compareTo(first) <= 0;
-    return [
-      ?rows.where(prior).lastOrNull,
-      ...rows.where((row) => !prior(row)),
-    ];
+    return [?rows.where(prior).lastOrNull, ...rows.where((row) => !prior(row))];
   });
 
   Future<void> recheck(PayrollGrant expected) =>

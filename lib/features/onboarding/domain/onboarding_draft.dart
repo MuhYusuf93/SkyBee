@@ -155,6 +155,10 @@ final class OnboardingDraft {
           ...profileValues!.columns,
           'employee_management_enabled': profileValues!.employees ? 1 : 0,
           'payroll_enabled': profileValues!.payroll ? 1 : 0,
+          'payroll_finance_enabled': profileValues!.payrollFinance ? 1 : 0,
+          'employee_analytics_enabled': profileValues!.employeeAnalytics
+              ? 1
+              : 0,
           'attendance_flags': profileValues!.attendanceFlags,
           'adaptive_pricing_flags': profileValues!.adaptivePricing,
         },

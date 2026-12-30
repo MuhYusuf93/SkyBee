@@ -44,6 +44,7 @@ Future<List<String>?> _form(
   String title,
   List<_Field> fields, {
   List<String> summary = const [],
+  bool analytics = false,
 }) async {
   final payroll = context.read<AppServices>().payroll;
   final grant = payroll.grant;
@@ -53,7 +54,11 @@ Future<List<String>?> _form(
         ProtectedDialog(child: _PayrollDialog(title, fields, summary)),
   );
   if (form == null || !context.mounted) return null;
-  await payroll.recheck(grant);
+  if (analytics) {
+    await payroll.recheckEmployeeAnalytics(grant);
+  } else {
+    await payroll.recheck(grant);
+  }
   return form;
 }
 
@@ -185,6 +190,7 @@ Future<MoneyCodec> _codec(BuildContext context) async {
 Future<List<EmployeeListRow>> _chooseEmployees(
   BuildContext context, {
   bool multiple = false,
+  bool analytics = false,
 }) async {
   final app = context.read<AppServices>();
   final grant = app.payroll.grant;
@@ -193,7 +199,11 @@ Future<List<EmployeeListRow>> _chooseEmployees(
     builder: (_) => ProtectedDialog(child: _EmployeePicker(multiple: multiple)),
   );
   if (result == null || !context.mounted) return [];
-  await app.payroll.recheck(grant);
+  if (analytics) {
+    await app.payroll.recheckEmployeeAnalytics(grant);
+  } else {
+    await app.payroll.recheck(grant);
+  }
   return result;
 }
 

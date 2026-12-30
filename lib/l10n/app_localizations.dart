@@ -23239,6 +23239,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Component revision history'**
   String get payrollComponentHistory;
+
+  /// No description provided for @payrollFinanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll finance integration'**
+  String get payrollFinanceTitle;
+
+  /// No description provided for @payrollFinanceSetupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on payroll finance integration and confirm the Finance opening first.'**
+  String get payrollFinanceSetupRequired;
+
+  /// No description provided for @payrollFinanceMappingRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the accounting classification before posting payroll.'**
+  String get payrollFinanceMappingRequired;
+
+  /// No description provided for @payrollFinanceDateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The date is before cutover or belongs to a closed or approved period. Review the posting date.'**
+  String get payrollFinanceDateReview;
+
+  /// No description provided for @payrollFinanceFundsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an active source account with a verified balance and sufficient funds.'**
+  String get payrollFinanceFundsRequired;
+
+  /// No description provided for @payrollFinanceLegacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the legacy transaction against the opening position before reversing it.'**
+  String get payrollFinanceLegacyReview;
+
+  /// No description provided for @payrollFinancePosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance posting is active.'**
+  String get payrollFinancePosted;
+
+  /// No description provided for @payrollFinanceFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual source of funds'**
+  String get payrollFinanceFunds;
+
+  /// No description provided for @payrollFinanceOccurred.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the money movement took place'**
+  String get payrollFinanceOccurred;
+
+  /// No description provided for @payrollFinanceActualPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a payment you already made.'**
+  String get payrollFinanceActualPayment;
+
+  /// No description provided for @payrollFinanceActualReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Record money actually returned to the original source.'**
+  String get payrollFinanceActualReturn;
+
+  /// No description provided for @payrollFinanceDrawerPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the cash that moved'**
+  String get payrollFinanceDrawerPieces;
+
+  /// No description provided for @payrollFinanceCutover.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and start payroll posting'**
+  String get payrollFinanceCutover;
+
+  /// No description provided for @payrollFinanceOpeningConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm these opening positions'**
+  String get payrollFinanceOpeningConfirmed;
+
+  /// No description provided for @payrollFinanceOpeningHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Review outstanding obligations and advances. Past payments and expenses stay in their original records.'**
+  String get payrollFinanceOpeningHelp;
+
+  /// No description provided for @payrollFinancePriorExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing expense records to review'**
+  String get payrollFinancePriorExpenses;
+
+  /// No description provided for @payrollFinanceClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounting classification'**
+  String get payrollFinanceClassification;
+
+  /// No description provided for @payrollOption_labor.
+  ///
+  /// In en, this message translates to:
+  /// **'Labor expense'**
+  String get payrollOption_labor;
+
+  /// No description provided for @payrollOption_expenseOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Labor expense reduction'**
+  String get payrollOption_expenseOffset;
+
+  /// No description provided for @payrollOption_otherPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate amount owed'**
+  String get payrollOption_otherPayable;
+
+  /// No description provided for @employeeAnalyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee analytics'**
+  String get employeeAnalyticsTitle;
+
+  /// No description provided for @employeeAnalyticsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee analytics is off.'**
+  String get employeeAnalyticsDisabled;
+
+  /// No description provided for @employeeAnalyticsEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees with approved payroll'**
+  String get employeeAnalyticsEmployees;
+
+  /// No description provided for @employeeAnalyticsDraftNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated net pay from drafts'**
+  String get employeeAnalyticsDraftNet;
+
+  /// No description provided for @employeeAnalyticsLabor.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted labor expense · recognition date'**
+  String get employeeAnalyticsLabor;
+
+  /// No description provided for @employeeAnalyticsPreviousLabor.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted labor expense · preceding equal-length period'**
+  String get employeeAnalyticsPreviousLabor;
+
+  /// No description provided for @employeeAnalyticsLaborSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Labor expense as a share of business revenue'**
+  String get employeeAnalyticsLaborSales;
+
+  /// No description provided for @employeeAnalyticsLaborGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Labor expense as a share of business gross profit'**
+  String get employeeAnalyticsLaborGross;
+
+  /// No description provided for @employeeAnalyticsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late attendance sessions'**
+  String get employeeAnalyticsLate;
+
+  /// No description provided for @employeeAnalyticsEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Early departures'**
+  String get employeeAnalyticsEarly;
+
+  /// No description provided for @employeeAnalyticsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active employees · end date'**
+  String get employeeAnalyticsActive;
+
+  /// No description provided for @employeeAnalyticsLaborHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted labor expense per recorded work hour'**
+  String get employeeAnalyticsLaborHour;
+
+  /// No description provided for @employeeAnalyticsAverageLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Average minutes late beyond grace'**
+  String get employeeAnalyticsAverageLate;
+
+  /// No description provided for @employeeAnalyticsOvertimePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime requests awaiting approval'**
+  String get employeeAnalyticsOvertimePending;
+
+  /// No description provided for @employeeAnalyticsLaborTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Labor costs'**
+  String get employeeAnalyticsLaborTab;
+
+  /// No description provided for @financeSeed_payrollLabor.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll labor costs'**
+  String get financeSeed_payrollLabor;
+
+  /// No description provided for @employeeAnalyticsAttendanceTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get employeeAnalyticsAttendanceTab;
+
+  /// No description provided for @employeeAnalyticsPaymentsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get employeeAnalyticsPaymentsTab;
+
+  /// No description provided for @employeeAnalyticsActualPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual payments · payment date'**
+  String get employeeAnalyticsActualPaid;
+
+  /// No description provided for @employeeAnalyticsOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved overtime minutes'**
+  String get employeeAnalyticsOvertime;
+
+  /// No description provided for @employeeAnalyticsCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll uses work periods. Payments and labor expense use their own dates. Balances are as of the end date.'**
+  String get employeeAnalyticsCoverage;
+
+  /// No description provided for @businessReportMetric_payrollPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary payable'**
+  String get businessReportMetric_payrollPayable;
+
+  /// No description provided for @businessReportMetric_employeeAdvanceReceivable.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee advance receivable'**
+  String get businessReportMetric_employeeAdvanceReceivable;
+
+  /// No description provided for @businessReportMetric_payrollOverpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary overpayments'**
+  String get businessReportMetric_payrollOverpaid;
+
+  /// No description provided for @businessReportMetric_payrollOtherPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Other payroll liabilities'**
+  String get businessReportMetric_payrollOtherPayable;
+
+  /// No description provided for @financeName_payrollOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll opening position'**
+  String get financeName_payrollOpening;
+
+  /// No description provided for @financeName_payrollAccrual.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll recognition'**
+  String get financeName_payrollAccrual;
+
+  /// No description provided for @financeName_payrollAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll correction'**
+  String get financeName_payrollAdjustment;
+
+  /// No description provided for @financeName_payrollVoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll reversal'**
+  String get financeName_payrollVoid;
+
+  /// No description provided for @financeName_payrollPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary payment'**
+  String get financeName_payrollPayment;
+
+  /// No description provided for @financeName_payrollPaymentReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary payment reversal'**
+  String get financeName_payrollPaymentReversal;
+
+  /// No description provided for @financeName_payrollAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee advance disbursement'**
+  String get financeName_payrollAdvance;
+
+  /// No description provided for @payrollFinancePayBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Record salary payments'**
+  String get payrollFinancePayBatch;
+
+  /// No description provided for @payrollFinancePayBatchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Select only payments that were actually made. Each payment is recorded separately.'**
+  String get payrollFinancePayBatchHelp;
+
+  /// No description provided for @payrollFinanceNoPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no slips available for a new payment batch.'**
+  String get payrollFinanceNoPayable;
+
+  /// No description provided for @payrollFinanceSelectAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amounts paid'**
+  String get payrollFinanceSelectAmounts;
+
+  /// No description provided for @payrollFinanceSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill all outstanding amounts for review'**
+  String get payrollFinanceSelectAll;
+
+  /// No description provided for @payrollFinanceBatchRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry unrecorded payments'**
+  String get payrollFinanceBatchRetry;
+
+  /// No description provided for @payrollFinanceBatchCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close batch for unrecorded payments'**
+  String get payrollFinanceBatchCancel;
+
+  /// No description provided for @payrollFinanceBatchCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecorded payment removed from the batch.'**
+  String get payrollFinanceBatchCancelled;
+
+  /// No description provided for @payrollFinanceOpeningPositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balances to review'**
+  String get payrollFinanceOpeningPositions;
+
+  /// No description provided for @payrollFinanceRecognizeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognize the obligation today'**
+  String get payrollFinanceRecognizeToday;
+
+  /// No description provided for @payrollFinancePayBatchNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment batch'**
+  String get payrollFinancePayBatchNew;
+
+  /// No description provided for @payrollFinancePaymentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get payrollFinancePaymentRecorded;
+
+  /// No description provided for @payrollFinancePeriodEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Work period end'**
+  String get payrollFinancePeriodEnd;
+
+  /// No description provided for @employeeAnalyticsAttendanceRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance on assessed scheduled days'**
+  String get employeeAnalyticsAttendanceRate;
+
+  /// No description provided for @employeeAnalyticsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average approved gross per employee'**
+  String get employeeAnalyticsAverage;
+
+  /// No description provided for @employeeAnalyticsIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete attendance sessions'**
+  String get employeeAnalyticsIncomplete;
+
+  /// No description provided for @employeeAnalyticsConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance anomalies'**
+  String get employeeAnalyticsConflicts;
+
+  /// No description provided for @payrollFinanceReconcile.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an old expense'**
+  String get payrollFinanceReconcile;
+
+  /// No description provided for @payrollFinanceReleaseLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Release reconciliation link'**
+  String get payrollFinanceReleaseLink;
+
+  /// No description provided for @payrollFinanceNoLegacyExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No eligible expense records were found.'**
+  String get payrollFinanceNoLegacyExpenses;
+
+  /// No description provided for @payrollFinanceReconcileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the source record against your evidence. This link records the reconciliation only.'**
+  String get payrollFinanceReconcileHelp;
 }
 
 class _AppLocalizationsDelegate

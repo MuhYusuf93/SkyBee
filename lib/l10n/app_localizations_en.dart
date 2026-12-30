@@ -12753,4 +12753,250 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payrollComponentHistory => 'Component revision history';
+
+  @override
+  String get payrollFinanceTitle => 'Payroll finance integration';
+
+  @override
+  String get payrollFinanceSetupRequired =>
+      'Turn on payroll finance integration and confirm the Finance opening first.';
+
+  @override
+  String get payrollFinanceMappingRequired =>
+      'Review the accounting classification before posting payroll.';
+
+  @override
+  String get payrollFinanceDateReview =>
+      'The date is before cutover or belongs to a closed or approved period. Review the posting date.';
+
+  @override
+  String get payrollFinanceFundsRequired =>
+      'Choose an active source account with a verified balance and sufficient funds.';
+
+  @override
+  String get payrollFinanceLegacyReview =>
+      'Review the legacy transaction against the opening position before reversing it.';
+
+  @override
+  String get payrollFinancePosted => 'Finance posting is active.';
+
+  @override
+  String get payrollFinanceFunds => 'Actual source of funds';
+
+  @override
+  String get payrollFinanceOccurred => 'Confirm the money movement took place';
+
+  @override
+  String get payrollFinanceActualPayment =>
+      'Record a payment you already made.';
+
+  @override
+  String get payrollFinanceActualReturn =>
+      'Record money actually returned to the original source.';
+
+  @override
+  String get payrollFinanceDrawerPieces => 'Count the cash that moved';
+
+  @override
+  String get payrollFinanceCutover => 'Review and start payroll posting';
+
+  @override
+  String get payrollFinanceOpeningConfirmed =>
+      'Confirm these opening positions';
+
+  @override
+  String get payrollFinanceOpeningHelp =>
+      'Review outstanding obligations and advances. Past payments and expenses stay in their original records.';
+
+  @override
+  String get payrollFinancePriorExpenses =>
+      'Existing expense records to review';
+
+  @override
+  String get payrollFinanceClassification => 'Accounting classification';
+
+  @override
+  String get payrollOption_labor => 'Labor expense';
+
+  @override
+  String get payrollOption_expenseOffset => 'Labor expense reduction';
+
+  @override
+  String get payrollOption_otherPayable => 'Separate amount owed';
+
+  @override
+  String get employeeAnalyticsTitle => 'Employee analytics';
+
+  @override
+  String get employeeAnalyticsDisabled => 'Employee analytics is off.';
+
+  @override
+  String get employeeAnalyticsEmployees => 'Employees with approved payroll';
+
+  @override
+  String get employeeAnalyticsDraftNet => 'Estimated net pay from drafts';
+
+  @override
+  String get employeeAnalyticsLabor =>
+      'Posted labor expense · recognition date';
+
+  @override
+  String get employeeAnalyticsPreviousLabor =>
+      'Posted labor expense · preceding equal-length period';
+
+  @override
+  String get employeeAnalyticsLaborSales =>
+      'Labor expense as a share of business revenue';
+
+  @override
+  String get employeeAnalyticsLaborGross =>
+      'Labor expense as a share of business gross profit';
+
+  @override
+  String get employeeAnalyticsLate => 'Late attendance sessions';
+
+  @override
+  String get employeeAnalyticsEarly => 'Early departures';
+
+  @override
+  String get employeeAnalyticsActive => 'Active employees · end date';
+
+  @override
+  String get employeeAnalyticsLaborHour =>
+      'Posted labor expense per recorded work hour';
+
+  @override
+  String get employeeAnalyticsAverageLate =>
+      'Average minutes late beyond grace';
+
+  @override
+  String get employeeAnalyticsOvertimePending =>
+      'Overtime requests awaiting approval';
+
+  @override
+  String get employeeAnalyticsLaborTab => 'Labor costs';
+
+  @override
+  String get financeSeed_payrollLabor => 'Payroll labor costs';
+
+  @override
+  String get employeeAnalyticsAttendanceTab => 'Attendance';
+
+  @override
+  String get employeeAnalyticsPaymentsTab => 'Payments';
+
+  @override
+  String get employeeAnalyticsActualPaid => 'Actual payments · payment date';
+
+  @override
+  String get employeeAnalyticsOvertime => 'Approved overtime minutes';
+
+  @override
+  String get employeeAnalyticsCoverage =>
+      'Payroll uses work periods. Payments and labor expense use their own dates. Balances are as of the end date.';
+
+  @override
+  String get businessReportMetric_payrollPayable => 'Salary payable';
+
+  @override
+  String get businessReportMetric_employeeAdvanceReceivable =>
+      'Employee advance receivable';
+
+  @override
+  String get businessReportMetric_payrollOverpaid => 'Salary overpayments';
+
+  @override
+  String get businessReportMetric_payrollOtherPayable =>
+      'Other payroll liabilities';
+
+  @override
+  String get financeName_payrollOpening => 'Payroll opening position';
+
+  @override
+  String get financeName_payrollAccrual => 'Payroll recognition';
+
+  @override
+  String get financeName_payrollAdjustment => 'Payroll correction';
+
+  @override
+  String get financeName_payrollVoid => 'Payroll reversal';
+
+  @override
+  String get financeName_payrollPayment => 'Salary payment';
+
+  @override
+  String get financeName_payrollPaymentReversal => 'Salary payment reversal';
+
+  @override
+  String get financeName_payrollAdvance => 'Employee advance disbursement';
+
+  @override
+  String get payrollFinancePayBatch => 'Record salary payments';
+
+  @override
+  String get payrollFinancePayBatchHelp =>
+      'Select only payments that were actually made. Each payment is recorded separately.';
+
+  @override
+  String get payrollFinanceNoPayable =>
+      'There are no slips available for a new payment batch.';
+
+  @override
+  String get payrollFinanceSelectAmounts => 'Enter the amounts paid';
+
+  @override
+  String get payrollFinanceSelectAll =>
+      'Fill all outstanding amounts for review';
+
+  @override
+  String get payrollFinanceBatchRetry => 'Retry unrecorded payments';
+
+  @override
+  String get payrollFinanceBatchCancel => 'Close batch for unrecorded payments';
+
+  @override
+  String get payrollFinanceBatchCancelled =>
+      'Unrecorded payment removed from the batch.';
+
+  @override
+  String get payrollFinanceOpeningPositions => 'Opening balances to review';
+
+  @override
+  String get payrollFinanceRecognizeToday => 'Recognize the obligation today';
+
+  @override
+  String get payrollFinancePayBatchNew => 'New payment batch';
+
+  @override
+  String get payrollFinancePaymentRecorded => 'Payment recorded';
+
+  @override
+  String get payrollFinancePeriodEnd => 'Work period end';
+
+  @override
+  String get employeeAnalyticsAttendanceRate =>
+      'Attendance on assessed scheduled days';
+
+  @override
+  String get employeeAnalyticsAverage => 'Average approved gross per employee';
+
+  @override
+  String get employeeAnalyticsIncomplete => 'Incomplete attendance sessions';
+
+  @override
+  String get employeeAnalyticsConflicts => 'Attendance anomalies';
+
+  @override
+  String get payrollFinanceReconcile => 'Link an old expense';
+
+  @override
+  String get payrollFinanceReleaseLink => 'Release reconciliation link';
+
+  @override
+  String get payrollFinanceNoLegacyExpenses =>
+      'No eligible expense records were found.';
+
+  @override
+  String get payrollFinanceReconcileHelp =>
+      'Confirm the source record against your evidence. This link records the reconciliation only.';
 }

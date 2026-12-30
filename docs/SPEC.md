@@ -1,5 +1,16 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan
+
+Payroll tetap dapat dipakai secara operasional sebelum cutover. Sesudah
+Pemilik mengonfirmasi cutover, pengesahan, pembayaran, kasbon dan koreksi
+menjadi sumber beridentitas tetap pada jurnal Keuangan. Posisi awal
+tidak menambah beban atau arus kas, dan histori lama tidak diposting ulang.
+Sumber dana, kategori, periode dan histori Investor dipertahankan.
+Analitik Pemilik membedakan periode kerja, tanggal pengakuan dan tanggal
+pembayaran, serta menunjukkan cakupan sumber absensi dan keuangan.
+[Kontrak penerimaan](M5173_ACCEPTANCE.md).
+
 ## Penyempurnaan penutup M5.17.2 · Penggajian
 
 - Komponen berlaku menurut tanggal efektif dalam rentang masa kerja. Bila

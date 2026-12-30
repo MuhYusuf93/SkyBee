@@ -2,7 +2,9 @@ part of 'settings_service.dart';
 
 /// Profile and legacy preference writes share the policy row and its revision.
 extension StoreProfileSettings on SettingsService {
-  static int templateVersionFor(int schema) => schema >= payrollVersion
+  static int templateVersionFor(int schema) => schema >= payrollFinanceVersion
+      ? 7
+      : schema >= payrollVersion
       ? 6
       : schema >= attendanceVersion
       ? 5
@@ -48,6 +50,8 @@ extension StoreProfileSettings on SettingsService {
       mapEquals(current.values.columns, values.columns) &&
       current.values.employees == values.employees &&
       current.values.payroll == values.payroll &&
+      current.values.payrollFinance == values.payrollFinance &&
+      current.values.employeeAnalytics == values.employeeAnalytics &&
       current.values.attendanceFlags == values.attendanceFlags &&
       current.values.adaptivePricing == values.adaptivePricing;
 
@@ -76,6 +80,12 @@ extension StoreProfileSettings on SettingsService {
       }
       if (database.schemaVersion < payrollVersion) {
         values = values.copyWith(payroll: false);
+      }
+      if (database.schemaVersion < payrollFinanceVersion) {
+        values = values.copyWith(
+          employeeAnalytics: false,
+          payrollFinance: false,
+        );
       }
       if (database.schemaVersion >= 62 &&
           !values.ui.cashRecording &&
@@ -209,6 +219,12 @@ extension StoreProfileSettings on SettingsService {
               'attendance_flags': preview.values.attendanceFlags,
             if (database.schemaVersion >= payrollVersion)
               'payroll_enabled': preview.values.payroll ? 1 : 0,
+            if (database.schemaVersion >= payrollFinanceVersion) ...{
+              'payroll_finance_enabled': preview.values.payrollFinance ? 1 : 0,
+              'employee_analytics_enabled': preview.values.employeeAnalytics
+                  ? 1
+                  : 0,
+            },
             if (database.schemaVersion >= 66)
               'adaptive_pricing_flags': preview.values.adaptivePricing,
             if (database.schemaVersion >= 62)

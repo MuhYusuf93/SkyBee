@@ -453,7 +453,7 @@ final class BusinessReportExporter {
     yield ReceiptLine('${text.t('businessReportEndExclusive')} ${_utc(s.end)}');
     if (s.filter != emptyBusinessFilter) {
       yield ReceiptLine(
-        '${text.t('businessReportFilters')} ${[if (s.filter.account case final id?) s.accounts[id] ?? id, if (s.filter.category case final id?) s.categories[id] ?? id, if (s.filter.kind case final kind?) text.t('financeName_$kind'), ?s.filter.status].join(' · ')}',
+        '${text.t('businessReportFilters')} ${[if (s.filter.account case final id?) s.accounts[id] ?? id, if (s.filter.category case final id?) id == 'payroll:labor' ? text.t('financeSeed_payrollLabor') : s.categories[id] ?? id, if (s.filter.kind case final kind?) text.t('financeName_$kind'), ?s.filter.status].join(' · ')}',
       );
     }
     final rows = text.rows;

@@ -1,5 +1,14 @@
 # Rencana milestone
 
+## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · OPEN
+
+1. Verifikasi replay sumber absensi dan rute koreksi kasbon.
+2. Integrasikan sumber payroll ke jurnal Keuangan dan tetapkan cutover.
+3. Sambungkan laporan, analitik, pengaturan, pembayaran kolektif dan ekspor.
+4. Verifikasi restore Aman, regresi, tiga perangkat, lalu lakukan satu
+   pembaruan mandiri setelah penutupan teknis di remote.
+[Matriks penerimaan](M5173_ACCEPTANCE.md).
+
 ## Penyempurnaan penutup M5.17.2 · CLOSED
 
 Implementasi penggajian, validasi arsip, UI Pemilik, dan bukti Windows,

@@ -506,7 +506,12 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
         field(
           'businessReportCategory',
           f.category,
-          data.categories,
+          {
+            for (final entry in data.categories.entries)
+              entry.key: entry.key == 'payroll:labor'
+                  ? tr(context, 'financeSeed_payrollLabor')
+                  : entry.value,
+          },
           (v) => _setFilter((
             account: f.account,
             category: v,

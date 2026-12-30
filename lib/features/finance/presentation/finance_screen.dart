@@ -6,6 +6,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/presentation/form_exit_guard.dart';
+import '../../../core/presentation/screen_privacy.dart';
 import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_settlement_schema.dart';
@@ -45,6 +46,9 @@ import '../application/business_report_text.dart';
 import '../application/investor_models.dart';
 import '../application/investor_text.dart';
 
+import '../../payroll/presentation/payroll_screen.dart';
+import '../../payroll/application/payroll_service.dart';
+
 part 'finance_forms.dart';
 part 'finance_history.dart';
 part 'manual_finance_screen.dart';
@@ -59,6 +63,14 @@ part 'tax_batch_screen.dart';
 part 'business_analytics_screen.dart';
 part 'investor_screen.dart';
 part 'investor_forms.dart';
+
+class FinanceJournalEntryScreen extends StatelessWidget {
+  const FinanceJournalEntryScreen({super.key, required this.id});
+  final String id;
+  @override
+  Widget build(BuildContext context) =>
+      _FinanceDetail(id, context.read<AppServices>().database.generation);
+}
 
 enum FinanceSection {
   summary,

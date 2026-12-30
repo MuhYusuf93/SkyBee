@@ -1,6 +1,7 @@
 import '../../../data/database/employee_schema.dart';
 import '../../../data/database/attendance_schema.dart';
 import '../../../data/database/payroll_schema.dart';
+import '../../../data/database/payroll_finance_schema.dart';
 
 /// Canonical owner Settings hierarchy, localization and safe route metadata.
 /// Search consumes concepts from the same definitions as the normal menu.
@@ -109,6 +110,33 @@ class SettingEntry {
 typedef SettingsContext = ({int schema, bool web});
 
 const settingsEntries = <SettingEntry>[
+  SettingEntry(
+    'store.payrollFinance',
+    SettingsGroup.store,
+    SettingsTarget.payroll,
+    'payrollFinanceTitle',
+    [
+      'integrasi keuangan',
+      'jurnal gaji',
+      'payroll finance',
+      'payroll integration',
+    ],
+    parent: 'store.payroll',
+    minSchema: payrollFinanceVersion,
+  ),
+  SettingEntry(
+    'store.employeeAnalytics',
+    SettingsGroup.store,
+    SettingsTarget.employees,
+    'employeeAnalyticsTitle',
+    [
+      'analitik karyawan',
+      'ringkasan gaji',
+      'employee analytics',
+      'labor costs',
+    ],
+    minSchema: payrollFinanceVersion,
+  ),
   SettingEntry(
     'store.payroll',
     SettingsGroup.store,

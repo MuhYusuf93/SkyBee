@@ -1,5 +1,17 @@
 # Kontrak backup/restore untuk M5
 
+## Penambahan skema 91
+
+Restore Aman memeriksa arsip sebelum promosi, dengan kontrak sesuai versi
+sumber. Untuk V91, validasi Keuangan merekonstruksi posisi awal dan
+mencocokkan sumber payroll, klasifikasi, tanggal, kaki jurnal, event laci
+dan identitas pembayaran kolektif. Kesalahan bisnis dapat menggagalkan
+restore meskipun enkripsi arsip, `quick_check` dan foreign key valid.
+Pembukaan dan restore arsip V90 tidak otomatis mengaktifkan integrasi
+atau membukukan histori. Pemeriksaan tambahan payroll V90 menggunakan
+keputusan administratif yang terbukti tersedia ketika sumber dihitung.
+[Matriks bukti Backup Aman dan Restore Aman](M5173_ACCEPTANCE.md).
+
 ## Penambahan skema 90
 
 Restore Aman memeriksa replay payroll sebelum promosi. Input komponen dan

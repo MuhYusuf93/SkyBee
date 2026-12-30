@@ -1,0 +1,44 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 3211,
+  "candidateSha256": "e2d93801a7e4219798693cb885ed3ad4f0a09112a11503e2f912d300535dfc89",
+  "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+  "facts": {
+    "ownerCorrection": true,
+    "warehouseHidden": true,
+    "windowSecure": true,
+    "cashier": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": true,
+  "candidateRetained": false,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "safePhase": {
+    "v90Migration": true,
+    "legacyArchive": true,
+    "safeRestore": true,
+    "wrongLegRejected": false,
+    "cashier": true,
+    "reopened": true,
+    "drawerInvestor": false,
+    "staleGrantRejected": true
+  },
+  "cctv": {
+    "foregroundVerified": true,
+    "initialForeground": true,
+    "forceStopped": false
+  },
+  "deviceEnvironment": {
+    "initialStayAwake": "0",
+    "initialPower": "mWakefulness=Awake",
+    "cctvProcessObserved": true,
+    "cctvForceStopped": false,
+    "stayAwakeChanged": false,
+    "restoredStayAwake": "0"
+  }
+}

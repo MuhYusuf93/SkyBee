@@ -28,17 +28,20 @@ void payrollWidgetSuite(
   bool verifyExport = false,
   bool exerciseCashier = false,
   bool exerciseBatch = false,
+  bool exerciseCorrection = false,
 }) {
   testWidgets(
     'P20 P24 P25 production payroll routes hide pay after role replacement',
     (tester) async {
       final textInputWasRegistered = tester.testTextInput.isRegistered;
-      if ((exerciseSettlement || exerciseBatch) && !textInputWasRegistered) {
+      if ((exerciseSettlement || exerciseBatch || exerciseCorrection) &&
+          !textInputWasRegistered) {
         tester.testTextInput.register();
         addTearDown(tester.testTextInput.unregister);
       }
       late AppServices app;
       late String draftId;
+      late String advanceId;
       await tester.runAsync(() async {
         app = AppServices(
           DatabaseCoordinator(factory: factory, databasePath: await path()),
@@ -53,7 +56,16 @@ void payrollWidgetSuite(
           '0001',
         );
         await app.management.unlock('0001');
-        draftId = (await seedPayrollFixture(app, archiveEmployee: false)).draft;
+        if (exerciseCorrection) {
+          final exact = await seedExactPaidPayroll(app);
+          draftId = exact.slip.id;
+          advanceId = exact.advance;
+        } else {
+          draftId = (await seedPayrollFixture(
+            app,
+            archiveEmployee: false,
+          )).draft;
+        }
         if (exerciseCashier) await checkPayrollCashier(app);
         if (verifyExport || exerciseBatch) {
           await app.employees.create(
@@ -184,11 +196,15 @@ void payrollWidgetSuite(
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 360));
         }
-        final period = find.text('2026-12-04 / 2026-12-04');
+        final date = exerciseCorrection ? '2026-12-05' : '2026-12-04';
+        final period = find.text('$date / $date');
         await see(period);
         await tester.tap(period);
         await tester.pump(const Duration(milliseconds: 350));
-        final worker = find.text('Synthetic Payroll Zoë');
+        final workerName = exerciseCorrection
+            ? 'Synthetic payee'
+            : 'Synthetic Payroll Zoë';
+        final worker = find.text(workerName);
         await see(worker);
         await tester.tap(worker);
         await tester.pump(const Duration(milliseconds: 350));
@@ -197,6 +213,92 @@ void payrollWidgetSuite(
         expect(find.byTooltip('PDF'), findsOneWidget);
         if (secureFlag != null) {
           expect(await tester.runAsync(secureFlag), isTrue);
+        }
+        if (exerciseCorrection) {
+          final action = find.text('Correct advance deduction');
+          await tester.scrollUntilVisible(
+            action,
+            160,
+            scrollable: find.byType(Scrollable).last,
+          );
+          await tester.ensureVisible(action);
+          await tester.pumpAndSettle();
+          await tester.tap(action.hitTestable());
+          await tester.pump(const Duration(milliseconds: 350));
+          final fields = find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextField),
+          );
+          await see(fields);
+          await tester.enterText(fields.first, '100000');
+          await tester.enterText(fields.last, 'Synthetic owner correction');
+          await tester.tap(
+            find.widgetWithText(FilledButton, 'Save').hitTestable(),
+          );
+          await tester.pump(const Duration(milliseconds: 350));
+          final editor = find.byKey(const ValueKey('management-pin-editor'));
+          await see(editor);
+          await tester.ensureVisible(editor);
+          await tester.tap(editor);
+          await tester.pumpAndSettle();
+          for (final digit in [0, 0, 0, 1]) {
+            final button = find.byKey(ValueKey('pin-key-$digit'));
+            await tester.ensureVisible(button);
+            await tester.tap(button);
+            await tester.pump();
+          }
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 300)),
+          );
+          await tester.pump(const Duration(milliseconds: 350));
+          await see(find.text('Partially paid'));
+          await see(find.text('IDR 150,000'));
+          await drainWidgetDatabase(tester, () async {
+            final effective = await app.payroll.detail(draftId);
+            expectSync(effective.totals.gross, 3650000);
+            expectSync(effective.totals.net, 3450000);
+            expectSync(effective.paid, 3300000);
+            expectSync(effective.outstanding, 150000);
+            final advance = (await app.payroll.advances()).singleWhere(
+              (row) => row['id'] == advanceId,
+            );
+            expectSync(
+              (advance['amount'] as int) - (advance['allocated'] as int),
+              900000,
+            );
+            expectSync(
+              (await app.payroll.allocationHistory(draftId)).single['reason'],
+              'Synthetic owner correction',
+            );
+          });
+          final previous = find.text('View previous revision');
+          final livePage = find
+              .ancestor(
+                of: find.text('Partially paid'),
+                matching: find.byType(Scaffold),
+              )
+              .first;
+          final list = find
+              .descendant(of: livePage, matching: find.byType(Scrollable))
+              .first;
+          await tester.scrollUntilVisible(previous, -150, scrollable: list);
+          await tester.ensureVisible(previous);
+          await tester.pump(const Duration(milliseconds: 200));
+          await tester.tap(previous.hitTestable());
+          await tester.pump(const Duration(milliseconds: 500));
+          await see(find.text('Historical revision'));
+          expect(find.text('Correct advance deduction'), findsNothing);
+          expect(find.text('Record payment'), findsNothing);
+          final historicalPage = find
+              .ancestor(
+                of: find.text('Historical revision'),
+                matching: find.byType(Scaffold),
+              )
+              .first;
+          expect(
+            find.descendant(of: historicalPage, matching: find.text('Balance')),
+            findsNothing,
+          );
         }
         if (exerciseSettlement) {
           final recalculate = find.text('Recalculate');
@@ -366,10 +468,7 @@ void payrollWidgetSuite(
           await session.unlock('4444', role: ManagementRole.warehouse);
         });
         await see(find.byKey(const ValueKey('management-locked')));
-        expect(
-          find.text('Synthetic Payroll Zoë', skipOffstage: false),
-          findsNothing,
-        );
+        expect(find.text(workerName, skipOffstage: false), findsNothing);
         expect(find.byTooltip('PDF'), findsNothing);
         expect(app.management.role, ManagementRole.warehouse);
         completed?.call();

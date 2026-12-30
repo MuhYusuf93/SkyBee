@@ -139,6 +139,43 @@ final class AttendanceService {
             0,
       );
 
+  /// Owner summaries reuse the canonical daily classifier within their read
+  /// lease. Missing calendar policy and unfinished shifts have no denominator.
+  Future<({int scheduled, int present, int awaiting})> payrollCalendarCountsOn(
+    DatabaseExecutor db,
+    CalendarDate first,
+    CalendarDate last, {
+    String? employee,
+    String? job,
+  }) async {
+    await access.authorize(db);
+    final records = await _selectedDaysOn(db, first, last, employee, 15000);
+    var scheduled = 0, present = 0, awaiting = 0;
+    for (final row in records) {
+      if (job != null && row.job != job || row.shifts.isEmpty) continue;
+      if (row.statuses.any(
+        const {
+          'attendanceLegacyPolicy',
+          'attendanceOwnerReview',
+          'attendanceNotYet',
+          'attendanceIncomplete',
+          'attendanceCategory_holiday',
+        }.contains,
+      )) {
+        awaiting++;
+        continue;
+      }
+      final unworked =
+          row.statuses.contains('attendanceAbsent') ||
+          row.statuses.contains('attendancePartialAbsent');
+      final worked = row.statuses.contains('attendancePresent');
+      if (!worked && !unworked) continue;
+      scheduled++;
+      if (worked && !unworked) present++;
+    }
+    return (scheduled: scheduled, present: present, awaiting: awaiting);
+  }
+
   Future<AttendanceConfiguration> configuration() => _owner(_configurationOn);
 
   static Future<AttendanceConfiguration> _configurationOn(

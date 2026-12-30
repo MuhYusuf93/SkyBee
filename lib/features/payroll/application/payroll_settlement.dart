@@ -7,6 +7,7 @@ extension PayrollSettlement on PayrollService {
     String operation,
     FreshActionProof proof, {
     PayrollGrant? expected,
+    bool recognizeToday = false,
   }) => _owner(
     (db) async {
       EntityId(operation);
@@ -135,6 +136,12 @@ extension PayrollSettlement on PayrollService {
           advance: entry.id,
         );
       }
+      await _postPayrollAccrual(
+        db,
+        saved,
+        operation,
+        recognizeToday: recognizeToday,
+      );
       access.requireClaim(proof, 'payroll');
       return saved;
     },
@@ -251,6 +258,7 @@ extension PayrollSettlement on PayrollService {
           reason: note,
         );
       }
+      await _postPayrollVoid(db, saved, operation);
       access.requireClaim(proof, 'payroll');
       return saved;
     },
@@ -344,6 +352,11 @@ extension PayrollSettlement on PayrollService {
         access.clock.today(current.snapshot['zone'] as String),
         note,
       );
+      await _postPayrollCorrection(db, current, saved, operation, (
+        name: 'advance',
+        account: payrollAdvanceReceivable,
+        amount: before - amount,
+      ));
       access.requireClaim(proof, 'payroll');
       return saved;
     },
@@ -402,6 +415,7 @@ extension PayrollSettlement on PayrollService {
     required String reason,
     required FreshActionProof proof,
     PayrollGrant? expected,
+    PayrollClassification? classification,
   }) => _owner(
     (db) async {
       EntityId(operation);
@@ -413,7 +427,9 @@ extension PayrollSettlement on PayrollService {
         rate: amount,
         numerator: 1,
         denominator: 1,
-        source: 'adjustment:$operation:$note',
+        source: classification == null
+            ? 'adjustment:$operation:$note'
+            : 'adjustment:$operation:${classification.name}:$note',
       );
       final replay = await _operationSlipOn(db, operation);
       if (replay != null) {
@@ -442,7 +458,7 @@ extension PayrollSettlement on PayrollService {
         'deductions': totals.deductions,
         'net': totals.net,
       };
-      return _transition(
+      final saved = await _transition(
         db,
         current,
         PayrollState.adjusted,
@@ -450,6 +466,25 @@ extension PayrollSettlement on PayrollService {
         note,
         operation,
       );
+      if (await _payrollCutover(db) != null) {
+        final account = switch ((kind, classification)) {
+          (PayrollLineKind.income, PayrollClassification.labor) ||
+          (
+            PayrollLineKind.deduction,
+            PayrollClassification.expenseOffset,
+          ) => 'operatingExpense',
+          (PayrollLineKind.deduction, PayrollClassification.otherPayable) =>
+            payrollOtherPayable,
+          _ => throw const AppError('payrollFinanceMappingRequired'),
+        };
+        await _postPayrollCorrection(db, current, saved, operation, (
+          name: 'adjustment',
+          account: account,
+          amount: kind == PayrollLineKind.income ? amount : -amount,
+        ));
+      }
+      access.requireClaim(proof, 'payroll');
+      return saved;
     },
     write: true,
     expected: expected,
@@ -513,6 +548,8 @@ extension PayrollSettlement on PayrollService {
     String reference = '',
     int installment = 0,
     PayrollGrant? expected,
+    PayrollFunds? funds,
+    FreshActionProof? proof,
   }) => _owner(
     (db) async {
       EntityId(id);
@@ -542,17 +579,35 @@ extension PayrollSettlement on PayrollService {
         if (!row.entries.every((item) => prior[item.key] == item.value)) {
           throw const AppError('payrollChanged');
         }
+        await _checkPayrollFundRetry(db, id, funds);
         return id;
       }
       if ((await EmployeeService.effectiveAtOn(db, employee, day))?.eligible !=
           true) {
         invalidPayroll();
       }
+      final integrated = await _payrollCutover(db) != null;
       await db.insert('payroll_advances', {
         ...row,
         'recorded_at': access.clock.milliseconds,
+        if (integrated) 'finance_account_id': funds?.account,
       });
       await access.audit(db, 'payroll_advance_recorded', entityId: id);
+      if (integrated) {
+        if (proof == null) {
+          throw const AppError('m51FreshAuthenticationRequired');
+        }
+        access.requireClaim(proof, 'payroll');
+        await _postPayrollAdvance(
+          db,
+          id,
+          amount,
+          day,
+          funds,
+          row['reason'] as String,
+        );
+        access.requireClaim(proof, 'payroll');
+      }
       return id;
     },
     write: true,
@@ -597,6 +652,8 @@ extension PayrollSettlement on PayrollService {
     required PayrollMethod method,
     String reference = '',
     PayrollGrant? expected,
+    PayrollFunds? funds,
+    FreshActionProof? proof,
   }) => _owner(
     (db) async {
       EntityId(operation);
@@ -615,6 +672,7 @@ extension PayrollSettlement on PayrollService {
           '',
           null,
         );
+        await _checkPayrollFundRetry(db, operation, funds);
         return _slipOn(db, id);
       }
       final current = await _atRevision(db, id, revision);
@@ -628,6 +686,7 @@ extension PayrollSettlement on PayrollService {
               0) {
         invalidPayroll();
       }
+      final integrated = await _payrollCutover(db) != null;
       await _event(
         db,
         current,
@@ -637,7 +696,24 @@ extension PayrollSettlement on PayrollService {
         day: day,
         method: method.name,
         reference: note,
+        account: integrated ? funds?.account : null,
       );
+      if (integrated) {
+        if (proof == null) {
+          throw const AppError('m51FreshAuthenticationRequired');
+        }
+        access.requireClaim(proof, 'payroll');
+        await _postPayrollPayment(
+          db,
+          current,
+          operation,
+          amount,
+          day,
+          funds,
+          note,
+        );
+        access.requireClaim(proof, 'payroll');
+      }
       return _slipOn(db, id);
     },
     write: true,
@@ -652,6 +728,7 @@ extension PayrollSettlement on PayrollService {
     String reason,
     FreshActionProof proof, {
     PayrollGrant? expected,
+    PayrollFunds? funds,
   }) => _owner(
     (db) async {
       EntityId(operation);
@@ -674,6 +751,7 @@ extension PayrollSettlement on PayrollService {
           note,
           payment,
         );
+        await _checkPayrollFundRetry(db, operation, funds);
         return _slipOn(db, id);
       }
       access.requireClaim(proof, 'payroll');
@@ -687,16 +765,29 @@ extension PayrollSettlement on PayrollService {
           )).isNotEmpty) {
         throw const AppError('payrollChanged');
       }
+      final day = access.clock.today(current.snapshot['zone'] as String);
       await _event(
         db,
         current,
         id: operation,
         kind: 'paymentReversal',
         amount: item['amount'] as int,
-        day: access.clock.today(current.snapshot['zone'] as String),
+        day: day,
         reverses: payment,
         reason: note,
+        account: await _payrollCutover(db) == null ? null : funds?.account,
       );
+      await _postPayrollPayment(
+        db,
+        current,
+        operation,
+        item['amount'] as int,
+        day,
+        funds,
+        note,
+        reverses: payment,
+      );
+      access.requireClaim(proof, 'payroll');
       return _slipOn(db, id);
     },
     write: true,
@@ -749,6 +840,7 @@ extension PayrollSettlement on PayrollService {
     String reason = '',
     String? advance,
     String? reverses,
+    String? account,
   }) async {
     final previous =
         (await db.rawQuery(
@@ -771,6 +863,7 @@ extension PayrollSettlement on PayrollService {
       'reference': reference,
       'reason': reason,
       'recorded_at': access.clock.milliseconds,
+      'finance_account_id': ?account,
     });
     await access.audit(db, 'payroll_$kind', entityId: id);
   }

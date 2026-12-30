@@ -8,7 +8,7 @@ const _cashRole =
   WHEN e.kind IN('sale','collection','paymentReversal','refund','supplierPayment',
     'supplierPaymentReversal','supplierRefund','supplierRefundReversal',
     'income','expense','settlement','settlementReversal','taxSettlement','taxSettlementReversal',
-    'receiptFunding','receiptFundingReversal')
+    'receiptFunding','receiptFundingReversal','payrollPayment','payrollPaymentReversal','payrollAdvance')
     OR e.kind='cashCorrection' AND origin.kind IN('sale','collection',
       'paymentReversal','refund','supplierPayment','supplierPaymentReversal',
       'supplierRefund','supplierRefundReversal') THEN 'operating'
@@ -20,8 +20,7 @@ const _cashRole =
   WHEN e.kind='transfer' THEN 'boundaryTransfer'
   ELSE 'adjustment' END''';
 
-const _journalSourceJoins =
-    '''JOIN finance_journal_lines l ON l.entry_id=e.id
+const _journalSourceJoins = '''JOIN finance_journal_lines l ON l.entry_id=e.id
   LEFT JOIN finance_accounts a ON a.id=l.account_id
   LEFT JOIN finance_entries origin ON e.kind='cashCorrection' AND origin.id=e.related_id''';
 const _manualJoin =
@@ -53,12 +52,17 @@ const _activityAccount =
 const _activityAccountName =
     'coalesce(a.name,src.name,paid.name,refund_account.name)';
 
+const _payrollLabor =
+    "e.kind IN('payrollAccrual','payrollAdjustment','payrollVoid') "
+    "AND l.account_key='operatingExpense'";
 const _category =
-    'CASE WHEN md.id IS NULL THEN m.category_id ELSE md.category_id END';
+    "CASE WHEN $_payrollLabor THEN 'payroll:labor' "
+    'WHEN md.id IS NULL THEN m.category_id ELSE md.category_id END';
 const _categoryName =
     'CASE WHEN md.id IS NULL THEN m.category_name ELSE md.category_name END';
 const _categorySeed =
-    'CASE WHEN md.id IS NULL THEN m.category_seed ELSE md.category_seed END';
+    "CASE WHEN $_payrollLabor THEN 'payrollLabor' "
+    'WHEN md.id IS NULL THEN m.category_seed ELSE md.category_seed END';
 const _manualStatus = '''CASE WHEN m.reverses IS NOT NULL THEN 'reversal'
   WHEN replacement.id IS NOT NULL OR md.id IS NOT NULL THEN 'corrected'
   WHEN reversed.id IS NOT NULL THEN 'reversed'
@@ -330,6 +334,10 @@ String? _metricKey(BusinessMetric metric) => switch (metric) {
   BusinessMetric.supplierCredit ||
   BusinessMetric.refundPayable ||
   BusinessMetric.investorDistributionPayable ||
+  BusinessMetric.payrollPayable ||
+  BusinessMetric.employeeAdvanceReceivable ||
+  BusinessMetric.payrollOverpaid ||
+  BusinessMetric.payrollOtherPayable ||
   BusinessMetric.providerClearing ||
   BusinessMetric.businessAsset ||
   BusinessMetric.tax ||
@@ -344,6 +352,8 @@ bool _creditNormal(BusinessMetric metric) => const {
   BusinessMetric.supplierPayable,
   BusinessMetric.refundPayable,
   BusinessMetric.investorDistributionPayable,
+  BusinessMetric.payrollPayable,
+  BusinessMetric.payrollOtherPayable,
   BusinessMetric.providerClearing,
   BusinessMetric.loan,
   BusinessMetric.tax,
@@ -369,7 +379,7 @@ const _status =
   WHEN m.id IS NOT NULL THEN $_manualStatus
   WHEN e.kind IN('saleReversal','paymentReversal','settlementReversal','taxSettlementReversal','receiptFundingReversal',
     'supplierPaymentReversal','supplierVoid','supplierCreditReversal',
-    'supplierAllocationReversal','supplierRefundReversal') THEN 'reversal'
+    'supplierAllocationReversal','supplierRefundReversal','payrollPaymentReversal','payrollVoid') THEN 'reversal'
   ELSE 'active' END''';
 
 List<Object> _filterArgs(BusinessFilter filter) => [
@@ -386,7 +396,7 @@ String _filterSql(BusinessFilter filter) =>
   ${filter.kind == null
         ? ''
         : filter.kind == 'expense'
-        ? "AND (e.kind=? OR (e.kind IN('receiptFunding','receiptFundingReversal') AND l.account_key='operatingExpense'))"
+        ? "AND (e.kind=? OR (e.kind IN('receiptFunding','receiptFundingReversal') AND l.account_key='operatingExpense') OR ($_payrollLabor))"
         : filter.kind == 'refund'
         ? "AND e.kind IN(?,'refundFee')"
         : 'AND e.kind=?'}
@@ -447,14 +457,15 @@ Future<List<Map<String, Object?>>> _reportPositions(
       CASE WHEN l.account_key='unassigned' THEN ($_unassigned) ELSE 1 END AS visible,
       e.coverage,l.minor,l.residual,
       CASE WHEN e.source_at<? THEN 'opening'
-        WHEN e.kind='opening' THEN 'openingAdjustment'
+        WHEN e.kind IN ('opening','payrollOpening') THEN 'openingAdjustment'
         WHEN l.minor<0 OR l.residual<0 THEN 'decrease'
         ELSE 'increase' END AS segment,
       $_cashRole AS role
     $_journalFrom
     WHERE e.source_at<? AND (l.account_id IS NOT NULL OR l.account_key IN(
       'unassigned','receivable','supplierPayable','supplierCredit','refundPayable',
-      'loanPrincipal','businessAsset','inventory','providerClearing','tax','$investorPayable'))
+      'loanPrincipal','businessAsset','inventory','providerClearing','tax','$investorPayable',
+      '$payrollPayable','$payrollAdvanceReceivable','$payrollOverpaid','$payrollOtherPayable'))
   ) SELECT account_key,kind,segment,role,COUNT(*) AS n,
     MAX(coverage&1) AS cost_unknown,MAX(coverage&2) AS tax_unknown,$_splitSum
     FROM facts WHERE visible GROUP BY account_key,kind,segment,role''',

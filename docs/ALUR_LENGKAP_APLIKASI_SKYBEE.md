@@ -119,7 +119,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | EMP-01 | Pengelolaan → Manajemen Karyawan → Daftar / Tambah karyawan / Detail Karyawan → Riwayat Kepegawaian | Pemilik, V85 dan Manajemen Karyawan aktif. | [Karyawan](#alur-karyawan) |
 | EMP-02 | Pengaturan toko → Toko & Operasional → Manajemen Karyawan, atau Pencarian Cepat → Manajemen Karyawan | Pemilik, V85. Aktivasi dapat diakses saat modul OFF. | [Karyawan](#alur-karyawan) |
 | ATT-01–05 | Manajemen Karyawan → Kehadiran Harian dan Pengaturan toko → Pengaturan Absensi. Pintasan di Lainnya dan layar kunci Kasir. | Kandidat V88. Editor dan laporan untuk Pemilik. Absensi umum mengikuti verifikasi identitas dan kebijakan PIN. | [Absensi](#alur-absensi) |
-| PRL-01–04 | Pengaturan toko → Pengaturan penggajian dan Manajemen Karyawan → ikon pembayaran | Pemilik mengaktifkan penggajian, menghitung gaji, mencatat kasbon dan pembayaran, serta menyimpan slip. | [Penggajian](#alur-penggajian) |
+| PRL-01–07 | Pengaturan toko → Pengaturan penggajian, serta Manajemen Karyawan → Penggajian / Analitik Karyawan | Pemilik mengelola slip dan kasbon. V91 menambah cutover opsional ke Keuangan, pembayaran kolektif, dan laporan karyawan. | [Penggajian](#alur-penggajian) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
@@ -885,7 +885,7 @@ flowchart TD
 
 <a id="alur-penggajian"></a>
 
-### Penggajian dan slip gaji · PRL-01–04
+### Penggajian, slip gaji, dan analitik · PRL-01–07
 
 | ID | Rute | Akses |
 | --- | --- | --- |
@@ -893,10 +893,18 @@ flowchart TD
 | PRL-02 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Penggajian | Pemilik memilih tarif dan komponen bertanggal efektif, membuka periode, membuat atau melanjutkan draf, mengonfirmasi kelengkapan unit manual, dan mengesahkan slip. |
 | PRL-03 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Kasbon Karyawan | Pemilik mencatat pencairan, rencana angsuran dan saldo tersisa. |
 | PRL-04 | Penggajian → Periode → Slip gaji | Pemilik mencatat pembayaran, mengoreksi angsuran kasbon, menelusuri seluruh revisi, menyimpan PDF, atau mengekspor XLSX dari daftar periode. |
+| PRL-05 | Penggajian → Integrasi Keuangan penggajian | Pemilik mengonfirmasi saldo dan cakupan awal setelah Keuangan dibuka. Slip, kasbon dan jurnal terposting saling menautkan rincian. |
+| PRL-06 | Penggajian → Periode → Pembayaran kolektif | Pemilik meninjau nominal yang benar-benar sudah dibayar, tanggal, dan rekening sumber. Penyimpanan dan percobaan ulang memakai identitas per slip. |
+| PRL-07 | Pengelolaan → Manajemen Karyawan → Analitik Karyawan | Pemilik memilih periode, karyawan, jabatan historis, dan sumber payroll. PDF dan XLSX mengikuti pilihan yang tampil. |
 
 Nominal gaji dan kasbon memerlukan akses Pemilik. Sumber manual dapat
-dipakai ketika absensi OFF. Pencatatan pembayaran bersifat operasional
-dan jurnal penggajian masuk cakupan M5.17.3.
+dipakai ketika absensi OFF. Pembayaran sebelum cutover bersifat operasional.
+Sesudah cutover, pengesahan menambah beban dan kewajiban, sedangkan
+pembayaran mencatat perubahan kewajiban dan dana pada tanggal pembayaran.
+Untuk satu pembayaran tunai dari laci, Pemilik memilih sesi dan melengkapi
+pecahan fisik. Pembayaran kolektif memakai bank, dompet, atau kas luar laci.
+Pilihan **Integrasi Keuangan penggajian** dan **Analitik Karyawan** tersedia
+melalui Pengaturan toko → Toko & Operasional → Pengaturan penggajian.
 Jika revisi komponen berubah di tengah periode, Pemilik memilih satu
 revisi untuk periode tersebut. Progres draf kolektif menghitung hasil per
 karyawan. Tindakan coba lagi memproses hasil yang masih gagal. Dari slip
@@ -915,6 +923,13 @@ flowchart LR
   F --> G
   D --> I[Koreksi angsuran dan riwayat revisi]
   D --> H[Slip PDF dan rekap XLSX]
+  J[Pembukaan Keuangan dan cutover Pemilik] --> K[Saldo awal payroll]
+  D -->|Sesudah cutover| L[Jurnal akrual]
+  F -->|Tanggal bayar dan sumber dana| M[Jurnal pembayaran]
+  G -->|Tanggal bayar dan sumber dana| M
+  K --> N[Laporan Keuangan dan Analitik Karyawan]
+  L --> N
+  M --> N
 ```
 
 Verifikasi visual mencakup layar terkunci, daftar periode kosong, peringatan
@@ -2609,6 +2624,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/attendance/presentation/attendance_quick_screen.dart`](../lib/features/attendance/presentation/attendance_quick_screen.dart) | [ATT-02](#alur-absensi) | Kartu/PIN, tindakan eksplisit dan konfirmasi setelah simpan |
 | [`lib/features/attendance/presentation/attendance_settings_screen.dart`](../lib/features/attendance/presentation/attendance_settings_screen.dart) | [ATT-01](#alur-absensi) | Fitur, mode, kartu serta opsi sesi kasir |
 | [`lib/features/payroll/presentation/payroll_screen.dart`](../lib/features/payroll/presentation/payroll_screen.dart) dan [`payroll_slip_screen.dart`](../lib/features/payroll/presentation/payroll_slip_screen.dart) | [PRL-01–04](#alur-penggajian) | Rute Pemilik untuk tarif, komponen, periode, kasbon, draf kolektif, revisi slip dan ekspor |
+| [`payroll_finance_screen.dart`](../lib/features/payroll/presentation/payroll_finance_screen.dart), [`payroll_finance.dart`](../lib/features/payroll/application/payroll_finance.dart) dan [`employee_analytics.dart`](../lib/features/payroll/application/employee_analytics.dart) | [PRL-05–07](#alur-penggajian) | Cutover, jurnal penggajian, ringkasan biaya tenaga kerja, kehadiran, dan pembayaran |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |

@@ -68,6 +68,58 @@ extension BusinessReports on FinanceService {
     BusinessFilter filter = emptyBusinessFilter,
   }) => _read((db) => _businessReportOn(db, report, period, filter: filter));
 
+  /// Ratios use the same accrual window and minor units as the profit report.
+  /// Missing, partial and non-positive denominators have no percentage.
+  Future<({int? sales, int? gross})> payrollCostRatios(BusinessPeriod period) =>
+      _read((db) async {
+        if (access.database.schemaVersion < payrollFinanceVersion) {
+          return (sales: null, gross: null);
+        }
+        final report = await _businessReportOn(
+          db,
+          BusinessReport.profit,
+          period,
+          analytics: true,
+        );
+        final cutoff =
+            (await db.query(
+                  'finance_payroll_cutover',
+                  columns: ['effective_at'],
+                  where: 'id=1',
+                )).singleOrNull?['effective_at']
+                as int?;
+        if (cutoff == null ||
+            cutoff > report.start ||
+            report.cutover == null ||
+            report.cutover! > report.start) {
+          return (sales: null, gross: null);
+        }
+        final sums = (await db.rawQuery(
+          '''SELECT ${exactSqlSum('labor', 'l.minor')}
+          FROM finance_payroll_posts p JOIN finance_payroll_legs l ON l.post_id=p.id
+          WHERE p.effective_at>=? AND p.effective_at<?
+            AND l.account_key='operatingExpense' ''',
+          [report.start, report.end],
+        )).single;
+        final labor = readExactSqlSum(sums, 'labor') * _unit;
+        int? tenths(BusinessMetric metric) {
+          final row = report.rows.where((r) => r.metric == metric).singleOrNull;
+          final amount = row?.micros;
+          if (row?.state != BusinessValueState.recorded ||
+              amount == null ||
+              amount <= BigInt.zero) {
+            return null;
+          }
+          final ratio = labor * BigInt.from(1000) ~/ amount;
+          return ratio.abs().isValidInt ? ratio.toInt() : null;
+        }
+
+        return (
+          sales: tenths(BusinessMetric.sales),
+          gross: tenths(BusinessMetric.gross),
+        );
+      });
+
   Future<BusinessReportSnapshot> _businessReportOn(
     DatabaseExecutor db,
     BusinessReport report,
@@ -348,6 +400,14 @@ extension BusinessReports on FinanceService {
               ),
             );
           }
+          int? payrollCutover;
+          if (access.database.schemaVersion >= payrollFinanceVersion) {
+            final matches = await db.rawQuery(
+              'SELECT effective_at FROM finance_payroll_cutover WHERE effective_at<?',
+              [e],
+            );
+            payrollCutover = matches.singleOrNull?['effective_at'] as int?;
+          }
           _appendPosition(
             report,
             byKey,
@@ -357,6 +417,7 @@ extension BusinessReports on FinanceService {
             start: s,
             partnership:
                 investorsSupported && byKey.containsKey(investorPayable),
+            payrollCutover: payrollCutover,
           );
         }
       }
@@ -371,6 +432,9 @@ extension BusinessReports on FinanceService {
             (c) => MapEntry(c['id'] as String, c['name'] as String),
           ),
         );
+        if (groups.any((group) => group.category == 'payroll:labor')) {
+          categories['payroll:labor'] = 'payrollLabor';
+        }
       }
       if (report == BusinessReport.cash) {
         final cash = await _reportCashTotals(db, s, e);
@@ -598,7 +662,14 @@ void _appendPosition(
   required int cutover,
   required int start,
   required bool partnership,
+  required int? payrollCutover,
 }) {
+  const payrollMetrics = [
+    BusinessMetric.payrollPayable,
+    BusinessMetric.employeeAdvanceReceivable,
+    BusinessMetric.payrollOverpaid,
+    BusinessMetric.payrollOtherPayable,
+  ];
   final funds = balances.where((b) => businessAvailableFundsKind(b.kind));
   final pending = balances.where((b) => b.kind == 'pending');
   BigInt sumKnown(Iterable<BusinessBalance> accounts) => accounts
@@ -637,38 +708,41 @@ void _appendPosition(
     );
   }
   if (report == BusinessReport.cash) return;
-  final metrics = report == BusinessReport.overview
-      ? [
-          BusinessMetric.receivable,
-          BusinessMetric.supplierPayable,
-          BusinessMetric.refundPayable,
-          BusinessMetric.tax,
-          BusinessMetric.loan,
-          if (partnership) BusinessMetric.investorDistributionPayable,
-        ]
-      : report == BusinessReport.obligations
-      ? [
-          BusinessMetric.receivable,
-          BusinessMetric.supplierPayable,
-          BusinessMetric.supplierCredit,
-          BusinessMetric.loan,
-          BusinessMetric.refundPayable,
-          if (partnership) BusinessMetric.investorDistributionPayable,
-          BusinessMetric.providerClearing,
-          BusinessMetric.tax,
-        ]
-      : [
-          BusinessMetric.receivable,
-          BusinessMetric.supplierPayable,
-          BusinessMetric.supplierCredit,
-          BusinessMetric.loan,
-          BusinessMetric.refundPayable,
-          if (partnership) BusinessMetric.investorDistributionPayable,
-          BusinessMetric.providerClearing,
-          BusinessMetric.inventory,
-          BusinessMetric.businessAsset,
-          BusinessMetric.tax,
-        ];
+  final metrics = [
+    ...(report == BusinessReport.overview
+        ? [
+            BusinessMetric.receivable,
+            BusinessMetric.supplierPayable,
+            BusinessMetric.refundPayable,
+            BusinessMetric.tax,
+            BusinessMetric.loan,
+            if (partnership) BusinessMetric.investorDistributionPayable,
+          ]
+        : report == BusinessReport.obligations
+        ? [
+            BusinessMetric.receivable,
+            BusinessMetric.supplierPayable,
+            BusinessMetric.supplierCredit,
+            BusinessMetric.loan,
+            BusinessMetric.refundPayable,
+            if (partnership) BusinessMetric.investorDistributionPayable,
+            BusinessMetric.providerClearing,
+            BusinessMetric.tax,
+          ]
+        : [
+            BusinessMetric.receivable,
+            BusinessMetric.supplierPayable,
+            BusinessMetric.supplierCredit,
+            BusinessMetric.loan,
+            BusinessMetric.refundPayable,
+            if (partnership) BusinessMetric.investorDistributionPayable,
+            BusinessMetric.providerClearing,
+            BusinessMetric.inventory,
+            BusinessMetric.businessAsset,
+            BusinessMetric.tax,
+          ]),
+    if (payrollCutover != null) ...payrollMetrics,
+  ];
   final totals = <BusinessMetric, BigInt>{};
   for (final metric in metrics) {
     final key = _metricKey(metric)!;
@@ -680,7 +754,8 @@ void _appendPosition(
       facts,
       archived: false,
       openingKnown:
-          start > cutover &&
+          start >
+              (payrollMetrics.contains(metric) ? payrollCutover! : cutover) &&
           metric != BusinessMetric.loan &&
           metric != BusinessMetric.businessAsset,
       closingKnown: true,
@@ -727,12 +802,18 @@ void _appendPosition(
           BusinessMetric.supplierCredit,
           BusinessMetric.inventory,
           BusinessMetric.businessAsset,
-        ].fold(BigInt.zero, (sum, metric) => sum + totals[metric]!);
+        ].fold(BigInt.zero, (sum, metric) => sum + totals[metric]!) +
+        (totals[BusinessMetric.employeeAdvanceReceivable] ?? BigInt.zero) +
+        (totals[BusinessMetric.payrollOverpaid] ?? BigInt.zero);
     final liabilities = [
       BusinessMetric.supplierPayable,
       BusinessMetric.loan,
       BusinessMetric.refundPayable,
       if (partnership) BusinessMetric.investorDistributionPayable,
+      if (payrollCutover != null) ...[
+        BusinessMetric.payrollPayable,
+        BusinessMetric.payrollOtherPayable,
+      ],
     ].fold(BigInt.zero, (sum, metric) => sum + totals[metric]!);
     add(BusinessMetric.recordedResources, assets, partial: true);
     add(BusinessMetric.recordedObligations, liabilities, partial: true);

@@ -14,6 +14,8 @@ import 'payroll_service.dart';
 /// Staging independently checks monetary arithmetic, immutable lineage and
 /// cross-module references before an authenticated archive can be promoted.
 final class PayrollRestoreValidation {
+  static final _clock = StoreClock();
+
   static Future<void> validate(DatabaseExecutor db) async {
     try {
       final schema =
@@ -73,7 +75,6 @@ final class PayrollRestoreValidation {
   }
 
   static Future<void> _facts(DatabaseExecutor db) async {
-    final clock = StoreClock();
     await _each(db, 'payroll_periods', (row) async {
       EntityId(row['id'] as String);
       PayrollPeriod(
@@ -83,7 +84,7 @@ final class PayrollRestoreValidation {
         source: PayrollSource.values.byName(row['source'] as String),
         paidLeaveDays: row['paid_leave_days'] == 1,
       );
-      clock.validateZone(row['zone'] as String);
+      _clock.validateZone(row['zone'] as String);
     });
     await _each(db, 'payroll_rates', (row) async {
       PayrollRate.fromJson(payrollJson(row['terms']));
@@ -273,7 +274,7 @@ final class PayrollRestoreValidation {
     };
     final sessionIds = <String>{};
     final calendarDays = <String>{};
-    final decisionIds = <(String, String)>{};
+    final decisionRevisions = <(String, String), int>{};
     final manualSources = <String>{};
     final overtimeSources = <(Object?, Object?)>{};
     final leave = <Map<String, Object?>>[];
@@ -395,15 +396,15 @@ final class PayrollRestoreValidation {
       }
       if (source['type'] != 'session') {
         final overtime = source['type'] == 'overtime';
+        final key = (source['type'] as String, source['id'] as String);
         if ((!overtime && source['type'] != 'leave') ||
-            !decisionIds.add((
-              source['type'] as String,
-              source['id'] as String,
-            )) ||
+            decisionRevisions.containsKey(key) ||
+            source['conflict'] is! bool ||
             (source['first'] as String).compareTo(data['last'] as String) > 0 ||
             (source['last'] as String).compareTo(data['first'] as String) < 0) {
           _invalid();
         }
+        decisionRevisions[key] = source['revision'] as int;
         final real = await _one(
           db,
           overtime ? 'work_overtime_revisions' : 'work_leave_revisions',
@@ -467,6 +468,14 @@ final class PayrollRestoreValidation {
         _invalid();
       }
       if (data['contract'] == 2) {
+        final newer = await db.query(
+          'attendance_event_revisions',
+          columns: ['session_revision'],
+          where: 'session_id=? AND session_revision>? AND recorded_at<?',
+          whereArgs: [source['id'], source['revision'], recordedAt],
+          limit: 1,
+        );
+        if (newer.isNotEmpty) _invalid();
         final reversal = (await db.query(
           'attendance_reversals',
           where: 'session_id=?',
@@ -488,6 +497,16 @@ final class PayrollRestoreValidation {
         _invalid();
       }
       final day = source['day'] as String;
+      if (source['usable'] is! bool || source['reversed'] is! bool) _invalid();
+      if (data['contract'] == 2 &&
+          source['usable'] == false &&
+          source['reversed'] == false &&
+          facts.net != null &&
+          !facts.anomaly &&
+          source['period'] == slip.employmentPeriod &&
+          await _provablyUsable(db, slip, session, events, recordedAt)) {
+        _invalid();
+      }
       if (source['usable'] == true) {
         if (source['reversed'] == true ||
             facts.net == null ||
@@ -509,9 +528,12 @@ final class PayrollRestoreValidation {
       }
     }
     if (manualSources.length != manual.length) _invalid();
+    final usesAttendance = cycle['source'] == PayrollSource.attendance.name;
+    if (usesAttendance || slip.input.overtime.isNotEmpty) {
+      await _checkDecisionCoverage(db, slip, recordedAt, decisionRevisions);
+    }
     if (data['contract'] == 2 &&
-        (cycle['source'] == PayrollSource.attendance.name ||
-            slip.input.overtime.isNotEmpty)) {
+        (usesAttendance || slip.input.overtime.isNotEmpty)) {
       final earlier = await db.rawQuery(
         '''SELECT s.id FROM attendance_sessions s
         WHERE s.employee_id=? AND s.work_day BETWEEN ? AND ?
@@ -906,6 +928,88 @@ final class PayrollRestoreValidation {
     }
   }
 
+  /// A strictly earlier fact was visible at calculation. With millisecond
+  /// ties, references prove which revision was seen but omissions are ambiguous.
+  static Future<void> _checkDecisionCoverage(
+    DatabaseExecutor db,
+    PayrollSlip slip,
+    int cutoff,
+    Map<(String, String), int> references,
+  ) async {
+    for (final (type, table, span) in const [
+      ('leave', 'work_leave_revisions', 'start_day<=? AND end_day>=?'),
+      ('overtime', 'work_overtime_revisions', 'work_day<=? AND work_day>=?'),
+    ]) {
+      final rows = await db.rawQuery(
+        '''
+        SELECT id,MAX(revision) AS revision FROM $table
+        WHERE employee_id=? AND $span AND recorded_at<? GROUP BY id
+      ''',
+        [slip.employee, slip.snapshot['last'], slip.snapshot['first'], cutoff],
+      );
+      for (final row in rows) {
+        final saved = references[(type, row['id'] as String)];
+        if (saved == null || saved < (row['revision'] as int)) _invalid();
+      }
+    }
+  }
+
+  /// Only reject a false marker when the recorded facts rule out all known
+  /// conflicts. V89 lacks the employment revision cutoff used by this check.
+  static Future<bool> _provablyUsable(
+    DatabaseExecutor db,
+    PayrollSlip slip,
+    Map<String, Object?> session,
+    List<Map<String, Object?>> events,
+    int cutoff,
+  ) async {
+    final zone = session['zone'] as String;
+    final first = _clock.dateAt(events.first['actual_at'] as int, zone);
+    final last = _clock.dateAt(events.last['actual_at'] as int, zone);
+    final duration = workDaysBetween(first, last);
+    if (duration < 0 || duration > 31) return false;
+    final day = session['work_day'] as String;
+    final possibleConflict = await db.rawQuery(
+      '''
+      SELECT 1 FROM work_leave_revisions l
+      JOIN work_leave_types t ON t.id=l.type_id AND t.revision=l.type_revision
+      WHERE l.employee_id=? AND l.period=? AND l.start_day<=? AND l.end_day>=?
+        AND l.state='approved' AND t.category<>'fieldWork' AND l.recorded_at<=?
+      UNION ALL
+      SELECT 1 FROM work_assignment_revisions
+      WHERE employee_id=? AND start_day=? AND kind='holiday' AND recorded_at<=?
+      LIMIT 1
+    ''',
+      [
+        slip.employee,
+        slip.employmentPeriod,
+        day,
+        day,
+        cutoff,
+        slip.employee,
+        day,
+        cutoff,
+      ],
+    );
+    if (possibleConflict.isNotEmpty) return false;
+    final eligibility = await EmployeeService.effectiveBatchOn(
+      db,
+      [
+        for (final date in {
+          CalendarDate(day),
+          for (var offset = 0; offset <= duration; offset++)
+            moveWorkDay(first, offset),
+        })
+          (slip.employee, date),
+      ],
+      throughRevision: slip.snapshot['employeeThrough'] as int,
+      recordedBy: cutoff,
+    );
+    return eligibility.every(
+      (fact) => fact?.eligible == true && fact?.period == slip.employmentPeriod,
+    );
+  }
+
   static Future<void> _events(DatabaseExecutor db) => _each(
     db,
     'payroll_events',
@@ -979,53 +1083,51 @@ final class PayrollRestoreValidation {
     },
   );
 
-  static Future<void> _corrections(DatabaseExecutor db) => _each(
-    db,
-    'payroll_allocation_corrections',
-    (row) async {
-      final original = await _one(db, 'payroll_events', 'id=?', [
-        row['allocation_id'],
-      ]);
-      final slip = await _one(db, 'payroll_slips', 'id=? AND revision=?', [
-        row['slip_id'],
-        row['slip_revision'],
-      ]);
-      final audit = await _one(db, 'audit_log', 'id=?', [row['audit_id']]);
-      if (audit['action'] != 'payroll_allocation_corrected' ||
-          audit['actor_role'] != 'owner' ||
-          audit['entity_id'] != row['slip_id']) {
-        _invalid();
-      }
-      if (original['kind'] != 'allocation' ||
-          original['slip_id'] != row['slip_id'] ||
-          (original['slip_revision'] as int) >= (row['slip_revision'] as int) ||
-          !const ['adjusted', 'reversed'].contains(slip['state']) ||
-          slip['state'] == 'reversed' && row['amount'] != 0 ||
-          slip['reason'] != row['reason']) {
-        _invalid();
-      }
-      final earlier = (await db.query(
-        'payroll_allocation_corrections',
-        where: 'allocation_id=? AND slip_revision<?',
-        whereArgs: [row['allocation_id'], row['slip_revision']],
-        orderBy: 'slip_revision DESC',
-        limit: 1,
-      )).singleOrNull;
-      if (row['previous_amount'] != (earlier?['amount'] ?? original['amount'])) {
-        _invalid();
-      }
-      final reversed = await db.query(
-        'payroll_events',
-        where: 'reverses=?',
-        whereArgs: [row['allocation_id']],
-        limit: 1,
-      );
-      if (reversed.isNotEmpty) _invalid();
-      final day = CalendarDate(row['day'] as String);
-      if (day.iso.compareTo(original['day'] as String) < 0) _invalid();
-      payrollText(row['reason'] as String);
-    },
-  );
+  static Future<void> _corrections(
+    DatabaseExecutor db,
+  ) => _each(db, 'payroll_allocation_corrections', (row) async {
+    final original = await _one(db, 'payroll_events', 'id=?', [
+      row['allocation_id'],
+    ]);
+    final slip = await _one(db, 'payroll_slips', 'id=? AND revision=?', [
+      row['slip_id'],
+      row['slip_revision'],
+    ]);
+    final audit = await _one(db, 'audit_log', 'id=?', [row['audit_id']]);
+    if (audit['action'] != 'payroll_allocation_corrected' ||
+        audit['actor_role'] != 'owner' ||
+        audit['entity_id'] != row['slip_id']) {
+      _invalid();
+    }
+    if (original['kind'] != 'allocation' ||
+        original['slip_id'] != row['slip_id'] ||
+        (original['slip_revision'] as int) >= (row['slip_revision'] as int) ||
+        !const ['adjusted', 'reversed'].contains(slip['state']) ||
+        slip['state'] == 'reversed' && row['amount'] != 0 ||
+        slip['reason'] != row['reason']) {
+      _invalid();
+    }
+    final earlier = (await db.query(
+      'payroll_allocation_corrections',
+      where: 'allocation_id=? AND slip_revision<?',
+      whereArgs: [row['allocation_id'], row['slip_revision']],
+      orderBy: 'slip_revision DESC',
+      limit: 1,
+    )).singleOrNull;
+    if (row['previous_amount'] != (earlier?['amount'] ?? original['amount'])) {
+      _invalid();
+    }
+    final reversed = await db.query(
+      'payroll_events',
+      where: 'reverses=?',
+      whereArgs: [row['allocation_id']],
+      limit: 1,
+    );
+    if (reversed.isNotEmpty) _invalid();
+    final day = CalendarDate(row['day'] as String);
+    if (day.iso.compareTo(original['day'] as String) < 0) _invalid();
+    payrollText(row['reason'] as String);
+  });
 
   static Future<void> _aggregates(DatabaseExecutor db, bool refined) async {
     const effective = '''state IN ('finalized','adjusted') AND NOT EXISTS(

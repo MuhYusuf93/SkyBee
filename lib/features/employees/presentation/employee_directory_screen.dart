@@ -7,6 +7,7 @@ import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../payroll/application/payroll_service.dart';
 import '../../payroll/presentation/payroll_screen.dart';
 import '../../attendance/presentation/attendance_management_screen.dart';
 import '../domain/employee.dart';
@@ -154,6 +155,19 @@ class _DirectoryState extends State<_Directory> {
       title: Text(tr(context, 'employeeManagement')),
       actions: [
         FutureBuilder<bool>(
+          future: context
+              .read<AppServices>()
+              .payroll
+              .employeeAnalyticsEnabled(),
+          builder: (context, state) => state.data != true
+              ? const SizedBox.shrink()
+              : IconButton(
+                  tooltip: tr(context, 'employeeAnalyticsTitle'),
+                  icon: const Icon(Icons.analytics_outlined),
+                  onPressed: () => _open(const EmployeeAnalyticsScreen()),
+                ),
+        ),
+        FutureBuilder<bool>(
           future: context.read<AppServices>().payroll.enabled(),
           builder: (context, snapshot) {
             if (snapshot.data != true) return const SizedBox.shrink();
@@ -225,42 +239,55 @@ class _DirectoryState extends State<_Directory> {
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            DropdownButton<EmployeeFilter>(
-                              value: _filter,
-                              items: [
-                                for (final choice in EmployeeFilter.values)
-                                  DropdownMenuItem(
-                                    value: choice,
-                                    child: Text(
-                                      tr(context, _filterLabel(choice)),
+                            SizedBox(
+                              width: 240,
+                              child: DropdownButton<EmployeeFilter>(
+                                isExpanded: true,
+                                value: _filter,
+                                items: [
+                                  for (final choice in EmployeeFilter.values)
+                                    DropdownMenuItem(
+                                      value: choice,
+                                      child: Text(
+                                        tr(context, _filterLabel(choice)),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                  ),
-                              ],
-                              onChanged: (value) {
-                                if (value == null) return;
-                                setState(() => _filter = value);
-                                unawaited(_load());
-                              },
+                                ],
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  setState(() => _filter = value);
+                                  unawaited(_load());
+                                },
+                              ),
                             ),
-                            DropdownButton<EmploymentType?>(
-                              value: _type,
-                              items: [
-                                DropdownMenuItem(
-                                  value: null,
-                                  child: Text(tr(context, 'employeeAllTypes')),
-                                ),
-                                for (final type in EmploymentType.values)
+                            SizedBox(
+                              width: 240,
+                              child: DropdownButton<EmploymentType?>(
+                                isExpanded: true,
+                                value: _type,
+                                items: [
                                   DropdownMenuItem(
-                                    value: type,
+                                    value: null,
                                     child: Text(
-                                      tr(context, employeeTypeLabel(type)),
+                                      tr(context, 'employeeAllTypes'),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _type = value);
-                                unawaited(_load());
-                              },
+                                  for (final type in EmploymentType.values)
+                                    DropdownMenuItem(
+                                      value: type,
+                                      child: Text(
+                                        tr(context, employeeTypeLabel(type)),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (value) {
+                                  setState(() => _type = value);
+                                  unawaited(_load());
+                                },
+                              ),
                             ),
                             FilledButton.icon(
                               onPressed: () =>

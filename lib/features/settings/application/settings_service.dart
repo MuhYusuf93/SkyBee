@@ -3,6 +3,7 @@ import '../../../data/database/investor_schema.dart';
 import '../../../data/database/employee_schema.dart';
 import '../../../data/database/attendance_schema.dart';
 import '../../../data/database/payroll_schema.dart';
+import '../../../data/database/payroll_finance_schema.dart';
 import '../../payroll/application/payroll_service.dart';
 import '../../attendance/application/attendance_service.dart';
 import '../../address/domain/store_address.dart';

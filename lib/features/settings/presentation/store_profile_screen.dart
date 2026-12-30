@@ -2,6 +2,7 @@ import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/employee_schema.dart';
 import '../../../data/database/attendance_schema.dart';
 import '../../../data/database/payroll_schema.dart';
+import '../../../data/database/payroll_finance_schema.dart';
 import '../../attendance/domain/work_attendance.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -44,6 +45,7 @@ List<ProfileToggle> profileControls(
   bool employees = true,
   bool attendance = false,
   bool payroll = false,
+  bool payrollFinance = false,
 }) {
   String optionTitle(StoreProfileFeature feature) => switch (feature) {
     StoreProfileFeature.categories => 'categories',
@@ -69,6 +71,18 @@ List<ProfileToggle> profileControls(
         'payrollSettings',
         config.payroll,
         (value) => config.copyWith(payroll: value),
+      ),
+    if (payrollFinance && config.payroll)
+      (
+        'payrollFinanceTitle',
+        config.payrollFinance,
+        (value) => config.copyWith(payrollFinance: value),
+      ),
+    if (payrollFinance && config.employees)
+      (
+        'employeeAnalyticsTitle',
+        config.employeeAnalytics,
+        (value) => config.copyWith(employeeAnalytics: value),
       ),
     if (attendance && config.employees)
       for (final (flag, key) in [
@@ -267,6 +281,9 @@ class StoreProfileOptions extends StatelessWidget {
         payroll:
             context.read<AppServices>().database.schemaVersion >=
             payrollVersion,
+        payrollFinance:
+            context.read<AppServices>().database.schemaVersion >=
+            payrollFinanceVersion,
       ))
         if (includes(label, SettingsTarget.catalogOptions) ||
             includes(label, SettingsTarget.priceOptions) ||
@@ -355,6 +372,9 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
           attendanceVersion,
       payroll:
           context.read<AppServices>().database.schemaVersion >= payrollVersion,
+      payrollFinance:
+          context.read<AppServices>().database.schemaVersion >=
+          payrollFinanceVersion,
     ))
       label: enabled,
     'm54PayQris': values.ui.qris,

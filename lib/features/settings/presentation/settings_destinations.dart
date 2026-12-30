@@ -8,6 +8,7 @@ import '../../../core/presentation/native_feature_notice.dart';
 import '../../../web/workspace_backup_screen.dart';
 import '../../alerts/presentation/alerts_screen.dart';
 import '../../attendance/presentation/attendance_settings_screen.dart';
+import '../../payroll/presentation/payroll_screen.dart';
 import '../../backup/presentation/backup_settings_screen.dart';
 import '../../cash_drawer/presentation/cash_drawer_policy_screen.dart';
 import '../../cashier/presentation/cash_rounding_screen.dart';
@@ -42,16 +43,17 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
     SettingsTarget.logo => const StoreLogoScreen(),
     SettingsTarget.preset => const StoreProfileScreen(),
     SettingsTarget.attendance => const AttendanceSettingsScreen(),
+    SettingsTarget.payroll when entry.id == 'store.payrollFinance' =>
+      const PayrollFinanceScreen(),
     SettingsTarget.payroll => const StoreProfileScreen(
       section: SettingsTarget.payroll,
-      option: 'payrollSettings',
       title: 'payrollSettings',
     ),
     SettingsTarget.taskPattern => const TaskPatternScreen(),
-    SettingsTarget.employees => const StoreProfileScreen(
+    SettingsTarget.employees => StoreProfileScreen(
       section: SettingsTarget.employees,
-      option: 'employeeManagement',
-      title: 'employeeManagement',
+      option: entry.label,
+      title: entry.label,
     ),
     SettingsTarget.shortcuts => const StoreUiPreferencesScreen(),
     SettingsTarget.quickCash => const QuickCashSettingsScreen(owner: true),
