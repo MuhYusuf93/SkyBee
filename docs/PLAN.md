@@ -3,10 +3,11 @@
 ## Penyempurnaan penutup M5.17.3 · CLOSED
 
 Metadata runtime `0.5.17+89 / V92` cocok dengan APK, nama laporan startup
-dan metadata arsip. Jalankan satu pembaruan korektif Poco F6 yang sudah
-disetujui Pemilik setelah verifikasi remote dan checkpoint baru. Migrasi
-V92 terverifikasi pada percobaan pertama.
-[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+dan metadata arsip. Satu pembaruan korektif Poco F6 selesai setelah
+verifikasi remote dan checkpoint baru. Migrasi V92 sudah terverifikasi
+pada pembaruan pertama. Startup Kasir dan preservasi lulus pada `+89`.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md) ·
+[Bukti pemasangan +89](evidence/m5173-final/rollout-poco-89.json).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 

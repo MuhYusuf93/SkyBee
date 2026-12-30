@@ -2,10 +2,11 @@
 
 ## Penyempurnaan penutup M5.17.3 · CLOSED
 
-RF01–RF11 dan bagian teknis RF12 lulus. RF12 mencatat kegagalan startup
-`+88`, verifikasi teknis koreksi `+89 / V92`, serta pemasangan korektif
-yang menunggu verifikasi remote.
-[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+RF01–RF12 lulus untuk `0.5.17+89 / V92` sesuai cakupan tiap lingkungan.
+RF12 menyimpan histori kegagalan startup `+88`, persetujuan Pemilik,
+dan bukti kelulusan startup serta preservasi sesudah pemasangan korektif.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md) ·
+[Bukti pemasangan +89](evidence/m5173-final/rollout-poco-89.json).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 

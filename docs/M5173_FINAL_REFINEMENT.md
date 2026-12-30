@@ -1,12 +1,12 @@
 # Penyempurnaan penutup M5.17.3
 
-**CLOSED secara teknis untuk `0.5.17+89 / V92`.** Baseline mandiri `0.5.17+87 / V91` telah dipasang dan diverifikasi
+**CLOSED untuk `0.5.17+89 / V92`.** Baseline mandiri `0.5.17+87 / V91` telah dipasang dan diverifikasi
 di Poco F6. `origin/main` pada awal pekerjaan menunjuk `0d07b1f`.
 Penerimaan awal tetap CLOSED. Source fitur V92 berasal dari
 `45c887424776e585876e9dcd6a14d331b01a35c6`. Pembaruan pertama `+88`
 mengungkap ketidaksesuaian versi runtime. Pemilik mengizinkan satu
-pembaruan korektif `0.5.17+89 / V92` setelah verifikasi ulang. Kandidat
-koreksi lulus. Pemasangan menunggu verifikasi penutupan di remote.
+pembaruan korektif `0.5.17+89 / V92` setelah verifikasi ulang. Pemasangan,
+startup Kasir dan preservasi data terverifikasi pada Poco F6.
 [Laporan penerimaan awal](M5173_ACCEPTANCE.md).
 
 ## Temuan dan kontrak
@@ -47,7 +47,7 @@ ditampilkan sebagai kejadian.
 | RF09 | Bukti pengeluaran historis tanpa arus uang baru diuji bersama RF05. Pengakuan dan penyelesaian kewajiban reimbursement baru tetap Perlu ditinjau dalam kontrak sumber saat ini. | PASS dalam cakupan bukti historis |
 | RF10 | Migrasi V91 isi dan fresh V92, koreksi kasbon, laci, Investor, dan nol beban tambahan saat pembayaran Januari lulus pada host. Chromium, DV8910 dan Poco F6 menerima arsip Aman dengan riwayat relink dan menahan promosi untuk kronologi atau kaki jurnal yang salah. | PASS |
 | RF11 | Windows dan Chromium lulus. Realme C11 lulus benchmark dan Kasir. DV8910 dan Poco F6 lulus Restore Aman dan uji ulang rute produksi. Paket Android dan build Web terverifikasi. | PASS |
-| RF12 | APK `+88` memigrasikan seluruh data lama, lalu tertahan pada startup. Build koreksi `+89` lulus 18 uji metadata, backup, dan startup. Runtime APK serta nama bukti startup diverifikasi. Satu pembaruan korektif disetujui Pemilik. | Teknis PASS untuk +89, pemasangan menunggu |
+| RF12 | APK `+88` memigrasikan seluruh data lama, lalu tertahan pada startup. Build koreksi `+89` lulus 18 uji metadata, backup, dan startup. Setelah penutupan remote dan checkpoint baru, pembaruan korektif yang disetujui Pemilik lulus instalasi, startup dan preservasi di Poco F6. | PASS untuk +89 |
 
 [Uji filter/ekspor](../test/m5173_analytics_snapshot_test.dart) ·
 [Uji kalender](../test/m5172_payroll_sources_test.dart) ·
@@ -153,3 +153,18 @@ diverifikasi. Pemeriksaan berkas APK membuktikan versi runtime `+89`,
 nama bukti startup `skybee-startup-0.5.17+89.json` pada paket mandiri,
 sertifikat, tiga ABI, dan alignment 16 KiB.
 [Bukti build koreksi +89](evidence/m5173-final/candidate-correction-89.json).
+
+### Pemasangan korektif +89
+
+Commit teknis `138ee91df1c8e0c3b03b8ffd805497a6bdfeb99d` terverifikasi
+di `origin/main` sebelum pembaruan korektif. Pemasangan satu kali pada
+paket `com.example.kasir_app.skybee` cocok dengan identitas, sertifikat,
+kode versi dan SHA-256 yang ditinjau. Dua berkas checkpoint SQLCipher
+terverifikasi dengan material kunci dilindungi Windows DPAPI CurrentUser.
+UID tetap sama dan 180 berkas cocok sebelum startup.
+
+Kandidat membuka Kasir menggunakan skema V92 yang telah dimigrasikan.
+Bukti startup +89 yang baru mencocokkan isi 263 tabel. Pemeriksaan
+foreign key lulus dan `quick_check` menghasilkan `ok`. Sebelas berkas
+paket operasional pembanding tetap cocok.
+[Bukti pemasangan +89](evidence/m5173-final/rollout-poco-89.json).

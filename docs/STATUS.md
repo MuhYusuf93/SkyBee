@@ -7,10 +7,12 @@ laporan, memakai kalender absensi as-of, dan menyimpan riwayat pelepasan
 serta penautan ulang pengeluaran lama tanpa posting jurnal. Pengujian
 Windows, Chromium, DV8910, Realme C11 dan Poco F6 lulus. APK mandiri `+88`
 berhasil memigrasikan 263 tabel, tetapi startup tertahan karena versi
-runtime `+87`. Build koreksi `+89 / V92` lulus tes startup dan versi.
-Satu pembaruan korektif yang disetujui Pemilik menunggu verifikasi remote
-dan checkpoint terenkripsi baru.
-[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+runtime `+87`. Satu pembaruan korektif yang disetujui Pemilik memasang
+`0.5.17+89 / V92` setelah penutupan terverifikasi dan checkpoint baru.
+Bukti startup Kasir, kecocokan data 263 tabel, UID, `quick_check` dan
+foreign key lulus.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md) ·
+[Bukti pemasangan +89](evidence/m5173-final/rollout-poco-89.json).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 
