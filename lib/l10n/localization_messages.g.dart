@@ -68,12 +68,12 @@ const _messageUpperBounds = <String>[
   'payrollFinanceClassification',
   'payrollOption_advance',
   'payrollSettingsHelp',
-  'recordUnavailableReload',
-  'selectionMasterUnavailable',
-  'settingsThemeSchedulePrerequisite',
-  'storeProfileFirstProduct',
-  'taxBase',
-  'taxRecorded',
+  'quantity',
+  'searchOrAddCategory',
+  'settingsOwnerPin',
+  'storeProfileAbout',
+  'storeProfileWarranty',
+  'taxNotice',
 ];
 
 String? _lookupMessage(AppLocalizations l, String key) {
@@ -4076,6 +4076,21 @@ String? _messages64(AppLocalizations l, String key) => switch (key) {
   'productName' => l.productName,
   'productNameIsRequired' => l.productNameIsRequired,
   'productNotFound' => l.productNotFound,
+  'productPhoto' => l.productPhoto,
+  'productPhotoBackupFailed' => l.productPhotoBackupFailed,
+  'productPhotoBackupInclude' => l.productPhotoBackupInclude,
+  'productPhotoBackupManual' => l.productPhotoBackupManual,
+  'productPhotoBackupSpace' => l.productPhotoBackupSpace,
+  'productPhotoCaptureHelp' => l.productPhotoCaptureHelp,
+  'productPhotoChoose' => l.productPhotoChoose,
+  'productPhotoImportFailed' => l.productPhotoImportFailed,
+  'productPhotoRemove' => l.productPhotoRemove,
+  'productPhotoSaveFailed' => l.productPhotoSaveFailed,
+  'productPhotoTake' => l.productPhotoTake,
+  'productPhotoTorch' => l.productPhotoTorch,
+  'productPhotoUse' => l.productPhotoUse,
+  'productPhotos' => l.productPhotos,
+  'productPhotosDescription' => l.productPhotosDescription,
   'productStatusUpdated' => l.productStatusUpdated,
   'products' => l.products,
   'purchasePriceIsRequiredForInitialStock' =>
@@ -4085,6 +4100,10 @@ String? _messages64(AppLocalizations l, String key) => switch (key) {
   'purchasePricePerUnit' => l.purchasePricePerUnit,
   'purchasePriceWhenStockIsEmpty' => l.purchasePriceWhenStockIsEmpty,
   'quantity' => l.quantity,
+  _ => null,
+};
+
+String? _messages65(AppLocalizations l, String key) => switch (key) {
   'receiptAlreadyReversed' => l.receiptAlreadyReversed,
   'receiptCannotBeReversedThroughThisFlow' =>
     l.receiptCannotBeReversedThroughThisFlow,
@@ -4101,10 +4120,6 @@ String? _messages64(AppLocalizations l, String key) => switch (key) {
   'recordDamagedOrExpiredStock' => l.recordDamagedOrExpiredStock,
   'recordNotFound' => l.recordNotFound,
   'recordUnavailableReload' => l.recordUnavailableReload,
-  _ => null,
-};
-
-String? _messages65(AppLocalizations l, String key) => switch (key) {
   'recoveryCode' => l.recoveryCode,
   'reload' => l.reload,
   'reloadDetails' => l.reloadDetails,
@@ -4146,6 +4161,10 @@ String? _messages65(AppLocalizations l, String key) => switch (key) {
   'searchAliasesSeparatedByCommas' => l.searchAliasesSeparatedByCommas,
   'searchNamePrefix' => l.searchNamePrefix,
   'searchOrAddCategory' => l.searchOrAddCategory,
+  _ => null,
+};
+
+String? _messages66(AppLocalizations l, String key) => switch (key) {
   'searchOrAddSupplier' => l.searchOrAddSupplier,
   'searchProductNamePrefix' => l.searchProductNamePrefix,
   'searchProducts' => l.searchProducts,
@@ -4161,10 +4180,6 @@ String? _messages65(AppLocalizations l, String key) => switch (key) {
   'selectionHelp' => l.selectionHelp,
   'selectionInvalid' => l.selectionInvalid,
   'selectionMasterUnavailable' => l.selectionMasterUnavailable,
-  _ => null,
-};
-
-String? _messages66(AppLocalizations l, String key) => switch (key) {
   'selectionMaximum' => l.selectionMaximum,
   'selectionMaximumPrice' => l.selectionMaximumPrice,
   'selectionMeasure' => l.selectionMeasure,
@@ -4206,6 +4221,10 @@ String? _messages66(AppLocalizations l, String key) => switch (key) {
   'settingsNoMatches' => l.settingsNoMatches,
   'settingsNotifications' => l.settingsNotifications,
   'settingsOwnerPin' => l.settingsOwnerPin,
+  _ => null,
+};
+
+String? _messages67(AppLocalizations l, String key) => switch (key) {
   'settingsOwnerPinConfigured' => l.settingsOwnerPinConfigured,
   'settingsPricingFeatures' => l.settingsPricingFeatures,
   'settingsPricingPromotions' => l.settingsPricingPromotions,
@@ -4221,10 +4240,6 @@ String? _messages66(AppLocalizations l, String key) => switch (key) {
   'settingsStorePreset' => l.settingsStorePreset,
   'settingsTaskPattern' => l.settingsTaskPattern,
   'settingsThemeSchedulePrerequisite' => l.settingsThemeSchedulePrerequisite,
-  _ => null,
-};
-
-String? _messages67(AppLocalizations l, String key) => switch (key) {
   'shoppingList' => l.shoppingList,
   'showArchived' => l.showArchived,
   'showPin' => l.showPin,
@@ -4266,6 +4281,10 @@ String? _messages67(AppLocalizations l, String key) => switch (key) {
   'storeName' => l.storeName,
   'storeNameIsRequired' => l.storeNameIsRequired,
   'storeProfileAbout' => l.storeProfileAbout,
+  _ => null,
+};
+
+String? _messages68(AppLocalizations l, String key) => switch (key) {
   'storeProfileAdjusted' => l.storeProfileAdjusted,
   'storeProfileAdvanced' => l.storeProfileAdvanced,
   'storeProfileCashAudit' => l.storeProfileCashAudit,
@@ -4281,10 +4300,6 @@ String? _messages67(AppLocalizations l, String key) => switch (key) {
   'storeProfileDismissGuide' => l.storeProfileDismissGuide,
   'storeProfileFeatureDisabled' => l.storeProfileFeatureDisabled,
   'storeProfileFirstProduct' => l.storeProfileFirstProduct,
-  _ => null,
-};
-
-String? _messages68(AppLocalizations l, String key) => switch (key) {
   'storeProfileFirstReceiptTip' => l.storeProfileFirstReceiptTip,
   'storeProfileFirstSale' => l.storeProfileFirstSale,
   'storeProfileGrowing' => l.storeProfileGrowing,
@@ -4326,6 +4341,10 @@ String? _messages68(AppLocalizations l, String key) => switch (key) {
   'storeProfileUniqueName' => l.storeProfileUniqueName,
   'storeProfileUseWithoutPin' => l.storeProfileUseWithoutPin,
   'storeProfileWarranty' => l.storeProfileWarranty,
+  _ => null,
+};
+
+String? _messages69(AppLocalizations l, String key) => switch (key) {
   'storeProfileWebBackupTip' => l.storeProfileWebBackupTip,
   'storeProfileWholesale' => l.storeProfileWholesale,
   'storeSettings' => l.storeSettings,
@@ -4341,10 +4360,6 @@ String? _messages68(AppLocalizations l, String key) => switch (key) {
   'taxApply' => l.taxApply,
   'taxArchive' => l.taxArchive,
   'taxBase' => l.taxBase,
-  _ => null,
-};
-
-String? _messages69(AppLocalizations l, String key) => switch (key) {
   'taxBeforeRounding' => l.taxBeforeRounding,
   'taxBulk' => l.taxBulk,
   'taxCatalogUnchanged' => l.taxCatalogUnchanged,
@@ -4386,6 +4401,10 @@ String? _messages69(AppLocalizations l, String key) => switch (key) {
   'taxNoData' => l.taxNoData,
   'taxNotCollected' => l.taxNotCollected,
   'taxNotice' => l.taxNotice,
+  _ => null,
+};
+
+String? _messages70(AppLocalizations l, String key) => switch (key) {
   'taxOrigin' => l.taxOrigin,
   'taxOriginalSale' => l.taxOriginalSale,
   'taxOutside' => l.taxOutside,
@@ -4401,10 +4420,6 @@ String? _messages69(AppLocalizations l, String key) => switch (key) {
   'taxRate' => l.taxRate,
   'taxReceipt' => l.taxReceipt,
   'taxRecorded' => l.taxRecorded,
-  _ => null,
-};
-
-String? _messages70(AppLocalizations l, String key) => switch (key) {
   'taxRecordedNetOnly' => l.taxRecordedNetOnly,
   'taxRecordedProceeds' => l.taxRecordedProceeds,
   'taxReduction' => l.taxReduction,

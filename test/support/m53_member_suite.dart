@@ -92,6 +92,7 @@ void m53MemberSuite(DatabaseFactory factory) {
           'storeId': shop.isEmpty ? 'public-store' : shop.single['store_id'],
           'originId': 'public-origin',
           'schema': Schema.version,
+          'productPhotos': 'excluded',
           'createdAt': 1,
           'currency': settings['currency_code'],
           'currencyScale': settings['currency_scale'],

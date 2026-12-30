@@ -355,8 +355,9 @@ void m561FinalUiCases(
           final stockPosition = nested.innerController.position;
           for (var step = 0; step < 10; step++) {
             if (tracked.evaluate().isNotEmpty &&
-                untracked.evaluate().isNotEmpty)
+                untracked.evaluate().isNotEmpty) {
               break;
+            }
             final next =
                 stockPosition.pixels + stockPosition.viewportDimension / 2;
             stockPosition.jumpTo(next.clamp(0, stockPosition.maxScrollExtent));

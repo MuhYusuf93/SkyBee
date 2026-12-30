@@ -1,3 +1,4 @@
+import '../../product_photos/application/product_photo_service.dart';
 import 'dart:convert';
 import '../../../data/repositories/product_code_resolver.dart';
 import '../../../data/repositories/product_group_labels.dart';
@@ -444,8 +445,9 @@ final class InventoryService {
     bool stockTracking = true,
     CostAmount? referenceCost,
     bool suppressLowPriceWarning = false,
-  }) => _write(
-    (dbTxn) => _createOn(
+    PhotoCommit? commitPhoto,
+  }) => _write((dbTxn) async {
+    final id = await _createOn(
       dbTxn,
       input,
       initialQuantity: initialQuantity,
@@ -458,8 +460,10 @@ final class InventoryService {
       stockTracking: stockTracking,
       referenceCost: referenceCost,
       suppressLowPriceWarning: suppressLowPriceWarning,
-    ),
-  );
+    );
+    await commitPhoto?.call(dbTxn, id);
+    return id;
+  });
 
   Future<EntityId> _createOn(
     Transaction dbTxn,
@@ -718,8 +722,9 @@ final class InventoryService {
     CalendarDate? referenceExpiry,
     bool updateReferenceExpiry = false,
     bool clearWarranty = false,
-  }) => _write(
-    (dbTxn) => _editOn(
+    PhotoCommit? commitPhoto,
+  }) => _write((dbTxn) async {
+    final result = await _editOn(
       dbTxn,
       id,
       input,
@@ -730,8 +735,10 @@ final class InventoryService {
       referenceExpiry: referenceExpiry,
       updateReferenceExpiry: updateReferenceExpiry,
       clearWarranty: clearWarranty,
-    ),
-  );
+    );
+    await commitPhoto?.call(dbTxn, id);
+    return result;
+  });
 
   Future<UndoToken?> _editOn(
     Transaction dbTxn,

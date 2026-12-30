@@ -84,6 +84,7 @@ final class RetentionHostFixture {
       if (!historical) 'codeB': 'A',
       if (!historical) 'envelope': 'A2',
       'schema': Schema.version,
+      'productPhotos': 'excluded',
       'appVersion': appVersion,
       'id': id,
       'storeId': _storeId,

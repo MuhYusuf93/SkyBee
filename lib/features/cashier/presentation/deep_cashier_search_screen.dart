@@ -1,3 +1,4 @@
+import '../../product_photos/presentation/product_photo_view.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -612,7 +613,11 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                 0;
             return ListTile(
               key: ValueKey(item.id),
-              title: Text(item.displayName),
+              title: ProductPhotoTitle(
+                item.id.value,
+                searchResult: true,
+                child: Text(item.displayName),
+              ),
               subtitle: Text(
                 [
                   unit == null

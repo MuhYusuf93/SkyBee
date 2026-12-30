@@ -84,7 +84,7 @@ class _ReceiptPhotoScreenState extends State<ReceiptPhotoScreen> {
     final app = _app;
     final revision = _pages!.revision;
     final result = await Navigator.of(context).push<ReceiptPhotoAsset>(
-      MaterialPageRoute(builder: (_) => const _ReceiptPhotoCaptureScreen()),
+      MaterialPageRoute(builder: (_) => const InternalPhotoCaptureScreen()),
     );
     if (!mounted || result == null || !_scope.canReceive) return;
     if (app.database.generation != _generation) {

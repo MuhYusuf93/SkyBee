@@ -1,3 +1,4 @@
+import '../../product_photos/presentation/product_photo_view.dart';
 import '../../finance/application/finance_service.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../finance/presentation/finance_screen.dart';
@@ -1043,26 +1044,31 @@ class _SearchPaneState extends State<_SearchPane> {
               );
           return ListTile(
             key: ValueKey(product.id),
-            title: learned
-                ? Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: '${tr(context, 'm58DidYouMean')} '),
-                        TextSpan(
-                          text: product.displayName,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.bold,
+            title: ProductPhotoTitle(
+              product.id.value,
+              size: 38,
+              searchResult: true,
+              child: learned
+                  ? Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: '${tr(context, 'm58DidYouMean')} '),
+                          TextSpan(
+                            text: product.displayName,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    )
+                  : highlightedProductName(
+                      context,
+                      product.displayName,
+                      search.query,
                     ),
-                  )
-                : highlightedProductName(
-                    context,
-                    product.displayName,
-                    search.query,
-                  ),
+            ),
             subtitle: Text(
               ''
               '${search.similarIds.contains(product.id) && !learned ? '${tr(context, 'm58SimilarWords')} · ' : ''}'

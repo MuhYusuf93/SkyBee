@@ -6,6 +6,26 @@ riwayat slip, sumber, pembayaran, dan alokasi sebelum promosi.
 Kebijakan ini mempertahankan kompatibilitas arsip Sederhana.
 [Matriks P27–P30](M5172_ACCEPTANCE.md).
 
+## Penyertaan foto produk V93
+
+Arsip Aman/Sederhana memakai amplop Tink yang sama. Manifest V93 mewajibkan
+penanda `productPhotos`; `included` memerlukan tepat satu anggota tambahan
+`photos.bin`. Anggota itu diawali `SBP` dan byte versi 1. Berikutnya terdapat
+satu rekaman AES-GCM per master, dalam urutan biner ID aset pada
+`product_photos`. Ukuran tiap rekaman mengikuti panjang master dalam database,
+nonce 12 byte dan tag 16 byte. Rekaman memakai material khusus arsip dan AAD
+berkonteks foto, termasuk generasi, SHA-256 dan dimensi. Pembaca memeriksa ukuran
+total, hash, autentikasi, dimensi dan akhir aliran. Hanya satu master diproses
+per iterasi. Thumbnail tidak disertakan.
+
+Penyimpanan sementara membutuhkan ruang untuk snapshot database, payload,
+arsip serta ekstraksi baca balik. Pemeriksaan ruang memakai ukuran aktual
+dan cadangan. Pada pemulihan, master disalin ke generasi privat terenkripsi
+tujuan tanpa re-encode. Database lama dan referensinya tetap berlaku hingga
+jurnal promosi menyatakan commit. File yang tertinggal setelah proses berhenti
+dapat direkonsiliasi dari referensi DB aktif. Penandaan excluded dan arsip
+historis memungkinkan pemulihan data bisnis meskipun tidak membawa foto.
+
 ## Kompatibilitas pengembalian V71
 
 Arsip V71 menyertakan snapshot metode payout, referensi sumber asal, dan

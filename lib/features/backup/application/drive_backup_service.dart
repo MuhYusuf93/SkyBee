@@ -495,6 +495,7 @@ final class DriveBackupService implements ScheduledDriveBackup {
         archive ??= await backups.create(
           workLeaseHeld: true,
           headless: headless,
+          includePhotos: !headless && operationKey.startsWith('manual:photos:'),
           verifyOutsideSourceLease: sourceActivity != null,
           sourceActivity: sourceActivity,
           checkAuthorization: () async {

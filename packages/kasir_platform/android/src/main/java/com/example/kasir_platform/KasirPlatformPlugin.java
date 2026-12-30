@@ -359,6 +359,7 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
             catch(Exception error){result.error("document_path_invalid","Invalid private staging path.",null);}return;
         }
         if(call.method.equals("pauseReportExports")){reportPicker.pause(result);return;}
+        if(call.method.equals("pickProductPhoto")){picker.pickProductPhoto(result);return;}
         if(call.method.equals("pickCatalogFile")){picker.pickCatalog(result);return;}
         if(call.method.equals("writeCatalogFile")){
             reportPicker.writeCatalog(result,call.argument("token"),call.argument("bytes"));

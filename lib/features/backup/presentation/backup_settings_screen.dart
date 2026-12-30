@@ -814,11 +814,23 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     );
   }
 
+  Widget _photoBackupOption(BuildContext context, BackupSettingsProvider s) =>
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(tr(context, 'productPhotoBackupInclude')),
+        subtitle: Text(tr(context, 'productPhotoBackupManual')),
+        value: s.includeProductPhotos,
+        onChanged: s.busy
+            ? null
+            : (value) => s.setIncludeProductPhotos(value ?? false),
+      );
+
   Widget _localPanel(
     BuildContext context,
     BackupSettingsProvider s,
   ) => _backupPanel(context, [
     _sectionHeading(context, tr(context, 'm57BackupLocalRestore')),
+    if (s.app.productPhotos != null) _photoBackupOption(context, s),
     FilledButton(
       onPressed: s.busy || !s.canCreate ? null : s.createLocal,
       child: Text(tr(context, 'm57BackupCreateNow')),
@@ -1085,6 +1097,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
           ),
         ),
       if (s.policy?.connected == true) ...[
+        if (s.app.productPhotos != null) _photoBackupOption(context, s),
         _BackupActionPair(
           children: [
             FilledButton(

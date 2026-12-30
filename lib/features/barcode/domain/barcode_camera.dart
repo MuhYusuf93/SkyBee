@@ -31,8 +31,9 @@ final class CameraAvailability {
     required this.available,
     required this.permission,
     this.cameras = 0,
+    this.flash = false,
   });
-  final bool available, permission;
+  final bool available, permission, flash;
   final int cameras;
 }
 

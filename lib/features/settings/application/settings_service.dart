@@ -17,6 +17,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:flutter/services.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'dart:convert';
+import '../../../data/database/product_photo_schema.dart';
 import 'package:crypto/crypto.dart';
 import '../domain/store_ui_preferences.dart';
 import '../domain/store_profile.dart';
@@ -287,6 +288,8 @@ final class SettingsService {
       (await db.query(
         'store_settings',
         columns: [
+          if (database.schemaVersion >= productPhotoVersion)
+            'product_photos_enabled',
           'ui_language',
           'currency_code',
           'currency_scale',

@@ -1,3 +1,4 @@
+import '../../product_photos/presentation/product_photo_view.dart';
 import '../../tax/presentation/tax_settings_screen.dart';
 import '../../pricing/presentation/pricing_controls.dart';
 import '../../management/domain/management_role.dart';
@@ -365,6 +366,13 @@ class _DetailBody extends StatelessWidget {
                   child: Text(tr(context, 'tryAgain')),
                 ),
               if (product != null) ...[
+                Center(
+                  child: ProductPhotoView(
+                    product.id.value,
+                    size: 160,
+                    detail: true,
+                  ),
+                ),
                 if (product.stockTracked)
                   Card(
                     color: Theme.of(context).colorScheme.primaryContainer,

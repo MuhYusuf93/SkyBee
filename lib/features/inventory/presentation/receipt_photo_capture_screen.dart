@@ -2,15 +2,17 @@ part of 'receipt_photo_screen.dart';
 
 /// One preview uses the same native owner as barcode scanning. The capture is
 /// held in this route until Save and discarded on background or authorization loss.
-class _ReceiptPhotoCaptureScreen extends StatefulWidget {
-  const _ReceiptPhotoCaptureScreen();
+class InternalPhotoCaptureScreen extends StatefulWidget {
+  const InternalPhotoCaptureScreen({super.key, this.product = false});
+
+  final bool product;
 
   @override
-  State<_ReceiptPhotoCaptureScreen> createState() =>
-      _ReceiptPhotoCaptureScreenState();
+  State<InternalPhotoCaptureScreen> createState() =>
+      InternalPhotoCaptureScreenState();
 }
 
-class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
+class InternalPhotoCaptureScreenState extends State<InternalPhotoCaptureScreen>
     with WidgetsBindingObserver {
   final _scope = RouteInputScope();
   final _permissions = NativeBarcodeCamera();
@@ -20,6 +22,7 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
   StreamSubscription<int>? _session;
   int? _generation;
   bool _visible = false, _ready = false, _busy = false;
+  bool _flash = false, _torch = false;
   String? _error;
 
   @override
@@ -79,7 +82,13 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
       }
       if (!status.permission) throw const AppError('m53CameraPermissionDenied');
       await _authorize();
-      if (mounted) setState(() => _visible = true);
+      if (mounted) {
+        setState(() {
+          _visible = true;
+          _flash = status.flash;
+          _torch = false;
+        });
+      }
     } catch (e) {
       _report(e);
     } finally {
@@ -130,6 +139,18 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
       // Platform view removal may already have released the camera.
     } on MissingPluginException {
       // The platform view can disappear before a lifecycle callback completes.
+    }
+  }
+
+  Future<void> _toggleTorch() async {
+    final channel = _view;
+    if (channel == null || !_ready) return;
+    final next = !_torch;
+    try {
+      await channel.invokeMethod<void>('photoTorch', next);
+      if (mounted && _view == channel) setState(() => _torch = next);
+    } on PlatformException catch (error) {
+      _report(error);
     }
   }
 
@@ -213,14 +234,28 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
   Widget build(BuildContext context) => ManagementGate(
     capability: ManagementCapability.inventory,
     child: Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'm54ReceiptPhotoTake'))),
+      appBar: AppBar(
+        title: Text(
+          tr(
+            context,
+            widget.product ? 'productPhotoTake' : 'm54ReceiptPhotoTake',
+          ),
+        ),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             if (_busy) const LinearProgressIndicator(),
             if (_error case final error?) Text(tr(context, error)),
-            Text(tr(context, 'm54ReceiptPhotoCaptureHelp')),
+            Text(
+              tr(
+                context,
+                widget.product
+                    ? 'productPhotoCaptureHelp'
+                    : 'm54ReceiptPhotoCaptureHelp',
+              ),
+            ),
             if (_visible)
               SizedBox(
                 height: 410,
@@ -231,10 +266,21 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
                   onPlatformViewCreated: _attach,
                 ),
               ),
+            if (_visible && widget.product && _flash)
+              SwitchListTile(
+                title: Text(tr(context, 'productPhotoTorch')),
+                value: _torch,
+                onChanged: _ready && !_busy ? (_) => _toggleTorch() : null,
+              ),
             if (_visible)
               FilledButton(
                 onPressed: !_ready || _busy ? null : _take,
-                child: Text(tr(context, 'm54ReceiptPhotoTake')),
+                child: Text(
+                  tr(
+                    context,
+                    widget.product ? 'productPhotoTake' : 'm54ReceiptPhotoTake',
+                  ),
+                ),
               ),
             if (_image case final image?) ...[
               SizedBox(
@@ -243,7 +289,9 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
               ),
               FilledButton(
                 onPressed: _busy ? null : _save,
-                child: Text(tr(context, 'save')),
+                child: Text(
+                  tr(context, widget.product ? 'productPhotoUse' : 'save'),
+                ),
               ),
               TextButton(
                 onPressed: _busy ? null : _start,

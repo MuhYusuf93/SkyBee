@@ -1,0 +1,82 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 1549,
+  "candidateSha256": "ea9bc3e0daa53142ce3082b6ce1d48dd1f1735f731e1149ae93f6e326094fdf0",
+  "priorApkSha256": "14a2fe1d996283fe3f00f439d08f06e941af10397be73cf0c1ae245bada58ebc",
+  "facts": {
+    "samples": 6,
+    "catalogSize": 100,
+    "samplesByCondition": {
+      "A": 6
+    },
+    "frameCount": 2098,
+    "framesOver32ms": 33,
+    "rssBytes": 237342720,
+    "peakRssBytes": 244617216
+  },
+  "samples": [
+    {
+      "condition": "A",
+      "sample": 0,
+      "quickUs": 361743,
+      "deepUs": 461760,
+      "scanUs": 198867,
+      "scanLeaseWaitUs": 165,
+      "commitUs": 299125,
+      "commitLeaseHeldUs": 298686
+    },
+    {
+      "condition": "A",
+      "sample": 1,
+      "quickUs": 510368,
+      "deepUs": 696339,
+      "scanUs": 223213,
+      "scanLeaseWaitUs": 26539,
+      "commitUs": 299431,
+      "commitLeaseHeldUs": 299125
+    },
+    {
+      "condition": "A",
+      "sample": 2,
+      "quickUs": 347581,
+      "deepUs": 488885,
+      "scanUs": 222309,
+      "scanLeaseWaitUs": 26820,
+      "commitUs": 297472,
+      "commitLeaseHeldUs": 297176
+    },
+    {
+      "condition": "A",
+      "sample": 3,
+      "scanUs": 316811,
+      "scanLeaseWaitUs": 304420,
+      "commitUs": 306367,
+      "commitLeaseHeldUs": 306085
+    },
+    {
+      "condition": "A",
+      "sample": 4,
+      "scanUs": 298536,
+      "scanLeaseWaitUs": 330749,
+      "commitUs": 305354,
+      "commitLeaseHeldUs": 305011
+    },
+    {
+      "condition": "A",
+      "sample": 5,
+      "scanUs": 245898,
+      "scanLeaseWaitUs": 63781,
+      "commitUs": 290116,
+      "commitLeaseHeldUs": 289753
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

@@ -13251,4 +13251,56 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get payrollFinanceReimbursementReview =>
       'Biarkan penggantian biaya usaha pada Perlu ditinjau. Pengeluaran lama yang sudah dibayar dapat ditautkan dengan bukti. Penggantian baru dan kewajiban usaha memerlukan sumber Keuangan yang terverifikasi.';
+
+  @override
+  String get productPhotoTake => 'Ambil foto produk';
+
+  @override
+  String get productPhotos => 'Foto produk';
+
+  @override
+  String get productPhoto => 'Foto produk';
+
+  @override
+  String get productPhotosDescription =>
+      'Tampilkan foto di Kasir dan Gudang. Menonaktifkan pilihan ini tetap menyimpan foto.';
+
+  @override
+  String get productPhotoCaptureHelp =>
+      'Arahkan kamera ke produk, lalu ketuk pratinjau untuk memfokuskan.';
+
+  @override
+  String get productPhotoTorch => 'Lampu kamera';
+
+  @override
+  String get productPhotoUse => 'Gunakan foto';
+
+  @override
+  String get productPhotoChoose => 'Pilih foto';
+
+  @override
+  String get productPhotoRemove => 'Hapus foto';
+
+  @override
+  String get productPhotoImportFailed =>
+      'Foto tidak dapat dibaca. Pilih JPEG atau PNG hingga 10 MB dan 12 megapiksel.';
+
+  @override
+  String get productPhotoSaveFailed =>
+      'Foto tidak dapat disimpan. Periksa ruang penyimpanan, lalu coba lagi.';
+
+  @override
+  String get productPhotoBackupInclude => 'Sertakan foto produk';
+
+  @override
+  String get productPhotoBackupManual =>
+      'Berlaku untuk cadangan lokal dan Drive manual. Cadangan terjadwal hanya menyimpan data usaha.';
+
+  @override
+  String get productPhotoBackupSpace =>
+      'Kosongkan ruang penyimpanan, lalu coba lagi pencadangan atau pemulihan foto.';
+
+  @override
+  String get productPhotoBackupFailed =>
+      'Sebagian foto produk gagal dicadangkan. Periksa foto yang hilang atau rusak, lalu coba lagi.';
 }

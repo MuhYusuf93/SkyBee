@@ -10663,5 +10663,20 @@
   "employeeAnalyticsComponents": "Komponen penggajian",
   "employeeAnalyticsLaborByJob": "Beban tenaga kerja terposting per jabatan historis",
   "employeeAnalyticsLaborByEmployee": "Beban tenaga kerja terposting per karyawan dan jabatan historis",
-  "payrollFinanceReimbursementReview": "Biarkan penggantian biaya usaha pada Perlu ditinjau. Pengeluaran lama yang sudah dibayar dapat ditautkan dengan bukti. Penggantian baru dan kewajiban usaha memerlukan sumber Keuangan yang terverifikasi."
+  "payrollFinanceReimbursementReview": "Biarkan penggantian biaya usaha pada Perlu ditinjau. Pengeluaran lama yang sudah dibayar dapat ditautkan dengan bukti. Penggantian baru dan kewajiban usaha memerlukan sumber Keuangan yang terverifikasi.",
+  "productPhotoTake": "Ambil foto produk",
+  "productPhotos": "Foto produk",
+  "productPhoto": "Foto produk",
+  "productPhotosDescription": "Tampilkan foto di Kasir dan Gudang. Menonaktifkan pilihan ini tetap menyimpan foto.",
+  "productPhotoCaptureHelp": "Arahkan kamera ke produk, lalu ketuk pratinjau untuk memfokuskan.",
+  "productPhotoTorch": "Lampu kamera",
+  "productPhotoUse": "Gunakan foto",
+  "productPhotoChoose": "Pilih foto",
+  "productPhotoRemove": "Hapus foto",
+  "productPhotoImportFailed": "Foto tidak dapat dibaca. Pilih JPEG atau PNG hingga 10 MB dan 12 megapiksel.",
+  "productPhotoSaveFailed": "Foto tidak dapat disimpan. Periksa ruang penyimpanan, lalu coba lagi.",
+  "productPhotoBackupInclude": "Sertakan foto produk",
+  "productPhotoBackupManual": "Berlaku untuk cadangan lokal dan Drive manual. Cadangan terjadwal hanya menyimpan data usaha.",
+  "productPhotoBackupSpace": "Kosongkan ruang penyimpanan, lalu coba lagi pencadangan atau pemulihan foto.",
+  "productPhotoBackupFailed": "Sebagian foto produk gagal dicadangkan. Periksa foto yang hilang atau rusak, lalu coba lagi."
 }

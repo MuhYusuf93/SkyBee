@@ -369,6 +369,7 @@ void m53WarehouseSuite(DatabaseFactory factory) {
         'storeId': 'public-store',
         'originId': 'public-origin',
         'schema': Schema.version,
+        'productPhotos': 'excluded',
         'createdAt': 1,
         'currency': 'IDR',
         'currencyScale': 0,

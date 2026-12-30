@@ -52,6 +52,7 @@ import 'product_group_schema.dart';
 import 'store_profile_schema.dart';
 import 'deep_search_schema.dart';
 import 'product_units_schema.dart';
+import 'product_photo_schema.dart';
 import '../../core/domain/value_types.dart';
 import '../../core/domain/app_error.dart';
 import '../../core/domain/contact_validation.dart';
@@ -61,7 +62,7 @@ import '../../core/domain/contact_validation.dart';
 final class Schema {
   static const businessReportsVersion = 80;
   static const businessAnalyticsVersion = 81;
-  static const version = payrollReconciliationVersion;
+  static const version = productPhotoVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -231,6 +232,7 @@ final class Schema {
         payrollRefinementVersion => payrollRefinementSchema,
         payrollFinanceVersion => payrollFinanceMigration,
         payrollReconciliationVersion => payrollReconciliationMigration,
+        productPhotoVersion => productPhotoMigration,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

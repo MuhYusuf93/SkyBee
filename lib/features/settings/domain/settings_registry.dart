@@ -1,3 +1,4 @@
+import '../../../data/database/product_photo_schema.dart';
 import '../../../data/database/employee_schema.dart';
 import '../../../data/database/attendance_schema.dart';
 import '../../../data/database/payroll_schema.dart';
@@ -42,6 +43,7 @@ enum SettingsTarget {
   legacyQris,
   stock,
   catalogOptions,
+  productPhotos,
   productForm,
   expiry,
   priceOptions,
@@ -110,6 +112,15 @@ class SettingEntry {
 typedef SettingsContext = ({int schema, bool web});
 
 const settingsEntries = <SettingEntry>[
+  SettingEntry(
+    'catalog.productPhotos',
+    SettingsGroup.catalog,
+    SettingsTarget.productPhotos,
+    'productPhotos',
+    ['foto barang', 'gambar produk', 'product photo', 'product image'],
+    minSchema: productPhotoVersion,
+    platform: SettingsPlatform.android,
+  ),
   SettingEntry(
     'store.payrollFinance',
     SettingsGroup.store,

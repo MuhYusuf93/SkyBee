@@ -1,5 +1,10 @@
 # SkyBee Kasir
 
+**M5.13.2 · Foto produk · OPEN.** Kandidat Android `0.5.17+92 / V93`
+menggunakan foto opsional per identitas produk, bawaan Mati, dan pilihan
+penyertaan pada cadangan manual. Status penerimaan dan pemasangan kandidat
+tercatat di [laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
+
 **Penyempurnaan penutup M5.6.1 · CLOSED.** Versi `0.5.17+91 / V92`
 menyempurnakan bahasa, konfirmasi pembalikan, pemulihan daftar dan
 peringatan stok. Header Kasir mengikuti gulir keranjang, histori Pencarian

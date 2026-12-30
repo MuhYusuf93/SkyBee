@@ -1,6 +1,7 @@
 import 'package:timezone/timezone.dart' as tz;
 import '../../../core/money/money.dart';
 import 'backup_mode.dart';
+import '../../../data/database/product_photo_schema.dart';
 
 /// Versioned portable metadata contains checksums and provenance, never device
 /// keys, recovery material, Google credentials or customer names.
@@ -49,8 +50,15 @@ final class BackupManifest {
       throw const FormatException('backupManifestInvalid');
     }
     final files = values['files'] as Map;
+    final photos = values['productPhotos'];
+    final supportsPhotos = (values['schema'] as int) >= productPhotoVersion;
     if (!files.containsKey('database.db') ||
-        files.keys.any((name) => !['database.db', 'logo.png'].contains(name))) {
+        files.keys.any(
+          (name) => !['database.db', 'logo.png', 'photos.bin'].contains(name),
+        ) ||
+        (supportsPhotos && photos != 'included' && photos != 'excluded') ||
+        (!supportsPhotos && photos != null) ||
+        (files.containsKey('photos.bin') != (photos == 'included'))) {
       throw const FormatException('backupManifestInvalid');
     }
     for (final value in files.values) {
@@ -67,6 +75,7 @@ final class BackupManifest {
   }
   final Map<String, dynamic> values;
   String get id => values['id'] as String;
+  bool get includesProductPhotos => values['productPhotos'] == 'included';
   int get schema => values['schema'] as int;
   String get storeId => values['storeId'] as String;
   String get originId => values['originId'] as String;

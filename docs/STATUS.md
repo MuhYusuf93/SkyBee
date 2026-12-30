@@ -8,6 +8,17 @@ bebas. Seluruh 823 SHA-256 baseline revisi dan 287 rekaman CAS lama
 terpelihara. Bukti pengujian dan 29 worktree lulus verifikasi.
 [Panduan dan status verifikasi arsip](ARCHIVE_POLICY.md).
 
+## M5.13.2 · Foto produk Android · OPEN
+
+Kandidat `0.5.17+92 / V93` menambah pengaturan Pemilik yang berawal Mati,
+foto privat per barang, thumbnail opsional dan penyertaan master pada
+cadangan manual. Smoke migrasi dan pemulihan dua mode lulus pada Poco F6,
+Realme C11 dan DV8910 melalui APK integrasi terisolasi. Gerbang E07, kamera
+fisik, pemulihan koleksi besar, uji gangguan penyimpanan dan penerimaan UI
+perangkat masih terbuka. Paket mandiri +91 tetap menjadi pemasangan terakhir
+yang terverifikasi. Bukti eksperimen V71 dipertahankan sebagai rujukan historis.
+[Laporan penerimaan dan status pemasangan](M5132_ACCEPTANCE.md).
+
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 
 `0.5.17+91 / V92`

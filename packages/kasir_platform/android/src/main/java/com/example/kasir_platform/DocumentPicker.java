@@ -24,6 +24,7 @@ final class DocumentPicker {
     private File file;
     private boolean export;
     private boolean catalog;
+    private boolean productPhoto;
     private long maximumBytes=Long.MAX_VALUE;
     private final Executor io;
     private final Handler main=new Handler(Looper.getMainLooper());
@@ -38,7 +39,7 @@ final class DocumentPicker {
             try{title=DocumentExportName.checked(displayName,file.getName());}
             catch(IllegalArgumentException error){result.error("document_name_invalid","Invalid archive display name.",null);return;}
         }
-        this.pending=result;this.export=export;this.catalog=false;this.file=file;this.maximumBytes=maxBytes==null?Long.MAX_VALUE:maxBytes;
+        this.pending=result;this.export=export;this.catalog=false;this.productPhoto=false;this.file=file;this.maximumBytes=maxBytes==null?Long.MAX_VALUE:maxBytes;
         Intent intent=new Intent(export?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType(mime==null?"application/octet-stream":mime);
         if(export)intent.putExtra(Intent.EXTRA_TITLE,title);
@@ -46,14 +47,23 @@ final class DocumentPicker {
     }
 
     void pickCatalog(MethodChannel.Result result) {
+        pickBytes(result, false);
+    }
+
+    void pickProductPhoto(MethodChannel.Result result) {
+        pickBytes(result, true);
+    }
+
+    private void pickBytes(MethodChannel.Result result, boolean photo) {
         if (activity == null || pending != null || !activity.hasWindowFocus()) {
             result.error("picker_unavailable", "Foreground picker unavailable.", null);
             return;
         }
-        catalog = true;
+        catalog = !photo;
+        productPhoto = photo;
         pending = result;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("*/*");
+                .setType(photo ? "image/*" : "*/*");
         try {
             activity.startActivityForResult(intent, REQUEST);
         } catch (Exception error) {
@@ -67,20 +77,22 @@ final class DocumentPicker {
         if(code!=Activity.RESULT_OK||data==null||data.getData()==null){result.success(null);return true;}
         Uri uri=data.getData();Activity owner=activity;
         if(owner==null){result.error("picker_interrupted","Picker interrupted.",null);return true;}
-        if (catalog) {
+        if (catalog || productPhoto) {
+            final long limit = (productPhoto ? 10L : 8L) * 1024 * 1024;
+            final String failure = productPhoto ? "photo_read_failed" : "catalog_read_failed";
             if (!"content".equals(uri.getScheme())) {
-                result.error("catalog_read_failed", "Unsupported document URI.", null);
+                result.error(failure, "Unsupported document URI.", null);
                 return true;
             }
             io.execute(() -> {
                 try (InputStream source = owner.getContentResolver().openInputStream(uri);
                      ByteArrayOutputStream bounded = new ByteArrayOutputStream()) {
                     if (source == null) throw new IOException();
-                    copy(source, bounded, 8L * 1024 * 1024);
+                    copy(source, bounded, limit);
                     byte[] bytes = bounded.toByteArray();
                     main.post(() -> result.success(bytes));
                 } catch (Exception error) {
-                    main.post(() -> result.error("catalog_read_failed", "Catalog could not be read within the size limit.", null));
+                    main.post(() -> result.error(failure, "Document could not be read within the size limit.", null));
                 }
             });
             return true;

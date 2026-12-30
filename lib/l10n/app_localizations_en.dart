@@ -13201,4 +13201,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payrollFinanceReimbursementReview =>
       'Keep business reimbursements under Review. Paid historical expenses can be linked with evidence. New reimbursements and existing business liabilities require their own verified Finance source.';
+
+  @override
+  String get productPhotoTake => 'Take product photo';
+
+  @override
+  String get productPhotos => 'Product photos';
+
+  @override
+  String get productPhoto => 'Product photo';
+
+  @override
+  String get productPhotosDescription =>
+      'Show photos in the cashier and warehouse. Turning this off keeps the saved photos.';
+
+  @override
+  String get productPhotoCaptureHelp =>
+      'Frame the product and tap the preview to focus.';
+
+  @override
+  String get productPhotoTorch => 'Camera light';
+
+  @override
+  String get productPhotoUse => 'Use photo';
+
+  @override
+  String get productPhotoChoose => 'Choose photo';
+
+  @override
+  String get productPhotoRemove => 'Remove photo';
+
+  @override
+  String get productPhotoImportFailed =>
+      'Couldn\'t read the photo. Choose a JPEG or PNG up to 10 MB and 12 megapixels.';
+
+  @override
+  String get productPhotoSaveFailed =>
+      'Couldn\'t save the photo. Check available storage and try again.';
+
+  @override
+  String get productPhotoBackupInclude => 'Include product photos';
+
+  @override
+  String get productPhotoBackupManual =>
+      'Applies to manual local and Drive backups. Scheduled backups keep business data only.';
+
+  @override
+  String get productPhotoBackupSpace =>
+      'Free up storage and try the photo backup or restore again.';
+
+  @override
+  String get productPhotoBackupFailed =>
+      'Couldn\'t back up every product photo. Check missing or damaged photos and try again.';
 }

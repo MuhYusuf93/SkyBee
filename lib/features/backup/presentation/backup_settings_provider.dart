@@ -123,7 +123,8 @@ final class BackupSettingsProvider extends ChangeNotifier {
               'm57SimpleArchiveRejected' => 'm57SimpleArchiveRejected',
               'm54RecoveryQrStoreMismatch' => 'm54RecoveryQrStoreMismatch',
               'backupEmployeeHistoryInvalid' => 'backupEmployeeHistoryInvalid',
-              'backupAttendanceHistoryInvalid' => 'backupAttendanceHistoryInvalid',
+              'backupAttendanceHistoryInvalid' =>
+                'backupAttendanceHistoryInvalid',
               _ => 'm5ArchiveRejected',
             }
           : 'm5OperationFailed';
@@ -247,8 +248,14 @@ final class BackupSettingsProvider extends ChangeNotifier {
     if (notify) _notify();
   }
 
+  bool includeProductPhotos = false;
+  void setIncludeProductPhotos(bool value) {
+    includeProductPhotos = value;
+    _notify();
+  }
+
   Future<void> createLocal() => task(() async {
-    await app.backups.create();
+    await app.backups.create(includePhotos: includeProductPhotos);
     local = await app.backups.localHistory();
     await _localProtection();
     message = 'm5LocalBackupReady';
@@ -444,7 +451,9 @@ final class BackupSettingsProvider extends ChangeNotifier {
     message = 'm5Disconnected';
   });
   Future<void> upload({String? retryKey}) => task(() async {
-    final key = retryKey ?? 'manual:${const Uuid().v4()}';
+    final key =
+        retryKey ??
+        'manual:${includeProductPhotos ? 'photos:' : ''}${const Uuid().v4()}';
     lastManualKey = key;
     try {
       await app.drive.run(operationKey: key);

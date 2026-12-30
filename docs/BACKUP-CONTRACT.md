@@ -1,5 +1,21 @@
 # Kontrak backup/restore untuk M5
 
+## Penambahan skema 93 · Foto produk
+
+Dua mode arsip tetap berlaku. Opsi manual **Sertakan foto produk** berawal
+Mati. Jadwal tetap membuat cadangan data bisnis. Manifest terautentikasi
+menyatakan `productPhotos=excluded` atau `included`. Status included memerlukan
+anggota `photos.bin` dan seluruh versi dari indeks SQLCipher. Status excluded
+memulihkan barang dan fakta bisnis serta menghapus referensi eksternal dari
+database staging. Pemulihan V92 dan lebih lama bermigrasi dengan indeks kosong.
+
+Master diproses di luar lease database. Saat akan mengganti toko aktif dengan
+foto, layanan menghasilkan salinan pengaman yang mencakup foto. Snapshot
+pengaman bisnis biasa tetap dibuat dalam lease promosi untuk menangkap commit
+terakhir. Master tujuan diverifikasi dan dibuat persisten sebelum DB baru dapat
+menjadi aktif. Pembersihan aset hanya berjalan saat memegang lease kerja
+backup yang sama. [Format dan pemulihan](BACKUP_RESTORE.md).
+
 ## Penambahan skema 92
 
 Pemeriksaan Finance pada Restore Aman memvalidasi rantai tautan dan

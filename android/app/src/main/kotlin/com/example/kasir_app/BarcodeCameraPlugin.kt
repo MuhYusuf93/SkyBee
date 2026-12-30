@@ -105,7 +105,8 @@ internal class BarcodeCameraPlugin(private val activity: FlutterFragmentActivity
     private fun probe(): Map<String, Any> {
         val count = cameras()
         return mapOf("available" to (count > 0), "cameras" to count,
-            "permission" to permitted(), "sdk" to Build.VERSION.SDK_INT, "offline" to true,
+            "permission" to permitted(), "flash" to activity.packageManager.hasSystemFeature(
+                PackageManager.FEATURE_CAMERA_FLASH), "sdk" to Build.VERSION.SDK_INT, "offline" to true,
             "decoder" to "ZXing Android Embedded 4.3.0 / core 3.4.1")
     }
 
@@ -298,6 +299,15 @@ internal class BarcodeCameraPlugin(private val activity: FlutterFragmentActivity
                         }
                     }
                     "capturePhoto" -> capturePhoto(result)
+                    "photoTorch" -> {
+                        if (!receiptPhoto || closed || !armed || active !== this ||
+                            !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)) {
+                            result.error("PHOTO_UNAVAILABLE", null, null)
+                        } else {
+                            barcode.setTorch(call.arguments == true)
+                            result.success(null)
+                        }
+                    }
                     "pause" -> { pause(); result.success(null) }
                     else -> result.notImplemented()
                 }

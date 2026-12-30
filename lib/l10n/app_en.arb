@@ -10663,5 +10663,20 @@
   "employeeAnalyticsComponents": "Payroll components",
   "employeeAnalyticsLaborByJob": "Posted labor expense by historical job",
   "employeeAnalyticsLaborByEmployee": "Posted labor expense by employee and historical job",
-  "payrollFinanceReimbursementReview": "Keep business reimbursements under Review. Paid historical expenses can be linked with evidence. New reimbursements and existing business liabilities require their own verified Finance source."
+  "payrollFinanceReimbursementReview": "Keep business reimbursements under Review. Paid historical expenses can be linked with evidence. New reimbursements and existing business liabilities require their own verified Finance source.",
+  "productPhotoTake": "Take product photo",
+  "productPhotos": "Product photos",
+  "productPhoto": "Product photo",
+  "productPhotosDescription": "Show photos in the cashier and warehouse. Turning this off keeps the saved photos.",
+  "productPhotoCaptureHelp": "Frame the product and tap the preview to focus.",
+  "productPhotoTorch": "Camera light",
+  "productPhotoUse": "Use photo",
+  "productPhotoChoose": "Choose photo",
+  "productPhotoRemove": "Remove photo",
+  "productPhotoImportFailed": "Couldn't read the photo. Choose a JPEG or PNG up to 10 MB and 12 megapixels.",
+  "productPhotoSaveFailed": "Couldn't save the photo. Check available storage and try again.",
+  "productPhotoBackupInclude": "Include product photos",
+  "productPhotoBackupManual": "Applies to manual local and Drive backups. Scheduled backups keep business data only.",
+  "productPhotoBackupSpace": "Free up storage and try the photo backup or restore again.",
+  "productPhotoBackupFailed": "Couldn't back up every product photo. Check missing or damaged photos and try again."
 }

@@ -23,6 +23,7 @@ final class NativeBarcodeCamera implements BarcodeCamera {
     return CameraAvailability(
       available: row?['available'] == true,
       permission: row?['permission'] == true,
+      flash: row?['flash'] == true,
       cameras: row?['cameras'] is int ? row!['cameras'] as int : 0,
     );
   }

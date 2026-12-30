@@ -1,3 +1,5 @@
+import '../../product_photos/application/product_photo_service.dart';
+import '../../product_photos/presentation/product_photo_editor.dart';
 import '../../tax/presentation/tax_settings_screen.dart';
 import '../domain/stock_rules.dart' show averageCost, wholesaleWarnings;
 import '../../../core/presentation/bottom_action_bar.dart';
@@ -60,6 +62,8 @@ class ProductForm extends StatefulWidget {
 }
 
 class _ProductFormState extends State<ProductForm> {
+  PhotoEdit? _photoEdit;
+  bool _photoBusy = false;
   final name = TextEditingController(),
       price = MoneyEditingController(),
       sku = TextEditingController(),
@@ -619,6 +623,7 @@ class _ProductFormState extends State<ProductForm> {
 
     return jsonEncode([
       name.text,
+      [_photoEdit?.remove, _photoEdit?.replacement?.jpeg.hashCode],
       money(price),
       sku.text,
       barcode.text,
@@ -830,7 +835,7 @@ class _ProductFormState extends State<ProductForm> {
     ),
   );
   Future<void> save() async {
-    if (busy) return;
+    if (busy || _photoBusy) return;
     if (_policyLoading) return;
     final invalid = _firstInvalid();
     if (invalid != null) {
@@ -843,7 +848,8 @@ class _ProductFormState extends State<ProductForm> {
       _invalidField = null;
     });
     try {
-      final service = context.read<AppServices>().inventory;
+      final app = context.read<AppServices>();
+      final service = app.inventory;
       final hardErrors = priceErrors;
       if (hardErrors.isNotEmpty) {
         await showDialog<void>(
@@ -1117,36 +1123,49 @@ class _ProductFormState extends State<ProductForm> {
         );
         return;
       }
+      Future<T> withPhoto<T>(Future<T> Function(PhotoCommit? commit) action) {
+        final photos = app.productPhotos;
+        return photos == null || !photos.enabled.value
+            ? action(null)
+            : photos.withEdit(_photoEdit, action);
+      }
+
       if (product == null) {
-        await service.create(
-          input,
-          initialParts: combined,
-          initialQuantity:
-              !mixed && purchase == null && entered?.quantityBase == 0
-              ? 0
-              : null,
-          initialPurchase: mixed ? null : purchase,
-          initialInput:
-              !mixed && purchase == null && (entered?.quantityBase ?? 0) > 0
-              ? entered
-              : null,
-          confirmedFree: confirmedFree,
-          expiry: date,
-          stockTracking: !untracked,
-          referenceCost: reference,
-          suppressLowPriceWarning: suppress,
+        await withPhoto(
+          (commit) => service.create(
+            input,
+            commitPhoto: commit,
+            initialParts: combined,
+            initialQuantity:
+                !mixed && purchase == null && entered?.quantityBase == 0
+                ? 0
+                : null,
+            initialPurchase: mixed ? null : purchase,
+            initialInput:
+                !mixed && purchase == null && (entered?.quantityBase ?? 0) > 0
+                ? entered
+                : null,
+            confirmedFree: confirmedFree,
+            expiry: date,
+            stockTracking: !untracked,
+            referenceCost: reference,
+            suppressLowPriceWarning: suppress,
+          ),
         );
       } else {
-        final token = await service.edit(
-          product.id,
-          input,
-          product.revision,
-          confirmedFree: confirmedFree,
-          referenceCost: reference,
-          suppressLowPriceWarning: suppress,
-          referenceExpiry: date,
-          updateReferenceExpiry: untracked,
-          clearWarranty: warrantyChanged && term == null,
+        final token = await withPhoto(
+          (commit) => service.edit(
+            product.id,
+            input,
+            product.revision,
+            confirmedFree: confirmedFree,
+            referenceCost: reference,
+            suppressLowPriceWarning: suppress,
+            referenceExpiry: date,
+            updateReferenceExpiry: untracked,
+            clearWarranty: warrantyChanged && term == null,
+            commitPhoto: commit,
+          ),
         );
         _baseline = snapshot();
         if (mounted) Navigator.pop(context, token ?? true);
@@ -1227,6 +1246,16 @@ class _ProductFormState extends State<ProductForm> {
                     key: const ValueKey('product-policy-loading'),
                   ),
                 field(name, tr(context, 'productName')),
+                if (!widget.stageForGroup)
+                  ProductPhotoEditor(
+                    product: widget.product?.id.value,
+                    change: _photoEdit,
+                    enabled: !busy,
+                    onChanged: (change) => setState(() => _photoEdit = change),
+                    onBusyChanged: (value) {
+                      if (mounted) setState(() => _photoBusy = value);
+                    },
+                  ),
                 Padding(
                   key: _anchor(price),
                   padding: const EdgeInsets.only(bottom: 16),
@@ -1771,7 +1800,7 @@ class _ProductFormState extends State<ProductForm> {
                 if (error != null)
                   BottomActionMessage(message(context, error!)),
                 FilledButton(
-                  onPressed: busy || _policyLoading ? null : save,
+                  onPressed: busy || _photoBusy || _policyLoading ? null : save,
                   child: Text(tr(context, busy ? 'saving' : 'saveProduct')),
                 ),
               ],

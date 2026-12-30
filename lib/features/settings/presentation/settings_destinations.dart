@@ -27,6 +27,7 @@ import '../../printer/presentation/receipt_policy_screen.dart';
 import '../../printer/presentation/store_logo_screen.dart';
 import '../../store_reset/presentation/store_reset_screen.dart';
 import 'appearance_screen.dart';
+import '../../product_photos/presentation/product_photo_settings.dart';
 import 'feature_settings_screen.dart';
 import 'low_price_settings_screen.dart';
 import 'operational_feedback_screen.dart';
@@ -113,6 +114,7 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
           : entry.label,
       title: entry.label,
     ),
+    SettingsTarget.productPhotos => const ProductPhotoSettingsScreen(),
     SettingsTarget.productForm => const StoreUiPreferencesScreen(
       productForm: true,
     ),

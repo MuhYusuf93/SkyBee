@@ -1,0 +1,97 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3446,
+  "candidateSha256": "ea9bc3e0daa53142ce3082b6ce1d48dd1f1735f731e1149ae93f6e326094fdf0",
+  "priorApkSha256": "14a2fe1d996283fe3f00f439d08f06e941af10397be73cf0c1ae245bada58ebc",
+  "facts": {
+    "samples": 6,
+    "catalogSize": 100,
+    "samplesByCondition": {
+      "A": 6
+    },
+    "frameCount": 584,
+    "framesOver32ms": 2,
+    "rssBytes": 368492544,
+    "peakRssBytes": 383664128
+  },
+  "samples": [
+    {
+      "condition": "A",
+      "sample": 0,
+      "quickUs": 286165,
+      "deepUs": 114521,
+      "scanUs": 71036,
+      "scanLeaseWaitUs": 42,
+      "commitUs": 70877,
+      "commitLeaseHeldUs": 70807
+    },
+    {
+      "condition": "A",
+      "sample": 1,
+      "quickUs": 319860,
+      "deepUs": 213972,
+      "scanUs": 85393,
+      "scanLeaseWaitUs": 45,
+      "commitUs": 95853,
+      "commitLeaseHeldUs": 95783
+    },
+    {
+      "condition": "A",
+      "sample": 2,
+      "quickUs": 299030,
+      "deepUs": 97083,
+      "scanUs": 78038,
+      "scanLeaseWaitUs": 45,
+      "commitUs": 73787,
+      "commitLeaseHeldUs": 73685
+    },
+    {
+      "condition": "A",
+      "sample": 3,
+      "scanUs": 109847,
+      "scanLeaseWaitUs": 85232,
+      "commitUs": 118653,
+      "commitLeaseHeldUs": 118552
+    },
+    {
+      "condition": "A",
+      "sample": 4,
+      "scanUs": 119447,
+      "scanLeaseWaitUs": 36766,
+      "commitUs": 114287,
+      "commitLeaseHeldUs": 114194
+    },
+    {
+      "condition": "A",
+      "sample": 5,
+      "scanUs": 109871,
+      "scanLeaseWaitUs": 40406,
+      "commitUs": 114117,
+      "commitLeaseHeldUs": 114015
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 176,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

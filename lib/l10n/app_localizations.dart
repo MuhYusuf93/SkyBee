@@ -24025,6 +24025,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep business reimbursements under Review. Paid historical expenses can be linked with evidence. New reimbursements and existing business liabilities require their own verified Finance source.'**
   String get payrollFinanceReimbursementReview;
+
+  /// No description provided for @productPhotoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take product photo'**
+  String get productPhotoTake;
+
+  /// No description provided for @productPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photos'**
+  String get productPhotos;
+
+  /// No description provided for @productPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photo'**
+  String get productPhoto;
+
+  /// No description provided for @productPhotosDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show photos in the cashier and warehouse. Turning this off keeps the saved photos.'**
+  String get productPhotosDescription;
+
+  /// No description provided for @productPhotoCaptureHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame the product and tap the preview to focus.'**
+  String get productPhotoCaptureHelp;
+
+  /// No description provided for @productPhotoTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera light'**
+  String get productPhotoTorch;
+
+  /// No description provided for @productPhotoUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo'**
+  String get productPhotoUse;
+
+  /// No description provided for @productPhotoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get productPhotoChoose;
+
+  /// No description provided for @productPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get productPhotoRemove;
+
+  /// No description provided for @productPhotoImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the photo. Choose a JPEG or PNG up to 10 MB and 12 megapixels.'**
+  String get productPhotoImportFailed;
+
+  /// No description provided for @productPhotoSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the photo. Check available storage and try again.'**
+  String get productPhotoSaveFailed;
+
+  /// No description provided for @productPhotoBackupInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include product photos'**
+  String get productPhotoBackupInclude;
+
+  /// No description provided for @productPhotoBackupManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to manual local and Drive backups. Scheduled backups keep business data only.'**
+  String get productPhotoBackupManual;
+
+  /// No description provided for @productPhotoBackupSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up storage and try the photo backup or restore again.'**
+  String get productPhotoBackupSpace;
+
+  /// No description provided for @productPhotoBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t back up every product photo. Check missing or damaged photos and try again.'**
+  String get productPhotoBackupFailed;
 }
 
 class _AppLocalizationsDelegate

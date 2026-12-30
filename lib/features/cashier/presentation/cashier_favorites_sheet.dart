@@ -1,3 +1,4 @@
+import '../../product_photos/presentation/product_photo_view.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -109,12 +110,16 @@ class _CashierFavoritesBarState extends State<CashierFavoritesBar> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      product.displayName,
-                      style: theme.textTheme.titleSmall,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      semanticsLabel: product.displayName,
+                    ProductPhotoTitle(
+                      product.id.value,
+                      size: 40,
+                      child: Text(
+                        product.displayName,
+                        style: theme.textTheme.titleSmall,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        semanticsLabel: product.displayName,
+                      ),
                     ),
                     if (attributes.sizeMilli != null)
                       Text(

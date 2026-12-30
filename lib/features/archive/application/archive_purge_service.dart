@@ -44,7 +44,9 @@ final class ArchivePurgePlan {
 /// Deletes only explicitly selected archived masters after fresh owner proof.
 /// All business and unknown foreign references fail closed at preview and commit.
 final class ArchivePurgeService {
-  ArchivePurgeService(this.database, this.access);
+  ArchivePurgeService(this.database, this.access, {this.afterProductPurge});
+
+  final void Function()? afterProductPurge;
 
   static const ownerPurpose = 'archivePurge';
   static const maxSelection = 150;
@@ -55,6 +57,7 @@ final class ArchivePurgeService {
     'cashier_search_dirty',
     'cashier_product_popularity',
     'product_purchase_references',
+    'product_photos',
   };
   final DatabaseCoordinator database;
   final ManagementService access;
@@ -84,7 +87,7 @@ final class ArchivePurgeService {
     void Function()? requireIntent,
   }) async {
     try {
-      return await database.transaction((dbTxn) async {
+      final removed = await database.transaction((dbTxn) async {
         await access.authorize(dbTxn);
         access.requireClaim(proof, ownerPurpose);
         requireIntent?.call();
@@ -141,6 +144,8 @@ final class ArchivePurgeService {
         access.touch();
         return deleted;
       }, inventoryChanged: true);
+      if (plan.kind == ArchivePurgeKind.product) afterProductPurge?.call();
+      return removed;
     } finally {
       access.releaseClaim(proof);
     }

@@ -544,6 +544,33 @@ Pelunasan kasbon dan payout bukan kejadian pajak dan pajak terusan keluar
 dari omzet barang, laba dan dasar poin/tier. Struk dan CSV adalah catatan
 operasional. [Penerimaan dan kontrak M5.15](M514_ACCEPTANCE.md).
 
+## M5.13.2 · Foto produk Android
+
+Foto produk bersifat opsional per identitas barang. Seluruh satuan memakai
+identitas yang sama dan varian dengan identitas tersendiri dapat memiliki foto
+sendiri. Pengaturan Pemilik **Katalog & Stok → Foto produk** mengikuti
+registry dan Pencarian Cepat ID/EN. Bawaan setiap preset dan migrasi adalah Mati.
+Mode Mati menyembunyikan foto dan mempertahankan file. Kamera internal dapat
+memfokuskan pratinjau, menyalakan lampu bila didukung dan mengambil ulang.
+Pemilih sistem membaca berkas terpilih. Aplikasi menyimpan JPEG yang sudah
+dikoreksi orientasi dan dibersihkan dari metadata sumber dalam penyimpanan privat.
+
+Kasir dan Pencarian Cepat memakai slot 38 dp, Pencarian Mendalam dan Gudang
+44 dp, Favorit 40 dp, serta rincian dan editor 160 dp. Teks dan kontrol tetap
+dapat digunakan saat foto sedang dimuat atau tidak tersedia. Struk dan laporan
+tetap memakai data bisnis tanpa foto. SQLCipher menyimpan metadata dan referensi
+logis. Master terenkripsi berada di luar payload database. Pengarsipan barang
+mempertahankan foto. Hapus permanen dan lepas foto memungkinkan pembersihan
+aset sesudah commit dengan perlindungan terhadap proses backup/restore aktif.
+
+Backup Aman dan Backup Sederhana menerima opsi foto pada cadangan manual.
+Jadwal tetap mencadangkan data bisnis. Arsip dengan foto mengikat master ke
+generasi dalam snapshot dan divalidasi lengkap sebelum pemulihan. Arsip lama
+dan arsip yang mengecualikan foto tetap dapat memulihkan data bisnis.
+Aplikasi tidak mengirim aset ke klien LAN atau menampilkan foto di Web.
+Penerimaan mengikuti E01–E10, gerbang perangkat dan desain SkyBee.
+[Laporan penerimaan](M5132_ACCEPTANCE.md).
+
 ## M5.13.1 · Pengaturan toko dan Pencarian Cepat
 
 Pengaturan toko menampilkan delapan kelompok yang dapat dibuka bersamaan,

@@ -28,6 +28,9 @@ import '../../onboarding/data/onboarding_store.dart';
 import '../domain/backup_manifest.dart';
 import 'drive_authorization.dart';
 import 'backup_validation.dart';
+import 'photo_backup_payload.dart';
+import '../../product_photos/application/product_photo_files.dart';
+import '../../../data/database/product_photo_schema.dart';
 import 'completed_snapshot_source.dart';
 import 'space_maintenance_service.dart';
 import 'backup_retention_service.dart';
@@ -290,6 +293,7 @@ final class BackupService {
   /// It cannot create a recovery key or show an authorization dialog itself.
   Future<PortableBackup> create({
     bool headless = false,
+    bool includePhotos = false,
     String? code,
     BackupMode? mode,
     Database? frozen,
@@ -305,6 +309,7 @@ final class BackupService {
     }
     Future<PortableBackup> action() => _create(
       headless: headless,
+      includePhotos: includePhotos && !headless && frozen == null,
       code: code,
       mode: mode,
       frozen: frozen,
@@ -317,6 +322,7 @@ final class BackupService {
 
   Future<PortableBackup> _create({
     bool headless = false,
+    bool includePhotos = false,
     String? code,
     BackupMode? mode,
     Database? frozen,
@@ -355,6 +361,7 @@ final class BackupService {
     ).create(recursive: true);
     final exported = File(p.join(directory.path, 'database.db'));
     var completed = false;
+    final verifyAfterSource = verifyOutsideSourceLease || includePhotos;
     try {
       late Map<String, Object?> settings;
       late String storeId;
@@ -378,7 +385,7 @@ final class BackupService {
               jsonEncode(
                 await DatabaseValidation.fingerprint(
                   snapshot,
-                  batchMetadata: verifyOutsideSourceLease,
+                  batchMetadata: verifyAfterSource,
                 ),
               )) {
             throw StateError('backupSnapshotMismatch');
@@ -417,12 +424,12 @@ final class BackupService {
         }
         expected = await DatabaseValidation.fingerprint(
           db,
-          batchMetadata: verifyOutsideSourceLease,
+          batchMetadata: verifyAfterSource,
         );
         if (profileSource || _profileStages) {
           await testStage?.call('snapshotSourceFingerprintDone');
         }
-        if (!verifyOutsideSourceLease) await verifySnapshot();
+        if (!verifyAfterSource) await verifySnapshot();
         final logo = settings['logo_path'] as String?;
         if (logo != null) {
           final original = File(logo);
@@ -443,11 +450,44 @@ final class BackupService {
       }
       // The export and its expected fingerprint describe the same source
       // revision. Reading the private export needs no live DB lease.
-      if (verifyOutsideSourceLease) {
+      if (verifyAfterSource) {
         // Android SQLCipher serializes native work across connections. Give
         // checkout already queued on the source a turn before verifying its copy.
         if (frozen == null) await database.allowQueuedContinuations();
         await verifySnapshot();
+      }
+      final photoIncluded =
+          includePhotos && snapshotSchema >= productPhotoVersion;
+      if (photoIncluded) {
+        if (frozen != null) {
+          throw StateError('photoBackupRequiresReleasedLease');
+        }
+        final snapshot = await EncryptedDatabase.openFile(
+          exported.path,
+          archiveDatabaseKey,
+          readOnly: true,
+        );
+        try {
+          final bytes = await PhotoBackupPayload.size(snapshot);
+          // Allow for staging, archive output, self-check extraction, and reserve.
+          if (await _free(directory.path) <
+              3 * (bytes + await exported.length() + 4194304) + 33554432) {
+            throw const AppError('productPhotoBackupSpace');
+          }
+          final photos = File(p.join(directory.path, photoBackupMember));
+          try {
+            await PhotoBackupPayload(archiveDatabaseKey).write(
+              photos,
+              snapshot,
+              ProductPhotoFiles(database.databasePath, platform),
+            );
+          } on Exception {
+            throw const AppError('productPhotoBackupFailed');
+          }
+          files[photoBackupMember] = photos.path;
+        } finally {
+          await snapshot.close();
+        }
       }
       final entries = <String, Object?>{};
       if (_profileStages) await testStage?.call('archiveMemberDigestStart');
@@ -474,6 +514,8 @@ final class BackupService {
         'cipher': 'SQLCipher',
         'archiveCipher': 'Tink-AES256-GCM-HKDF-64KiB',
         'files': entries,
+        if (snapshotSchema >= productPhotoVersion)
+          'productPhotos': photoIncluded ? 'included' : 'excluded',
       });
       final partial = p.join(directory.path, '$id.partial');
       if (_profileStages) await testStage?.call('archivePackingStart');
@@ -540,11 +582,11 @@ final class BackupService {
           manifest,
           recovery,
           portable: envelope == BackupEnvelope.portableSimple,
-          safety: frozen != null,
+          safety: frozen != null || safetyEnvelope != null,
           headless: headless,
           checkAuthorization: checkAuthorization,
         );
-        if (frozen == null) {
+        if (frozen == null && safetyEnvelope == null) {
           final deleted = await retention.afterLocalBackup(
             manifest,
             headless: headless,
@@ -903,6 +945,11 @@ final class BackupService {
         await EncryptedDatabase.requireCipher(db);
         await EncryptedDatabase.envelopeIntegrity(db);
         if (manifest.schema == 73) await FinanceValidation.validate(db);
+        if (manifest.includesProductPhotos) {
+          await PhotoBackupPayload(
+            archiveDatabaseKey,
+          ).read(File(p.join(directory.path, photoBackupMember)), db);
+        }
       } finally {
         await db.close();
       }
@@ -1033,6 +1080,46 @@ final class BackupService {
           }
         }
       }
+      if (incoming.manifest.includesProductPhotos) {
+        final incomingDb = await EncryptedDatabase.openFile(
+          p.join(incoming.directory.path, 'database.db'),
+          incoming._databaseKey,
+          readOnly: true,
+        );
+        try {
+          final bytes = await PhotoBackupPayload.size(incomingDb);
+          if (await _free(p.dirname(database.databasePath)) <
+              bytes + 33554432) {
+            throw const AppError('productPhotoBackupSpace');
+          }
+          await PhotoBackupPayload(incoming._databaseKey).read(
+            File(p.join(incoming.directory.path, photoBackupMember)),
+            incomingDb,
+            restoreTo: ProductPhotoFiles(database.databasePath, platform),
+          );
+        } finally {
+          await incomingDb.close();
+        }
+      }
+      // Keep a portable copy of the previous photos outside the DB lease.
+      // The frozen safety snapshot below still captures every business write
+      // made before promotion, including those after this photo snapshot.
+      if (!beforeSetup &&
+          database.schemaVersion >= productPhotoVersion &&
+          await database.read(
+            (db) async => (await db.query(
+              productPhotoTable,
+              columns: ['asset_id'],
+              limit: 1,
+            )).isNotEmpty,
+          )) {
+        await _create(
+          code: safetyCode,
+          mode: safetyEnvelope.mode,
+          safetyEnvelope: safetyEnvelope,
+          includePhotos: true,
+        );
+      }
       PortableBackup? safety;
       await database.maintenance((path) async {
         if (!beforeSetup) access.requireAccess();
@@ -1142,6 +1229,10 @@ final class BackupService {
               dbTxn,
               DateTime.now().millisecondsSinceEpoch,
             );
+            if (!incoming.manifest.includesProductPhotos &&
+                database.schemaVersion >= productPhotoVersion) {
+              await dbTxn.delete(productPhotoTable);
+            }
             await dbTxn.delete('print_jobs');
             await dbTxn.delete('printer_profiles');
             await dbTxn.delete('alert_state');

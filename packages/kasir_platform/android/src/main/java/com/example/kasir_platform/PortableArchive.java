@@ -14,7 +14,7 @@ import java.util.zip.*;
  */
 final class PortableArchive {
     private static final byte[] AAD = "kasir-portable-archive-v1".getBytes(StandardCharsets.UTF_8);
-    private static final Set<String> NAMES = Set.of("manifest.json","database.db","logo.png");
+    private static final Set<String> NAMES = Set.of("manifest.json","database.db","logo.png","photos.bin");
     private static byte[] keyBytes(String hex) throws IOException {
         if (hex == null || !hex.matches("[0-9a-fA-F]{64}")) throw new IOException("Invalid recovery code");
         byte[] key = new byte[32];
@@ -99,7 +99,25 @@ final class PortableArchive {
             zip.write(manifest.getBytes(StandardCharsets.UTF_8)); zip.closeEntry();
             byte[] buffer=new byte[65536];
             for (Map.Entry<String,File> member:files.entrySet()) {
-                zip.putNextEntry(new ZipEntry(member.getKey()));
+                ZipEntry entry = new ZipEntry(member.getKey());
+                if (member.getKey().equals("photos.bin")) {
+                    // Already authenticated binary. Known size and CRC avoid
+                    // a data descriptor and an extra deflate pass on Android.
+                    CRC32 crc = new CRC32();
+                    long length = 0;
+                    try (InputStream source = new FileInputStream(member.getValue())) {
+                        int n;
+                        while ((n = source.read(buffer)) != -1) {
+                            crc.update(buffer, 0, n);
+                            length += n;
+                        }
+                    }
+                    entry.setMethod(ZipEntry.STORED);
+                    entry.setSize(length);
+                    entry.setCompressedSize(length);
+                    entry.setCrc(crc.getValue());
+                }
+                zip.putNextEntry(entry);
                 try (InputStream source=new FileInputStream(member.getValue())) {
                     int n;while((n=source.read(buffer))!=-1) zip.write(buffer,0,n);
                 }

@@ -192,6 +192,10 @@ class _ManagementAppState extends State<_ManagementApp> {
   void _bind(AppServices services, {required bool native}) {
     _activeServices = services;
     _nativeWanted = native;
+    services.productPhotos?.initialize(
+      _preferences['product_photos_enabled'] == 1,
+    );
+    services.photoLoader?.observe();
     _replacements ??= services.database.replacements.listen((event) {
       if (_disposed) return;
       _activeServices?.management.lock();
@@ -222,6 +226,8 @@ class _ManagementAppState extends State<_ManagementApp> {
     required bool native,
   }) async {
     final previous = _activeServices;
+    previous?.photoLoader?.dispose();
+    previous?.productPhotos?.dispose();
     await previous?.lanHost.close();
     await _runtime?.dispose();
     _runtime = null;
@@ -246,6 +252,10 @@ class _ManagementAppState extends State<_ManagementApp> {
     }
     await services.cashierLock.load();
     _activeServices = services;
+    services.productPhotos?.initialize(
+      _preferences['product_photos_enabled'] == 1,
+    );
+    services.photoLoader?.observe();
     _onboardingNeeded = await services.onboarding.needed;
     _nativeWanted = native;
     if (!_disposed && native && !_onboardingNeeded) {
@@ -314,6 +324,8 @@ class _ManagementAppState extends State<_ManagementApp> {
     _disposed = true;
     unawaited(_replacements?.cancel() ?? Future.value());
     unawaited(_runtime?.dispose() ?? Future.value());
+    _activeServices?.photoLoader?.dispose();
+    _activeServices?.productPhotos?.dispose();
     unawaited(_activeServices?.lanHost.close() ?? Future.value());
     unawaited(_owned?.close() ?? Future.value());
     super.dispose();

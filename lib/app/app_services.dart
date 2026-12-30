@@ -1,3 +1,8 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import '../data/database/product_photo_schema.dart';
+import '../features/product_photos/application/product_photo_service.dart';
+import '../features/product_photos/application/product_photo_loader.dart';
 import '../features/finance/application/finance_service.dart';
 import '../features/payments/application/payment_store.dart';
 import '../features/pricing/application/pricing_admin.dart';
@@ -102,7 +107,13 @@ final class AppServices {
       attendance: attendance,
     );
     cashDrawerHistory = CashDrawerHistoryService(cashDrawer);
-    checkout = CheckoutService(database, cashierStore);
+    checkout = CheckoutService(
+      database,
+      cashierStore,
+      onSubmitActivity: productPhotos == null
+          ? null
+          : photoLoader!.checkoutActivity,
+    );
     digitalReceipts = DigitalReceiptService(
       database,
       cashierStore,
@@ -135,7 +146,20 @@ final class AppServices {
   /// Fixtures can namespace recovery/consent records without touching retained
   /// manual-test credentials. Production uses the installation's native store.
   final KasirPlatform backupPlatform;
-  late final archivePurge = ArchivePurgeService(database, management);
+  late final ProductPhotoService? productPhotos =
+      !kIsWeb &&
+          Platform.isAndroid &&
+          database.schemaVersion >= productPhotoVersion
+      ? ProductPhotoService(database, management, backupPlatform)
+      : null;
+  late final ProductPhotoLoader? photoLoader = productPhotos == null
+      ? null
+      : ProductPhotoLoader(productPhotos!);
+  late final archivePurge = ArchivePurgeService(
+    database,
+    management,
+    afterProductPurge: productPhotos?.scheduleCleanup,
+  );
   late final employees = EmployeeService(database, management);
   late final attendance = AttendanceService(database, management);
   late final payroll = PayrollService(database, management, attendance);

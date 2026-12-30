@@ -30,6 +30,7 @@ void main() {
           final manifest = BackupManifest({
             'format': 1,
             'schema': Schema.version,
+            'productPhotos': 'excluded',
             'appVersion': appVersion,
             'id': const Uuid().v4(),
             'storeId': (await db.read(

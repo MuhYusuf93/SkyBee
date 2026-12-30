@@ -237,9 +237,13 @@ class _CashierCartRow extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 4,
                 children: [
-                  Text(
-                    line.product.displayName,
-                    style: theme.textTheme.titleMedium,
+                  ProductPhotoTitle(
+                    line.product.id.value,
+                    size: 38,
+                    child: Text(
+                      line.product.displayName,
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
                   Text(
                     operationalMoneyLabel(

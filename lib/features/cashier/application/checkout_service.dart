@@ -31,7 +31,13 @@ import '../../printer/application/receipt_policy_service.dart';
 /// A checkout is one local SQL transaction. Draft identity is the durable
 /// checkout key; retry reads immutable result before looking at current stock.
 final class CheckoutService {
-  CheckoutService(this.database, this.store, {this.testStage});
+  CheckoutService(
+    this.database,
+    this.store, {
+    this.testStage,
+    this.onSubmitActivity,
+  });
+  final void Function(bool busy)? onSubmitActivity;
   Future<MemberIdentityMode> memberIdentityMode() =>
       database.read(MemberRules.identityOn);
 
@@ -267,6 +273,29 @@ final class CheckoutService {
     void Function()? onLeaseAcquired,
     void Function()? onSaving,
   }) async {
+    onSubmitActivity?.call(true);
+    try {
+      return await _submit(
+        draftId,
+        revision,
+        input,
+        onWaitingForDatabase,
+        onLeaseAcquired,
+        onSaving,
+      );
+    } finally {
+      onSubmitActivity?.call(false);
+    }
+  }
+
+  Future<SaleReceipt> _submit(
+    EntityId draftId,
+    int revision,
+    CheckoutInput input,
+    void Function()? onWaitingForDatabase,
+    void Function()? onLeaseAcquired,
+    void Function()? onSaving,
+  ) async {
     final generation = database.generation;
     final hash = await _hash(draftId, revision, input);
     onWaitingForDatabase?.call();

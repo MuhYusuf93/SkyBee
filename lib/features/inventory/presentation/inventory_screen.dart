@@ -1,3 +1,4 @@
+import '../../product_photos/presentation/product_photo_view.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_profile.dart';
 import '../../management/domain/management_role.dart';
@@ -765,9 +766,12 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                         horizontal: 14,
                         vertical: 4,
                       ),
-                      title: Text(
-                        product.displayName,
-                        style: theme.textTheme.titleMedium,
+                      title: ProductPhotoTitle(
+                        product.id.value,
+                        child: Text(
+                          product.displayName,
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                       subtitle: Text.rich(
                         TextSpan(

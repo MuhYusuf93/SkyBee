@@ -1749,6 +1749,22 @@ tercatat pada [serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 
 <a id="alur-backup"></a>
 
+### Foto produk opsional pada Android · KAS-01–06, SRCH-01–02, INV-01–03, BACK-01–02
+
+Pemilik mengaktifkan foto di **Pengaturan toko → Katalog & Stok → Foto produk**.
+Operator dengan akses inventaris dapat memilih satu JPEG/PNG atau mengambil
+foto dari editor barang dan menekan Simpan. Foto yang sudah ada mengikuti
+barang dan seluruh satuannya. Foto varian yang baru dibuat melalui wizard
+kelompok dapat ditambahkan dari editor barang setelah varian tersimpan. Rincian produk menampilkan pratinjau, sedangkan
+keranjang, hasil pencarian, Favorit dan daftar Gudang menampilkan slot kecil.
+Foto yang belum siap atau tidak tersedia memakai placeholder. Menghapus foto
+di editor tidak menghapus barang; menonaktifkan pengaturan menyembunyikan foto.
+
+Kontrol lokal dan Drive manual pada alur BACK-01 dan BACK-02 menyediakan
+**Sertakan foto produk**. Opsi berlaku pada pembuatan cadangan manual dan
+skema pemulihan lengkap. Nilai awal Mati.
+[Laporan penerimaan](M5132_ACCEPTANCE.md).
+
 ## 14. Backup, restore, retensi dan reset: BACK-01–03, CFG-06
 
 ```mermaid
@@ -2868,6 +2884,7 @@ memeriksa arsip Android dan Web.
 | [Pencairan](../lib/features/finance/presentation/finance_settlement_screen.dart) · [Perbandingan mutasi](../lib/features/finance/presentation/finance_statement_screen.dart) · [Biaya penyedia](../lib/features/finance/presentation/finance_provider_fee_screen.dart) | FIN-09–12 |
 | [Laporan](../lib/features/finance/presentation/business_report_screen.dart) · [Aksi dan ekspor](../lib/features/finance/presentation/business_report_actions.dart) · [Analitik](../lib/features/finance/presentation/business_analytics_screen.dart) | FIN-13–23 |
 | [Batch pajak](../lib/features/finance/presentation/tax_batch_screen.dart) · [Penyelesaian pajak](../lib/features/finance/presentation/tax_settlement_screen.dart) | Pajak dan keuangan |
+| [Foto produk](../lib/features/product_photos/presentation/product_photo_view.dart) · [Penyimpanan](../lib/features/product_photos/application/product_photo_service.dart) · [Payload cadangan](../lib/features/backup/application/photo_backup_payload.dart) | KAS-01–06, SRCH-01–02, INV-01–03, BACK-01–02 |
 | [Atribut produk](../lib/features/inventory/presentation/product_form_attributes.dart) · [Sumber dana penerimaan](../lib/features/inventory/presentation/receipt_funding_fields.dart) | INV-01–11, REC-01–05 |
 | [Bukti penyebab stok](../lib/features/inventory/presentation/stock_cause_evidence_screen.dart) · [Tinjau penyebab stok](../lib/features/inventory/presentation/stock_cause_review_screen.dart) | Gudang dan koreksi stok |
 | [Form penggajian](../lib/features/payroll/presentation/payroll_forms.dart) | PRL-01–07 |

@@ -1,0 +1,9 @@
+{
+  "masters": 205,
+  "bytes": 105360369,
+  "buildMilliseconds": 29914,
+  "verifyMilliseconds": 11521,
+  "peakProcessRssBytes": 282329088,
+  "result": "PASS",
+  "scope": "inner photo payload on Windows host"
+}
