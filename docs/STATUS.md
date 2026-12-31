@@ -31,18 +31,24 @@ menggunakan perbaikan lease yang sama pada pembanding V92 dan kandidat V93.
 Poco F6 lulus pembandingan pertama D/B/A. P95 Quick D 463,1 ms
 dan Deep D 657,8 ms. Scan D mencapai +21,0% pada pengulangan A yang
 dikoreksi dalam kondisi lebih dingin. Kedua pembandingan dipertahankan
-dan uji berikut menjaga Kasir tetap terpasang antartransaksi.
+dan putaran Kasir tetap terpasang mencatat D/A +11,5% scan dan +23,1%
+submit. B yang Mati juga mencapai +13,6% submit; D/B memenuhi 10%
+untuk scan dan submit. E07 tetap OPEN.
 DV8910 pulih setelah timeout ADB. Pembanding A yang dikoreksi masih
 melewati batas Quick dan Deep, demikian pula B dengan preferensi Mati
-dan master tersimpan. Overhead scan dan submit memenuhi batas pada B. Shell
+dan master tersimpan. D melampaui ambang Quick, Deep dan thumbnail
+dingin, sedangkan overhead scan dan submit memenuhi batas pada B dan D. Shell
 Realme C11 pulih dan UID serta file fixture lolos audit. Setelah
 percobaan awal berhenti saat otorisasi kedaluwarsa, retest memverifikasi
 backup dan restore 206 master pada kedua mode dengan arsip >100 MiB.
 Poco F6 juga lulus rute foto native dan checkout saat penyusunan arsip
 sedang berlangsung. Pengujian aset host dan regresi pencarian Web terbaru
 lulus.
-Pemilik membatasi bantuan langsung uji fisik pada Poco F6 dan meminta
-status tetap OPEN selama uji kualitas tambahan menunggu ketersediaannya. Pemeriksaan
+Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Perbandingan
+fisik botol dan makanan ringan telah dilakukan pada 640/q75 dan 800/q79.
+Besaran 640/q75 sekitar 38% lebih kecil, dengan peningkatan ketajaman
+800/q79 pada sampel makanan ringan. Milestone tetap OPEN karena gerbang
+kinerja dan cakupan perangkat. Pemeriksaan
 mandiri tetap mencakup ketiga perangkat. Pembatalan pemilih lulus di Poco F6.
 Paket mandiri +91 tetap menjadi pemasangan terakhir
 yang terverifikasi. Bukti eksperimen V71 dipertahankan sebagai rujukan historis.

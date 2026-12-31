@@ -1,0 +1,45 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 10304,
+  "candidateSha256": "56654183604f99c559a3f949e5e378923a8fe6d419e88f6a7258e65bb9a325fa",
+  "priorApkSha256": "31064ea8c3ec96547e36df174c7a5ce27e7128b2f11b7fc5f2d826eb4bb2dae3",
+  "facts": {
+    "result": "PASS",
+    "stage": "complete",
+    "checks": [
+      "migrationV92toV93AndDefaultOff",
+      "staleEditKeepsPriorPhoto",
+      "safeAndSimpleSnapshots",
+      "photoBackupDiskBudgetPreservesMaster",
+      "wrongCodeAndTruncatedArchiveRejected",
+      "concurrentCheckoutPreservesFrozenSnapshot",
+      "portableRestoreWithIndependentKeysAndCheckout",
+      "missingPhotoPlaceholderAndCheckout"
+    ],
+    "timings": {
+      "concurrentCheckoutMs": 380,
+      "archiveSelfCheckStart": 19205906432,
+      "archiveSelfCheckComplete": 19201875968,
+      "safeBackupMs": 12129,
+      "simpleBackupMs": 11915,
+      "afterBackupFreeBytes": 19205881856,
+      "safeBackupBytes": 4021674,
+      "simpleBackupBytes": 4021706,
+      "restore2Ms": 22381,
+      "restore3Ms": 41826,
+      "restore4Ms": 76807,
+      "afterRestoreFreeBytes": 19189743616,
+      "observedFreeBytesDelta": 32378880
+    },
+    "elapsedMs": 235820
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

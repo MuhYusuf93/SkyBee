@@ -1,0 +1,61 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3495,
+  "candidateSha256": "8b3ce9bfaa3f26460569b37f2bd55ca4a2d89bb18bbb42f0a786b5d4bccc50c1",
+  "priorApkSha256": "c74322808245daf355a971ee2a9154b923b145d3189ad3fcb44b3796890228e2",
+  "facts": {
+    "result": "PASS",
+    "stage": "complete",
+    "checks": [
+      "migrationV92toV93AndDefaultOff",
+      "staleEditKeepsPriorPhoto",
+      "safeAndSimpleSnapshots",
+      "photoBackupDiskBudgetPreservesMaster",
+      "wrongCodeAndTruncatedArchiveRejected",
+      "lazyThumbnailAfterRestoreSafe",
+      "lazyThumbnailAfterRestoreSimple",
+      "portableRestoreWithIndependentKeysAndCheckout",
+      "invalidIncludedMasterRejectedAndBusinessOnlyBackupSucceeds",
+      "missingPhotoPlaceholderAndCheckout"
+    ],
+    "timings": {
+      "archiveSelfCheckStart": 219733520384,
+      "archiveSelfCheckComplete": 219729473536,
+      "safeBackupMs": 7859,
+      "simpleBackupMs": 8353,
+      "afterBackupFreeBytes": 219733471232,
+      "safeBackupBytes": 4021669,
+      "simpleBackupBytes": 4021704,
+      "restore2Ms": 10357,
+      "restore3Ms": 27211,
+      "restore4Ms": 31537,
+      "afterRestoreFreeBytes": 219717586944,
+      "observedFreeBytesDelta": 33128448
+    },
+    "elapsedMs": 150666
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 176,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

@@ -1,0 +1,72 @@
+{
+  "device": "Poco F6",
+  "sourceCommit": "56072a1b2955384f5acf89bc856b8774db1f1d8c",
+  "fixture": "camera fisik, dua encode per frame dari kamera fixture",
+  "samples": [
+    {
+      "sample": 1,
+      "sourceWidth": 960,
+      "sourceHeight": 1280,
+      "masterWidth": 480,
+      "masterHeight": 640,
+      "masterBytes": 42567,
+      "comparisonWidth": 600,
+      "comparisonHeight": 800,
+      "comparisonBytes": 68674,
+      "thumbnailBytes": 5200,
+      "subject": "botol air minum plastik",
+      "ownerObservation": "Kedua pratinjau cukup jernih.",
+      "masterReductionPercent": 38.0
+    },
+    {
+      "sample": 2,
+      "sourceWidth": 960,
+      "sourceHeight": 1280,
+      "masterWidth": 480,
+      "masterHeight": 640,
+      "masterBytes": 50164,
+      "comparisonWidth": 600,
+      "comparisonHeight": 800,
+      "comparisonBytes": 80577,
+      "thumbnailBytes": 6388,
+      "subject": "kemasan makanan ringan",
+      "ownerObservation": "800 px terlihat lebih jelas. 640 px dinilai masih cukup.",
+      "masterReductionPercent": 37.7
+    }
+  ],
+  "priorComparisonFailure": {
+    "candidateSha256": "22fe6ad63014e2340bda7349a62bf03f09171be9d568bd25c29c60366da1621e",
+    "stage": "setelah Gunakan foto",
+    "error": "Isolate callback captured widget state"
+  },
+  "fixtureAudit": {
+    "device": "poco",
+    "pass": true,
+    "beforeFileCount": 3493,
+    "candidateSha256": "c74322808245daf355a971ee2a9154b923b145d3189ad3fcb44b3796890228e2",
+    "priorApkSha256": "22fe6ad63014e2340bda7349a62bf03f09171be9d568bd25c29c60366da1621e",
+    "installOnly": true,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {
+      "com.example.kasir_app": {
+        "files": 6,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      },
+      "com.example.kasir_app.skybee": {
+        "files": 176,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      }
+    },
+    "protectedIdentitiesUnchanged": true
+  },
+  "imageBytesPersisted": false
+}

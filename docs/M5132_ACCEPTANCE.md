@@ -74,7 +74,7 @@ viewport lengkap.
 | --- | --- | --- |
 | E01 | Sebagian | APK fixture terverifikasi. Audit Poco cocok. Lihat hasil perangkat. |
 | E02 | Sebagian | Poco F6 lulus respons AF, pengambilan gelap dengan lampu, pengambilan ulang, pilih/simpan PNG dan batal. Bantuan langsung Pemilik hanya pada Poco. Jalur yang dapat diuji mandiri pada perangkat lain tetap masuk cakupan. |
-| E03 | OPEN | Profil dibandingkan pada tiga foto nyata dan bukti sintetis. Uji kamera toko melalui perangkat tetap terbuka. |
+| E03 | Lulus | Foto fisik botol dan kemasan ringan pada Poco F6 dibandingkan dari frame identik. Profil 640/q75 dipertahankan, didukung tiga foto nyata host dan bukti sintetis. |
 | E04 | Sebagian | Migrasi, byte master, placeholder, checkout dan restart staging/promosi lulus pada ketiga perangkat. Kegagalan pembersihan dan cakupan penuh gangguan penyimpanan masih terbuka. |
 | E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat serta persistensi referensi saat Mati lulus. Uji host meliputi registry bilingual, empat preset, dan penolakan perubahan oleh peran Gudang. |
 | E06 | OPEN | Uji host melepas gambar di luar viewport, menahan decode selama checkout dan mengosongkan gambar pada pressure. Penerimaan UI lengkap dan beban perangkat tetap terbuka. |
@@ -547,6 +547,22 @@ mempertahankan hasil tetapi memperlambat kueri bernomor, sehingga tidak
 diterapkan.
 [Raw A ulang](evidence/m5132-production/poco-benchmark-matched-a-repeat.json) ·
 [Rekap pengulangan](evidence/m5132-production/poco-benchmark-matched-a-repeat-summary.json).
+Dalam putaran Kasir tetap terpasang, Poco A mencatat Quick 526,5 ms,
+Deep 572,6 ms, scan 293,7 ms dan submit 153,1 ms. Poco D mencatat
+564,7 ms, 837,1 ms, 327,5 ms dan 188,5 ms. Dingin 632,6 ms dan hangat
+128,6 ms. Scan D/A +11,5% dan submit +23,1% melampaui batas, sehingga
+selisih tetap ada pada putaran tanpa rekonstruksi layar. B mencatat Quick
+558,0 ms, Deep 856,8 ms, scan 321,6 ms dan submit 174,0 ms. B terhadap A
++9,5% scan dan +13,6% submit. D terhadap B +1,9% scan dan +8,3% submit.
+Perbandingan D/B sendiri belum cukup untuk menutup A/D. P95 kinerja
+dibandingkan dari proses terpisah. B dan D menggunakan V93 dan master
+yang sama, sedangkan A memakai V92. Seluruh run berisi masing-masing
+50 scan/submit dan 30 Quick/Deep. A dimulai pada 38,7 °C, D pada 39,4 °C,
+dan B pada 40,8 °C dengan pengisian AC.
+[Raw Poco A viewport tetap](evidence/m5132-production/poco-benchmark-steady-a.json) ·
+[Raw Poco B viewport tetap](evidence/m5132-production/poco-benchmark-steady-b.json) ·
+[Raw Poco D viewport tetap](evidence/m5132-production/poco-benchmark-steady-d.json) ·
+[Rekap Poco viewport tetap](evidence/m5132-production/poco-benchmark-steady-summary.json).
 Status E07 keseluruhan tetap OPEN.
 
 ### 9.3 · Perangkat
@@ -590,6 +606,31 @@ memenuhi batas pada B. Ambang Quick dan Deep belum terpenuhi di B
 meskipun fitur foto Mati. Proses Onvifer dan pembacaan daya cocok dengan A.
 [Raw DV8910 A](evidence/m5132-production/dv-benchmark-matched-a.json) ·
 [Raw DV8910 B](evidence/m5132-production/dv-benchmark-matched-b.json).
+D selesai dengan p95 Quick 1.029,8 ms, Deep 3.129,8 ms, scan 867,3 ms dan
+submit 331,6 ms. Terhadap A, scan naik 0,1% dan submit 0,7%. Angka
+thumbnail p95 dingin 2.084,4 ms dan hangat 144,8 ms. Quick, Deep dan
+thumbnail dingin melampaui batas E07. Angka tersebut diperoleh dari 30
+sampel masing-masing Quick dan Deep, 50 scan dan submit, dan 24 gambar
+di kedua keadaan cache. Proses Onvifer masih teramati setelah D dan
+mStayOn tetap false.
+[Raw DV8910 D](evidence/m5132-production/dv-benchmark-matched-d.json) ·
+[Rekap A/B/D DV8910](evidence/m5132-production/dv-benchmark-matched-summary.json).
+
+Percobaan SQL berpasangan pada DV8910 memakai 10.000 SKU, satu database
+SQLCipher, enam bentuk kueri dan delapan pengulangan terukur per versi.
+Hasil urut Quick dan Deep cocok. Pemeriksaan token literal menghindari
+normalisasi kolom pada baris yang pasti tidak cocok. Median nama dengan
+nomor turun dari 1.165,3 menjadi 596,3 ms untuk Quick SQL dan dari
+1.205,7 menjadi 650,9 ms untuk Deep SQL. Alias dengan nomor turun dari
+1.009,8 menjadi 560,2 ms dan dari 1.718,2 menjadi 1.144,2 ms. Empat
+bentuk kueri lain berubah paling banyak 2,1% pada percobaan tersebut.
+Perubahan diterapkan pada aplikasi. Nama/alias berpungtuasi, typo yang
+masih sah, pemisahan nomor, skema ukuran dan barcode diperiksa kembali.
+Suite terarah lulus 32 uji dan satu benchmark host opt-in dilewati.
+Angka SQL ini bukan waktu end-to-end. Rangkaian E07 sebelumnya tetap
+bukti sebelum perubahan ini. Sumber pembanding V92 membawa koreksi
+setara pada `30c13115eaab57e85cb25568633d168591fc282e`.
+[Uji SQL berpasangan DV8910](evidence/m5132-production/dv-refinement-literal-token-probe.json).
 
 ### 9.4–9.5 · Integritas aset, tampilan dan regresi
 
@@ -606,7 +647,16 @@ saat penyusunan arsip foto sedang berlangsung. Stok toko aktif berkurang
 dari 25 menjadi 24 dan snapshot tetap memulihkan stok 25. Migrasi, dua
 mode penyertaan, kelengkapan, kesalahan kode, pemotongan dan data paket
 terlindungi lulus pada fixture yang sama.
-[Audit checkout dan backup](evidence/m5132-production/poco-refinement-backup-checkout.json). Build Web rilis dan fixture Chromium lulus. Uji Chromium menambah
+[Audit checkout dan backup Poco](evidence/m5132-production/poco-refinement-backup-checkout.json).
+DV8910 juga lulus pemeriksaan yang sama. Checkout saat penyusunan arsip
+selesai dalam 380 ms, diikuti verifikasi stok snapshot.
+[Audit checkout dan backup DV8910](evidence/m5132-production/dv-refinement-backup-checkout.json).
+Pada Poco, restore Aman dan Sederhana memverifikasi master dahulu dan
+thumbnail baru muncul setelah pembacaan pertama. Master yang sengaja
+dirusak dengan panjang sama ditolak ketika disertakan, sedangkan cadangan
+bisnis saja masih berhasil. Referensi sumber dan arsip yang sudah selesai
+tetap ada. Paket terlindungi lulus audit.
+[Bukti integritas cadangan](evidence/m5132-production/poco-refinement-backup-integrity.json). Build Web rilis dan fixture Chromium lulus. Uji Chromium menambah
 perbandingan hasil parsial antara fallback dalam satu lease dan ranking penuh
 setelah pemulihan workspace. Rute foto tetap tidak tersedia di Web.
 [Bukti Chromium](evidence/m5132-production/web-refinement-regression.json).
@@ -640,10 +690,22 @@ Puncak cache terdekode 1.387.200 B, handle tampilan 777.600 B dan antrean
 Probe tidak mengukur hasil kamera fisik. Paket terlindungi lolos pemeriksaan.
 [Bukti rute Poco](evidence/m5132-production/poco-refinement-ui-routes.json). Bukti fisik kamera dan pemilih Poco sebelumnya tetap berlaku
 karena kedua jalur tidak berubah. Profil foto tetap 640/q75 dan 160/q75.
-Foto toko representatif tambahan dan jalur perangkat yang belum terverifikasi
-masih dicatat sebagai cakupan terbuka. Pemilik sedang tidak tersedia untuk pengambilan
-tambahan dan akan memberi kabar saat tersedia. Pemilik menetapkan milestone
-tetap OPEN selama uji langsung tersebut tertunda. Uji otomatis diteruskan.
+Pemilik kemudian menjalankan perbandingan fisik Poco F6 pada botol air
+minum plastik dan kemasan makanan ringan. Kedua profil menggunakan
+frame identik 960×1280 piksel dari jalur kamera yang sama. Pada botol,
+640/q75 berukuran 42.567 B dan 800/q79 68.674 B, dengan thumbnail
+5.200 B. Pemilik menilai keduanya cukup jernih. Pada makanan ringan,
+640/q75 berukuran 50.164 B dan 800/q79 80.577 B, dengan thumbnail 6.388 B.
+Pemilik melihat hasil 800 lebih jelas dan menilai 640 masih cukup.
+Penghematan 38,0% dan 37,7% mendukung mempertahankan profil 640/q75 dan
+turunan 160/q75 untuk identifikasi barang. Foto asli maupun hasil
+perbandingan tidak disimpan; bukti berisi ukuran serta pengamatan.
+Percobaan pertama gagal pada callback isolate fixture setelah foto diambil.
+Perbandingan berhasil sesudah pemrosesan dipindah ke fungsi yang tidak
+menangkap state widget. Bukti ini melengkapi pengambilan gelap dengan lampu
+dan perbandingan foto nyata host yang sudah ada. E07 dan cakupan perangkat
+tetap menghalangi penutupan resmi.
+[Bukti kualitas fisik](evidence/m5132-production/poco-physical-photo-quality.json).
 
 ## Reproduksi
 
@@ -657,6 +719,10 @@ entrypoint yang memanggil `runM5132Benchmark()`, tanpa sumber foto.
 `KASIR_M5132_PHOTO_RECOVERY=<namespace angka unik>` memakai marker
 `M5132_PHOTO_RESTART_READY` untuk satu restart fixture melalui runner.
 `KASIR_M5132_LARGE_BACKUP=true` menambah arsip skala besar pada entry smoke.
+`KASIR_M5132_ASSET_INTEGRITY=true` memeriksa turunan yang baru dibuat
+setelah restore dan penolakan master rusak pada penyertaan manual.
+`KASIR_M5132_CAMERA_QUALITY=true` membuka perbandingan dua profil
+dari satu frame fisik pada entry kamera manual.
 Untuk E07 metodologi kedua, tambahkan `KASIR_M5132_MATCHED=true`,
 `KASIR_M5132_SAMPLES=50`, `KASIR_M5132_SEARCH_SAMPLES=30` dan
 `KASIR_M5132_THUMBNAIL_SAMPLES=24`. A memakai cabang pembanding V92
