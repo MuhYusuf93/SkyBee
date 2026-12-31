@@ -2,8 +2,10 @@
 
 **M5.13.2 · Foto produk · OPEN.** Kandidat Android `0.5.17+92 / V93`
 menggunakan foto opsional per identitas produk, bawaan Mati, dan pilihan
-penyertaan pada cadangan manual. Pengambilan dan simpan foto dengan lampu
-kamera lulus di Poco F6. Status penerimaan dan pemasangan kandidat
+penyertaan pada cadangan manual. Kamera dan pemilih lulus di Poco F6,
+serta dua mode cadangan lulus lintas perangkat dari Poco F6 ke Realme C11.
+Pemasangan mandiri menunggu gerbang kinerja E07 dan penerimaan yang tersisa.
+Status dan bukti kandidat
 tercatat di [laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
 
 **Penyempurnaan penutup M5.6.1 · CLOSED.** Versi `0.5.17+91 / V92`

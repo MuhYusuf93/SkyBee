@@ -79,7 +79,7 @@ viewport lengkap.
 | E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat serta persistensi referensi saat Mati lulus. Uji host meliputi registry bilingual, empat preset, dan penolakan perubahan oleh peran Gudang. |
 | E06 | OPEN | Uji host melepas gambar di luar viewport, menahan decode selama checkout dan mengosongkan gambar pada pressure. Penerimaan UI lengkap dan beban perangkat tetap terbuka. |
 | E07 | OPEN | Ambang Quick ≤1.000 ms, Deep ≤2.000 ms, foto hangat ≤500 ms dan dingin ≤1.500 ms serta overhead scan/commit ≤10% dipertahankan. Smoke transaksi berikut bukan pengukuran E07. |
-| E08 | Sebagian | Tiga perangkat lulus smoke Aman dan Sederhana antarnamespace kunci serta arsip tanpa foto. Poco F6 dan DV8910 lulus cadangan dan pemulihan >100 MiB, penolakan arsip salah/rusak, dan anggaran ruang terkontrol. Cakupan tersisa dijelaskan di bawah. |
+| E08 | Sebagian | Tiga perangkat lulus smoke kedua mode dan arsip tanpa foto. Poco F6 dan DV8910 lulus arsip >100 MiB. Poco → Realme lulus pemulihan lintas instalasi; Realme juga lulus penolakan ruang dan rollback saat promosi. Cakupan tersisa dijelaskan di bawah. |
 | E09 | Sebagian | Host, build APK operasional, build Web rilis serta migrasi dan round-trip workspace pada Chromium lulus. |
 | E10 | OPEN | Pemasangan final mandiri menunggu penutupan resmi dan bukti seluruh gerbang. |
 
@@ -294,6 +294,14 @@ parsial per kondisi. Eksperimen host 10.000 SKU dengan CTE materialized
 mempertahankan peringkat dan hasil lima kueri, tetapi median kueri parsial
 target berubah dari 12,95 menjadi 13,06 ms. Perubahan SQL itu tidak diterapkan.
 
+Tracer kandidat dengan foto Mati pada Poco F6 memisahkan waktu debounce,
+SQL, dan publikasi. Median debounce 221 ms untuk dua bentuk kueri. Pada
+kueri parsial, median SQL berindeks 24,9 ms, SQL lengkap 104,9 ms dan
+publikasi sesudah SQL 5,9 ms. Median hasil pertama 452,0 ms pada kueri
+parsial dan 323,5 ms pada kueri lengkap. Tahap ini membantu melokalisasi
+pekerjaan tambahan kueri parsial ketika pemuatan foto tidak berjalan.
+[Tracer Poco](evidence/m5132-production/poco-quick-trace-10000.json).
+
 ADB Realme C11 masih mencantumkan perangkat saat shell tidak merespons.
 Runner kandidat tidak memperoleh hasil akhir. Pemeriksaan sesi yang baru
 juga timeout. Setelah Pemilik meminta cek ulang, shell kembali merespons
@@ -389,6 +397,14 @@ yang sudah ada. Tidak ada perubahan pada kode pemulihan produksi.
 [Ekspor Poco](evidence/m5132-production/poco-portable-export.json) ·
 [Impor Realme](evidence/m5132-production/realme-portable-import.json).
 
+Pada fixture aktif Realme, batas ruang yang diinjeksi menolak pemulihan
+sebelum publikasi master. Uji berikutnya menginterupsi promosi saat
+`newMoved`. Rollback mempertahankan referensi dan byte master sebelumnya,
+stok tetap empat unit sebelum transaksi, pemeriksaan integritas lulus dan
+barang bisa dijual. Fixture awal perlu membangun ulang layanan setelah
+generasi database berubah, seperti yang dilakukan alur aplikasi.
+[Audit rollback Realme](evidence/m5132-production/realme-photo-restore-rollback.json).
+
 Run awal Poco juga mendapati fixture memakai service Kasir generasi lama
 sesudah restore. Rerun merekonstruksi service sesuai alur aplikasi dan lulus.
 APK Android rilis universal terverifikasi untuk tiga ABI. Build split per ABI
@@ -423,6 +439,8 @@ mencatat waktu tahap internal Quick pada run diagnostik. Untuk uji lintas instal
 sintetis. `tools/transfer_m5132_photo_fixture.py` menyalin hanya dua arsip
 tersebut dan fakta uji, kemudian memverifikasi checksum pada perangkat
 penerima. Fixture yang sama mengimpor arsip jika ada direktori `import`.
+`KASIR_M5132_RESTORE_FAULT=true` dengan namespace handoff yang sama
+menguji penolakan ruang dan rollback restore pada toko sintetis penerima.
 Nomor build fixture dapat disamakan untuk menjaga larangan downgrade.
 Flag `KASIR_M5132_LARGE_BACKUP=true` membuat fixture cadangan foto yang
 melampaui 100 MiB. Aktifkan `KASIR_M5171_PROFILE_STAGES=true` untuk
