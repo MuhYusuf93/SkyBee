@@ -42,7 +42,10 @@ Realme C11 pulih dan UID serta file fixture lolos audit. Setelah
 percobaan awal berhenti saat otorisasi kedaluwarsa, retest memverifikasi
 backup dan restore 206 master pada kedua mode dengan arsip >100 MiB. Run
 E07 Realme B berikutnya mencatat 43 sampel sebelum transport terputus.
-Audit akhir, A/D dan rute Realme menunggu akses ADB pulih.
+Pemeriksaan Realme setelah transport kembali cocok dengan UID dan APK
+fixture. Audit akhir B lama tetap belum terverifikasi. Pembanding Realme A terbaru telah
+lulus audit dan mencatat Quick 1.468,9 ms dan Deep 2.024,6 ms sebelum
+foto aktif. D sedang diukur.
 Poco F6 juga lulus rute foto native dan checkout saat penyusunan arsip
 sedang berlangsung. Pengujian aset host dan regresi pencarian Web terbaru
 lulus.

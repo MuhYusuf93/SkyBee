@@ -596,6 +596,18 @@ waktu, sehingga keadaan proses, cleanup dan audit akhir belum terverifikasi.
 Satu reconnect yang dibatasi pada serial Realme menghilangkan transport dari
 daftar ADB. Poco F6 dan DV8910 tetap terdeteksi. Run A/D dan pengujian rute
 Realme tertahan sampai transport dan audit fixture kembali tersedia.
+Pada pengecekan atas permintaan Pemilik, Realme muncul kembali dengan
+transport baru, RMX3231, user 0 dan UID fixture 10238. APK B cocok dengan
+SHA-256 yang diharapkan. Direktori benchmark sementara tidak terlihat
+dan marker terminal lama tidak ditemukan. Bukti B lama tetap parsial.
+Uji ulang dimulai dari A dengan koreksi SQL terbaru.
+Pembanding terkoreksi selesai pada Realme dan audit paket cocok. P95 A
+Quick 1.468,9 ms, Deep 2.024,6 ms, scan 895,1 ms dan submit 369,2 ms.
+Quick dan Deep masih melampaui ambang absolut sebelum fitur foto.
+Penelusuran parsial memperlihatkan antre lease dan SQL ranking penuh.
+Suhu baterai naik dari 40,3 °C ke 41,5 °C. Tiga puluh pencarian dan
+50 transaksi selesai, tanpa ANR tercatat.
+[Raw Realme A dengan pemeriksaan token](evidence/m5132-production/realme-benchmark-literal-a.json).
 [Log mentah Realme B terputus](evidence/m5132-production/realme-benchmark-matched-b-interrupted.json).
 
 Pada DV8910 pencatatan awal menunjukkan Awake, mStayOn=false dan proses
@@ -642,6 +654,20 @@ Angka SQL ini bukan waktu end-to-end. Rangkaian E07 sebelumnya tetap
 bukti sebelum perubahan ini. Sumber pembanding V92 membawa koreksi
 setara pada `30c13115eaab57e85cb25568633d168591fc282e`.
 [Uji SQL berpasangan DV8910](evidence/m5132-production/dv-refinement-literal-token-probe.json).
+Pembandingan Poco dengan koreksi terbaru mencatat A Quick 548,9 ms,
+Deep 682,7 ms, scan 276,5 ms dan submit 171,2 ms. B mencatat 574,4 ms,
+697,7 ms, 314,8 ms dan 179,6 ms. Overhead scan B +13,9% dan submit
++5,0%. Bukti tersebut tetap dihitung terpisah dari putaran sebelum
+pemeriksaan token. [Raw Poco A](evidence/m5132-production/poco-benchmark-literal-a.json) ·
+[Raw Poco B](evidence/m5132-production/poco-benchmark-literal-b.json).
+D mencatat Quick 549,9 ms, Deep 693,0 ms, scan 292,2 ms dan submit 163,3 ms.
+Thumbnail D p95 497,3 ms dingin dan 129,7 ms hangat. Overhead D/A
++5,7% untuk scan dan −4,6% untuk submit. Semua batas D terpenuhi pada
+putaran ini. Scan kontrol B masih melewati batas dan kontras dua putaran
+sebelumnya dipertahankan. Setiap kondisi memuat 30 pencarian dan 50
+transaksi, serta 24 pasangan sampel thumbnail pada D.
+[Raw Poco D](evidence/m5132-production/poco-benchmark-literal-d.json) ·
+[Rekap Poco A/B/D](evidence/m5132-production/poco-benchmark-literal-summary.json).
 Regresi host LAN, manifest serta foto pada revisi koreksi lulus 28 uji,
 dengan satu uji payload besar opt-in mengacu bukti sebelumnya. Fixture
 Chromium pada revisi koreksi lulus migrasi serta restore workspace dengan
@@ -683,6 +709,9 @@ terkompresi adalah 720.896 B untuk arm64-v8a, 884.736 B untuk armeabi-v7a dan
 655.360 B untuk x86_64. Keduanya di-build lokal tanpa pemasangan. Pemeriksaan ulang pada revisi
 instrumen fixture menghasilkan ukuran rilis yang sama dengan SHA-256
 `cf5719fe3eac88d7b0d0d2762b66138532201f5803bdfe54d8ded623c94582a1`.
+Paket operasional dengan pemeriksaan token terbaru juga lulus verifikasi
+tiga ABI dan alignment 16 KiB. SHA-256
+`e2f70628b93cb01b2434518af51d7db64bb3f8fbe08e2fdadadde67d79a623cb`.
 [Bukti rilis](evidence/m5132-production/android-refinement-release.json).
 
 Dua puluh kombinasi palet, mode dan ID/EN pada 320 dp serta skala 2×
@@ -704,6 +733,9 @@ Puncak cache terdekode 1.387.200 B, handle tampilan 777.600 B dan antrean
 4 dari batas 18. Probe melihat dua kamera dan izin fixture telah tersedia.
 Probe tidak mengukur hasil kamera fisik. Paket terlindungi lolos pemeriksaan.
 [Bukti rute Poco](evidence/m5132-production/poco-refinement-ui-routes.json).
+Pada revisi pemeriksaan token, sembilan pemeriksaan rute Poco lulus kembali.
+Puncak cache 1.310.400 B, handle tampilan 777.600 B dan antrean 4/18.
+[Bukti rute Poco pada revisi terkini](evidence/m5132-production/poco-current-source-ui-routes.json).
 Pada DV8910, pengukuran rute awal membuktikan Favorit, Quick, Deep dan dua
 checkout. Percobaan pertama berhenti pada pemilih baris ganda saat transisi
 Deep. Percobaan kedua berhenti saat fixture menunggu foto Gudang sebelum

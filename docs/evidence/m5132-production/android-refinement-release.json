@@ -53,5 +53,17 @@
     "aligned16KiB": true,
     "nativeLibrariesVerified": 15,
     "installed": false
+  },
+  "candidateWithLiteralTokenCheck": {
+    "productionSourceCommit": "01c712cdc6191029fec35cd41df9dc0df0c82bcb",
+    "package": "com.example.kasir_app",
+    "versionCode": 92,
+    "versionName": "0.5.17",
+    "bytes": 124759480,
+    "sha256": "e2f70628b93cb01b2434518af51d7db64bb3f8fbe08e2fdadadde67d79a623cb",
+    "signingCertificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "aligned16KiB": true,
+    "nativeLibrariesVerified": 15,
+    "installed": false
   }
 }

@@ -1737,5 +1737,17 @@
     "adbDeviceListedAfterReconnect": false,
     "secondReconnectAttempted": false,
     "fixtureCleanupAndEndAuditVerified": false
+  },
+  "laterRecovery": {
+    "deviceReported": "RMX3231",
+    "serial": "0062112V2210F9B3",
+    "transportId": 6,
+    "user": 0,
+    "uid": 10238,
+    "initialPidObserved": 8050,
+    "fixtureApkSha256": "29ee0d328d1d9a23c3c69f44566cdac950f521a26072f1ac54bdfcf22d3cb70a",
+    "temporaryBenchmarkDirectoryPresent": false,
+    "terminalResultRecovered": false,
+    "protectedAppPackagesPresent": false
   }
 }
