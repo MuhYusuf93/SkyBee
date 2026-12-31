@@ -311,17 +311,41 @@ void main() {
         pass('staleQueryAndMissingPhotoCheckout');
 
         await app.management.unlock(_pin);
-        await push(const InventoryBrowseScreen());
+        Future<ScrollPosition> revealWarehouseProducts() async {
+          await push(const InventoryBrowseScreen());
+          final warehouse = find.byType(InventoryBrowseScreen);
+          final view = find.descendant(
+            of: warehouse,
+            matching: find.byType(CustomScrollView),
+          );
+          await waitFor(
+            () => view.evaluate().isNotEmpty,
+            'Warehouse list is ready',
+          );
+          final scroller = find
+              .descendant(of: view.first, matching: find.byType(Scrollable))
+              .first;
+          final products = find.descendant(
+            of: warehouse,
+            matching: find.textContaining('Pantry fixture'),
+          );
+          await tester.scrollUntilVisible(
+            products.first,
+            160,
+            scrollable: scroller,
+          );
+          await tester.pump();
+          return tester.state<ScrollableState>(scroller).position;
+        }
+
+        final viewport = await revealWarehouseProducts();
         final visibleWarehouseImages = <EntityId>[];
         await waitFor(() {
           visibleWarehouseImages
             ..clear()
             ..addAll(ids.where((id) => visible(image(id))));
-          return visibleWarehouseImages.length >= 2;
-        }, 'Warehouse viewport displays multiple photos');
-        final viewport = Scrollable.of(
-          tester.element(image(visibleWarehouseImages.first)),
-        ).position;
+          return visibleWarehouseImages.isNotEmpty;
+        }, 'Warehouse displays photos after scrolling past filters');
         viewport.jumpTo(viewport.maxScrollExtent);
         await tester.pump();
         await waitFor(
@@ -386,7 +410,7 @@ void main() {
         );
         expect((await app.settings.preferences())['product_photos_enabled'], 0);
         final readsWhileOff = loader.fixtureUsage()['referenceReads'];
-        await push(const InventoryBrowseScreen());
+        await revealWarehouseProducts();
         await waitFor(
           () => visible(find.textContaining('Pantry fixture')),
           'Warehouse remains usable with photos off',

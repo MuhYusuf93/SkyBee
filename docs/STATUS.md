@@ -40,7 +40,9 @@ dan master tersimpan. D melampaui ambang Quick, Deep dan thumbnail
 dingin, sedangkan overhead scan dan submit memenuhi batas pada B dan D. Shell
 Realme C11 pulih dan UID serta file fixture lolos audit. Setelah
 percobaan awal berhenti saat otorisasi kedaluwarsa, retest memverifikasi
-backup dan restore 206 master pada kedua mode dengan arsip >100 MiB.
+backup dan restore 206 master pada kedua mode dengan arsip >100 MiB. Run
+E07 Realme B berikutnya mencatat 43 sampel sebelum transport terputus.
+Audit akhir, A/D dan rute Realme menunggu akses ADB pulih.
 Poco F6 juga lulus rute foto native dan checkout saat penyusunan arsip
 sedang berlangsung. Pengujian aset host dan regresi pencarian Web terbaru
 lulus.

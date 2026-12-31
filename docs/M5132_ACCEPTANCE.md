@@ -72,13 +72,13 @@ viewport lengkap.
 
 | ID | Status | Hasil atau pekerjaan tersisa |
 | --- | --- | --- |
-| E01 | Sebagian | APK fixture terverifikasi. Audit Poco cocok. Lihat hasil perangkat. |
+| E01 | Sebagian | Audit APK, UID dan file cocok pada run lengkap. Audit akhir benchmark Realme terputus dan belum terverifikasi. |
 | E02 | Sebagian | Poco F6 lulus respons AF, pengambilan gelap dengan lampu, pengambilan ulang, pilih/simpan PNG dan batal. Bantuan langsung Pemilik hanya pada Poco. Jalur yang dapat diuji mandiri pada perangkat lain tetap masuk cakupan. |
 | E03 | Lulus | Foto fisik botol dan kemasan ringan pada Poco F6 dibandingkan dari frame identik. Profil 640/q75 dipertahankan, didukung tiga foto nyata host dan bukti sintetis. |
-| E04 | Sebagian | Migrasi, byte master, placeholder, checkout dan restart staging/promosi lulus pada ketiga perangkat. Kegagalan pembersihan dan cakupan penuh gangguan penyimpanan masih terbuka. |
-| E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat serta persistensi referensi saat Mati lulus. Uji host meliputi registry bilingual, empat preset, dan penolakan perubahan oleh peran Gudang. |
-| E06 | OPEN | Uji host melepas gambar di luar viewport, menahan decode selama checkout dan mengosongkan gambar pada pressure. Penerimaan UI lengkap dan beban perangkat tetap terbuka. |
-| E07 | OPEN | Ambang Quick ≤1.000 ms, Deep ≤2.000 ms, foto hangat ≤500 ms dan dingin ≤1.500 ms serta overhead scan/commit ≤10% dipertahankan. Smoke transaksi berikut bukan pengukuran E07. |
+| E04 | Sebagian | Migrasi, byte master, placeholder, checkout dan restart staging/promosi lulus pada tiga perangkat. Uji host lulus pada penggantian dengan cleanup gagal, arsip, reaktivasi, lepas dan purge. Realme lulus rollback promosi. |
+| E05 | Sebagian | Bawaan Mati V92→V93, retensi referensi, empat preset dan otorisasi lulus. Rute Poco dengan foto Mati tidak membaca referensi. Rute perangkat lain masih diperiksa. |
+| E06 | OPEN | Viewport host dan rute native Poco lulus. Rute DV8910 mendapat bukti sebagian; Realme terkendala ADB. Pengujian UI perangkat yang tersisa tetap wajib. |
+| E07 | OPEN | Ambang tetap. Perbandingan Poco viewport tetap melampaui scan/submit pada D. DV8910 melampaui Quick, Deep dan thumbnail dingin. Realme B terputus. Retest koreksi SQL sedang berlangsung. |
 | E08 | Sebagian | Tiga perangkat lulus smoke kedua mode dan arsip tanpa foto. Ketiga perangkat lulus arsip >100 MiB pada kedua mode. Poco → Realme lulus pemulihan lintas instalasi; Realme juga lulus penolakan ruang dan rollback saat promosi. Cakupan tersisa dijelaskan di bawah. |
 | E09 | Sebagian | Host, build APK operasional, build Web rilis serta migrasi dan round-trip workspace pada Chromium lulus. |
 | E10 | OPEN | Pemasangan final mandiri menunggu penutupan resmi dan bukti seluruh gerbang. |
@@ -587,6 +587,17 @@ memiliki bukti arsip lebih dari 100 MiB pada dua mode.
 [Percobaan Realme awal](evidence/m5132-production/realme-refinement-first-large-attempt.json) ·
 [Audit arsip besar Realme](evidence/m5132-production/realme-large-photo-backup.json).
 
+Pada pengukuran E07 berikutnya, Realme menyiapkan 10.000 master dan
+mencatat 43 dari 50 sampel scan dan submit kondisi B sebelum shell ADB
+berhenti menjawab. Seluruh 30 sampel pencarian sempat tercatat dengan
+Quick p95 1.147,5 ms dan Deep 3.112,6 ms. Angka tersebut berasal dari run
+terputus dan tidak menetapkan kelulusan E07. Runner juga gagal menghentikan fixture dalam batas
+waktu, sehingga keadaan proses, cleanup dan audit akhir belum terverifikasi.
+Satu reconnect yang dibatasi pada serial Realme menghilangkan transport dari
+daftar ADB. Poco F6 dan DV8910 tetap terdeteksi. Run A/D dan pengujian rute
+Realme tertahan sampai transport dan audit fixture kembali tersedia.
+[Log mentah Realme B terputus](evidence/m5132-production/realme-benchmark-matched-b-interrupted.json).
+
 Pada DV8910 pencatatan awal menunjukkan Awake, mStayOn=false dan proses
 Onvifer teramati. Transfer APK fixture awal berhenti setelah timeout ADB.
 Percobaan terarah dengan salinan awal terverifikasi lokal mencapai timeout
@@ -631,6 +642,10 @@ Angka SQL ini bukan waktu end-to-end. Rangkaian E07 sebelumnya tetap
 bukti sebelum perubahan ini. Sumber pembanding V92 membawa koreksi
 setara pada `30c13115eaab57e85cb25568633d168591fc282e`.
 [Uji SQL berpasangan DV8910](evidence/m5132-production/dv-refinement-literal-token-probe.json).
+Regresi host LAN, manifest serta foto pada revisi koreksi lulus 28 uji,
+dengan satu uji payload besar opt-in mengacu bukti sebelumnya. Fixture
+Chromium pada revisi koreksi lulus migrasi serta restore workspace dengan
+hasil Quick parsial identik. [Bukti Chromium setelah koreksi SQL](evidence/m5132-production/web-literal-search-regression.json).
 
 ### 9.4–9.5 · Integritas aset, tampilan dan regresi
 
@@ -688,7 +703,12 @@ berurutan. Foto Gudang OFF memunculkan teks tanpa pembacaan referensi loader.
 Puncak cache terdekode 1.387.200 B, handle tampilan 777.600 B dan antrean
 4 dari batas 18. Probe melihat dua kamera dan izin fixture telah tersedia.
 Probe tidak mengukur hasil kamera fisik. Paket terlindungi lolos pemeriksaan.
-[Bukti rute Poco](evidence/m5132-production/poco-refinement-ui-routes.json). Bukti fisik kamera dan pemilih Poco sebelumnya tetap berlaku
+[Bukti rute Poco](evidence/m5132-production/poco-refinement-ui-routes.json).
+Pada DV8910, pengukuran rute awal membuktikan Favorit, Quick, Deep dan dua
+checkout. Percobaan pertama berhenti pada pemilih baris ganda saat transisi
+Deep. Percobaan kedua berhenti saat fixture menunggu foto Gudang sebelum
+menggulir melewati kontrol filter. Audit identitas dan file fixture cocok.
+[Bukti percobaan awal DV8910](evidence/m5132-production/dv-refinement-ui-initial-attempts.json). Bukti fisik kamera dan pemilih Poco sebelumnya tetap berlaku
 karena kedua jalur tidak berubah. Profil foto tetap 640/q75 dan 160/q75.
 Pemilik kemudian menjalankan perbandingan fisik Poco F6 pada botol air
 minum plastik dan kemasan makanan ringan. Kedua profil menggunakan

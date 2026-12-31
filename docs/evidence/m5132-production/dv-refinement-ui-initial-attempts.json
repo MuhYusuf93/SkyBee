@@ -1,0 +1,48 @@
+[
+  {
+    "device": "dv",
+    "pass": false,
+    "beforeFileCount": 10312,
+    "candidateSha256": "6f289ca111a88a7a7c1d8ed1e6f96caca656be5b202eb9fe18f0e9aa3085f675",
+    "priorApkSha256": "56654183604f99c559a3f949e5e378923a8fe6d419e88f6a7258e65bb9a325fa",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "failure": "AssertionError('Android fixture assertion failed')",
+    "completedFixtureStages": [
+      "favorite",
+      "quickViewportStableDuringPressure",
+      "deep"
+    ],
+    "failedStage": "Penunjuk baris ganda sesudah transisi Deep"
+  },
+  {
+    "device": "dv",
+    "pass": false,
+    "beforeFileCount": 10312,
+    "candidateSha256": "681b70f69a1591ade4487e5addb69e422a846c92d2e19ae4d73beed010a5ac5d",
+    "priorApkSha256": "7dd89168fc054d9d356c2437d16d770116c32977438cf0d5354873fa28b18ad6",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "failure": "AssertionError('Android fixture assertion failed')",
+    "completedFixtureStages": [
+      "favorite",
+      "quickViewportStableDuringPressure",
+      "deep",
+      "cartPhotoAndCheckout",
+      "staleQueryAndMissingPhotoCheckout"
+    ],
+    "failedStage": "Daftar Gudang bermula di bawah kontrol filter pada viewport ini"
+  }
+]
