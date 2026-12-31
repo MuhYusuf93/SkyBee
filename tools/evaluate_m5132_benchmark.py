@@ -39,7 +39,7 @@ def summarize(report, condition):
     search_count = facts.get("searchSamplesPerCondition", 0)
     transaction_count = len(rows)
     photo_count = facts.get("thumbnailSamples", 0)
-    matched = (
+    comparable = (
         facts.get("methodology") == 2
         and facts.get("catalogSize") == 10_000
         and facts.get("liveContexts") == 1
@@ -55,19 +55,17 @@ def summarize(report, condition):
             for kind in ("exactName", "exactAlias", "partialName")
         )
         and (condition != "B" or facts.get("retainedOff") is True)
-        and (
-            condition != "D"
-            or (
-                photo_count >= 20
-                and len(photos) == photo_count
-                and {row.get("sample") for row in photos} == set(range(photo_count))
-                and all(metric["samples"] == photo_count for metric in photo_metrics.values())
-            )
-        )
+    )
+    complete_photos = condition != "D" or (
+        photo_count >= 20
+        and len(photos) == photo_count
+        and {row.get("sample") for row in photos} == set(range(photo_count))
+        and all(metric["samples"] == photo_count for metric in photo_metrics.values())
     )
     return {
         "runnerPass": report.get("pass", False),
-        "matched": matched,
+        "comparableWorkload": comparable,
+        "matched": comparable and complete_photos,
         "apkSha256": report.get("candidateSha256"),
         "metrics": metrics,
         "queryClasses": per_class,
@@ -98,9 +96,9 @@ def evaluate(sources):
         conditions[condition] = summarize(report, condition)
 
     overhead = {}
-    if "A" in conditions and conditions["A"]["matched"]:
+    if "A" in conditions and conditions["A"]["comparableWorkload"]:
         for condition in ("B", "D"):
-            if condition not in conditions or not conditions[condition]["matched"]:
+            if condition not in conditions or not conditions[condition]["comparableWorkload"]:
                 continue
             diffs = {}
             for field in TRANSACTION:

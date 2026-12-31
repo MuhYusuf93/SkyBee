@@ -442,6 +442,124 @@ Paket mandiri tetap pada versi
 terakhir yang terverifikasi di M5.6.1; artefak uji hanya menargetkan
 `com.example.kasir_app.integration`.
 
+## Penyempurnaan penutupan
+
+### 9.1–9.2 · Metodologi E07 dan antrean Pencarian Cepat
+
+Pembanding dikoreksi memakai satu proses fixture dan satu konteks database
+per kondisi. A adalah V92 tanpa fitur foto, dengan perbaikan pencarian bersama
+yang identik. B adalah V93 dengan preferensi Mati dan 10.000 master tetap ada.
+D menyalakan foto pada 10.000 SKU. Setiap proses mulai dari fakta bisnis
+sintetis yang setara, satu pemanasan, lalu 50 scan ke keranjang dan 50
+submit layanan checkout. Submit tidak mencakup keseluruhan perjalanan layar
+pembayaran. Pencarian mengukur 30 sampel Quick/Deep, masing-masing sepuluh
+nama tepat, nama parsial dan alias tepat. Dua puluh empat produk lain untuk
+pengukuran D belum pernah ditampilkan pada putaran transaksi. Pengukuran
+dingin dimulai saat baris yang benar tampil dan berakhir ketika bitmap
+benar-benar terlihat, kemudian pengukuran hangat memakai produk yang sama dari
+cache terdekode. Gambar fixture mencakup empat rasio aspek dan variasi detail
+sintetis. Semua putaran terdahulu, kegagalan dan data per kondisi tetap berlaku
+sebagai pengamatan pada metodologinya masing-masing.
+
+Jika pemindaian indeks tidak menemukan kandidat, layanan memakai kembali lease
+dan pemeriksaan cakupan yang sudah berlangsung untuk perhitungan ranking
+penuh. Hit yang dapat dipilih tetap muncul dari indeks terlebih dahulu.
+Pekerjaan yang usang karena query atau generasi berubah berhenti sebelum SQL
+berikutnya atau proyeksi, setelah pemeriksaan yang relevan. Peringkat, syarat
+kelayakan, pagination, perilaku barcode dan fallback typo tetap mengikuti
+kueri biasa. Regresi host memeriksa hasil dan kursor penuh, hit cepat, serta
+satu lease saat miss. Suite pencarian, D-05/D-06, provider, Deep dan migrasi
+terarah lulus 34 uji. Satu benchmark host historis opt-in dilewati.
+Eksperimen SQL host terpisah membuang join ulang tabel produk dari query
+ranking penuh. Hasil lima bentuk kueri cocok pada fixture 10.000 SKU, dengan
+median contoh parsial 19,51 → 18,57 ms dan kueri luas 19,37 → 14,63 ms.
+Percobaan lokal ini belum mempunyai pembandingan perangkat untuk seluruh
+jalur ranking. SQL produksi pada putaran ini tetap sama.
+Nama fase tetap tidak berisi data toko. Array lease mendokumentasikan
+jumlah, jumlah waktu antre proses, antre gate, dan waktu di dalam lease
+dalam mikrodetik. Angka agregat tersebut dapat mencakup pekerjaan tumpang
+tindih dan dipisahkan dari waktu dinding pada tiap aksi.
+
+Sumber A yang dikoreksi `376158336d855f41fd19d8c7c61933287ec9e64c`,
+APK profil SHA-256
+`4ca98ddd5adeb536c749dbad7c1ffbf902716355f8874e7de15055f51d031b34`.
+Sumber B/D `95519563874123f148096662a8e81cc1876a13d8`.
+Ketiganya memakai paket integrasi +92 untuk pemasangan in-place fixture
+dan mempertahankan perbedaan skema V92/V93. Instrumen memakai entrypoint
+isolasi yang sama. Nilai `pass` runner berarti eksekusi dan audit memenuhi
+kontrak runner. `tools/evaluate_m5132_benchmark.py` menilai sampel dan ambang
+secara terpisah. Pada rangkaian ini, hitungan frame D mencakup pengukuran
+gambar terpisah. Interpretasi jank harus mempertimbangkan cakupan tersebut.
+
+Pada Poco F6, D menghasilkan p95 Quick 463,1 ms, Deep 657,8 ms, scan
+239,6 ms dan submit 165,8 ms. Dingin 505,6 ms dan hangat 128,3 ms, masing-masing
+24 sampel tanpa timeout. Pengisian daya AC terdeteksi saat awal dan akhir.
+Temperatur baterai berubah dari 36,6 °C ke 39,6 °C.
+Tidak ada ANR yang tercatat. Audit file paket mandiri 176/176 dan paket
+operasional 6/6 cocok. [Raw Poco D](evidence/m5132-production/poco-benchmark-matched-d.json).
+Poco B dengan master tetap ada mencatat Quick 502,8 ms, Deep 847,4 ms, scan
+254,1 ms dan submit 165,3 ms. Seluruh sepuluh sampel parsial pada B dan D
+menandai fallback memakai kembali lease. Median SQL ranking parsial adalah
+142,3 ms pada B dan 104,1 ms pada D. Pengamatan ini terpisah dari nilai p95
+dan tidak menunjukkan sebab dari selisih B/D. [Raw Poco B](evidence/m5132-production/poco-benchmark-matched-b.json).
+Target relatif tetap memerlukan pembanding yang sepadan sampai seluruh data
+tersedia.
+
+### 9.3 · Perangkat
+
+Realme C11 kembali menjawab shell dengan serial dan model yang sesuai.
+Paket integrasi ber-UID 10238 dan proses sebelumnya sudah berhenti. APK
+sebelum uji ulang cocok dengan SHA-256 fixture D yang sempat terputus.
+Audit sebelum/sesudah uji berikutnya mempertahankan UID, identitas paket
+dan 1.594 file fixture sebelumnya. Paket biasa dan mandiri tidak terpasang
+untuk user yang diuji. Putaran arsip besar pertama mempersiapkan 206 master
+dan berhenti pada tahap backup saat otorisasi manajemen kedaluwarsa.
+Percobaan tersebut memakai APK lama yang juga pernah mengalami kegagalan
+sesi pada DV8910. Retest memakai APK yang mengulang otorisasi antara operasi
+panjang. [Audit Realme dan kegagalan](evidence/m5132-production/realme-refinement-first-large-attempt.json).
+
+Pada DV8910 pencatatan awal menunjukkan Awake, mStayOn=false dan proses
+Onvifer teramati. Transfer APK fixture awal berhenti setelah timeout ADB.
+Percobaan terarah dengan salinan awal terverifikasi lokal mencapai timeout
+verifikasi identitas shell sebelum pemasangan. Pengujian tidak mengubah
+pengaturan daya dan tidak menjalankan tindakan terhadap Onvifer.
+[Bukti hambatan](evidence/m5132-production/dv-refinement-adb-interruption.json).
+
+### 9.4–9.5 · Integritas aset, tampilan dan regresi
+
+Uji host baru menjalankan pembuatan, penggantian dan kegagalan memperoleh
+lease cleanup setelah commit. Master pengganti tetap valid dan master lama
+masih ada. Setelah pengaktifan kembali dan arsip/reactivasi, uji memeriksa
+ruang kerja lain, kerusakan master, perbaikan dengan byte yang benar,
+pelepasan foto, purge barang dengan otorisasi Pemilik, dan cleanup akhir.
+Rangkaian host terkait foto, barcode, arsip, checkout dan LAN lulus 54 uji,
+dengan uji payload besar opt-in menggunakan bukti sebelumnya. Regresi
+LAN memeriksa hasil pencarian, filter, data publik, pairing dan retry
+posting. Build Web rilis dan fixture Chromium lulus. Uji Chromium menambah
+perbandingan hasil parsial antara fallback dalam satu lease dan ranking penuh
+setelah pemulihan workspace. Rute foto tetap tidak tersedia di Web.
+[Bukti Chromium](evidence/m5132-production/web-refinement-regression.json).
+APK operasional rilis V93 universal 124.759.480 B, sama ukuran dengan kandidat
+terdahulu dan 2.261.044 B lebih besar dari V92 yang memakai koreksi pencarian
+identik. Verifikasi paket dan sertifikat cocok pada keduanya, dengan 15
+pustaka native dalam tiga ABI, ELF serta alignment ZIP 16 KiB. Selisih native
+terkompresi adalah 720.896 B untuk arm64-v8a, 884.736 B untuk armeabi-v7a dan
+655.360 B untuk x86_64. Keduanya di-build lokal tanpa pemasangan.
+[Bukti rilis](evidence/m5132-production/android-refinement-release.json).
+
+Dua puluh kombinasi palet, mode dan ID/EN pada 320 dp serta skala 2×
+menunjukkan foto sintetis yang benar-benar didekode, ukuran slot stabil dari
+placeholder, semantik, aksi dan target sentuh. Bukti aktual host
+[terang](evidence/m5132-production/host-photo-loaded-light-id.png) dan
+[gelap](evidence/m5132-production/host-photo-loaded-dark-id.png).
+Kasus viewport lanskap tetap memeriksa pelepasan offscreen, jeda checkout
+dan pressure. Bukti fisik kamera dan pemilih Poco sebelumnya tetap berlaku
+karena kedua jalur tidak berubah. Profil foto tetap 640/q75 dan 160/q75.
+Foto toko representatif tambahan dan jalur perangkat yang belum terverifikasi
+masih dicatat sebagai cakupan terbuka. Pemilik sedang tidak tersedia untuk
+pengambilan tambahan dan akan memberi kabar saat tersedia. Uji otomatis
+dapat diteruskan.
+
 ## Reproduksi
 
 Pengujian Android wajib mengikuti `tools/test_android.ps1 -PrepareOnly`,
@@ -454,6 +572,14 @@ entrypoint yang memanggil `runM5132Benchmark()`, tanpa sumber foto.
 `KASIR_M5132_PHOTO_RECOVERY=<namespace angka unik>` memakai marker
 `M5132_PHOTO_RESTART_READY` untuk satu restart fixture melalui runner.
 `KASIR_M5132_LARGE_BACKUP=true` menambah arsip skala besar pada entry smoke.
+Untuk E07 metodologi kedua, tambahkan `KASIR_M5132_MATCHED=true`,
+`KASIR_M5132_SAMPLES=50`, `KASIR_M5132_SEARCH_SAMPLES=30` dan
+`KASIR_M5132_THUMBNAIL_SAMPLES=24`. A memakai cabang pembanding V92
+di atas. B memakai `KASIR_M5132_RETAINED_OFF=true`, D memakai
+`KASIR_M5132_ACTIVE_ONLY=true`. Pasang setiap APK melalui runner dengan
+marker `M5132_BENCH_RESULT` dan audit paket. Evaluasi laporan JSON dengan
+`tools/evaluate_m5132_benchmark.py --A <A.json> --B <B.json> --D <D.json>`.
+Skor numerik dipisahkan dari hasil runner dan checklist gerbang lain.
 `KASIR_M5132_OFF_ONLY=true` menjalankan kontrol kandidat Mati sendiri pada
 entry benchmark dengan jumlah SKU dan sampel yang sama.
 `KASIR_M5132_ACTIVE_ONLY=true` menjalankan kontrol kandidat dengan foto

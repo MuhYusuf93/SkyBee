@@ -1,0 +1,26 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 1594,
+  "candidateSha256": "74311f109dcfad932d1bd848674f48e3456d19dfa0b6605fb25d9fe8ff41bc01",
+  "priorApkSha256": "6e02982dd53e690f7d696f82ebdef349c5006507c8d6fedb748068ffb9e65990",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')",
+  "diagnosis": "managementSessionLockedEnterPinAgain",
+  "stage": "backup",
+  "mastersStaged": 206,
+  "elapsedMs": 485278,
+  "resumedAdbIdentity": {
+    "serial": "0062112V2210F9B3",
+    "model": "RMX3231",
+    "fixtureUid": 10238,
+    "fixtureProcessRunningBeforeRetry": false
+  }
+}

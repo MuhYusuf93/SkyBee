@@ -1,0 +1,24 @@
+{
+  "device": "DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device)",
+  "endpoint": "192.168.0.102:5555",
+  "observedBefore": {
+    "mWakefulness": "Awake",
+    "mStayOn": false,
+    "onviferProcessVisible": true
+  },
+  "attempts": [
+    {
+      "operation": "pull prior fixture APK",
+      "timeoutSeconds": 180,
+      "candidateInstallStarted": false
+    },
+    {
+      "operation": "verify ro.product.device with verified local prior APK cached",
+      "timeoutSeconds": 180,
+      "candidateInstallStarted": false
+    }
+  ],
+  "cctvCommandExecuted": false,
+  "powerSettingChanged": false,
+  "result": "BLOCKED"
+}

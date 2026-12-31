@@ -26,6 +26,13 @@ penyimpanan dan UI yang tersisa masih terbuka.
 Pada kontrol foto aktif terpisah, overhead lulus di Poco F6 dan DV8910.
 Quick DV8910 tetap di 1.031,2 ms. Kontrol Realme terhambat timeout shell
 ADB sesudah run kandidat lengkap sudah selesai.
+Penyempurnaan E07 memisahkan setiap kondisi dalam satu proses fixture dan
+menggunakan perbaikan lease yang sama pada pembanding V92 dan kandidat V93.
+Poco F6 menyelesaikan kontrol D dengan p95 Quick 463,1 ms dan Deep 657,8 ms.
+DV8910 terhambat timeout ADB sebelum pemasangan fixture pembanding. Shell
+Realme C11 sempat pulih dan UID serta file fixture lolos audit; percobaan
+arsip besar pertama mencapai tahap backup sebelum otorisasi kedaluwarsa.
+Pengujian aset host dan regresi pencarian Web terbaru lulus.
 Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Pemeriksaan
 mandiri tetap mencakup ketiga perangkat. Pembatalan pemilih lulus di Poco F6.
 Paket mandiri +91 tetap menjadi pemasangan terakhir

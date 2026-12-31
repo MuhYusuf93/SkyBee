@@ -5,6 +5,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
+import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
@@ -54,8 +55,29 @@ Future<void> main() async {
           item.priceMinor != state[3]) {
         throw StateError('Restored business facts changed');
       }
+      stage = 'adaptiveSearch';
+      const query = 'orange tea';
+      const order = ProductSearchOrder.adaptive;
+      final ranked = await restored.search.page(
+        query,
+        order: order,
+        includeTypos: false,
+      );
+      final first = await restored.search.page(
+        query,
+        order: order,
+        includeTypos: false,
+        indexedFirst: true,
+        continueOnIndexMiss: true,
+      );
+      if (first.isIndexedPreview ||
+          first.items.single.id != id ||
+          ranked.items.single.id != id) {
+        throw StateError('Partial search changed after Web restore');
+      }
       outcome = {
         'pass': true,
+        'adaptivePartialSearchPreserved': true,
         'schema': 93,
         'legacyMigration': true,
         'legacyAndRestoredFactsMatch': true,

@@ -287,7 +287,8 @@ memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
 
 - **M5.13.2 · OPEN.** Pemilik menyetujui produksi foto opsional Android sebelum
   M5.18, termasuk pembuatan dan pemulihan cadangan foto manual. Gerbang yang
-  masih terbuka meliputi penerimaan perangkat, kinerja dan uji pemulihan.
+  masih terbuka meliputi pembandingan A/B/D terisolasi, bukti perangkat,
+  mutu fisik, serta pemulihan arsip besar Realme.
   [Bukti dan gerbang M5.13.2](M5132_ACCEPTANCE.md).
 
 Kandidat pembahasan terpisah meliputi kebijakan retur global, batas atau

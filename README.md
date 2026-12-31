@@ -4,7 +4,9 @@
 menggunakan foto opsional per identitas produk, bawaan Mati, dan pilihan
 penyertaan pada cadangan manual. Kamera dan pemilih lulus di Poco F6,
 serta dua mode cadangan lulus lintas perangkat dari Poco F6 ke Realme C11.
-Pemasangan mandiri menunggu gerbang kinerja E07 dan penerimaan yang tersisa.
+Penyempurnaan memakai pembanding kinerja A/B/D terisolasi dan perbaikan
+lease Pencarian Cepat. Pemasangan mandiri menunggu E07 dan gerbang perangkat
+yang tersisa.
 Status dan bukti kandidat
 tercatat di [laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
 

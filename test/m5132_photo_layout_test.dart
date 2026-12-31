@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
@@ -43,6 +44,72 @@ void main() {
       }
     });
   }
+  late Directory layoutArea;
+  late ProductPhotoService layoutPhotos;
+  const layoutProduct = 'layout-sample';
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  void mockLayoutStorage() {
+    messenger.setMockMethodCallHandler(KasirPlatform.channel, (call) async {
+      if (call.method == 'key') return 'ab' * 32;
+      if (call.method == 'syncDirectory') return null;
+      throw MissingPluginException(call.method);
+    });
+  }
+
+  setUpAll(() async {
+    sqfliteFfiInit();
+    mockLayoutStorage();
+    layoutArea = await Directory.systemTemp.createTemp('m5132-layout-');
+    final db = DatabaseCoordinator(
+      factory: databaseFactoryFfi,
+      databasePath: '${layoutArea.path}/test.db',
+      closeAfterOperation: true,
+    );
+    layoutPhotos = ProductPhotoService(
+      db,
+      ManagementService(db, StoreClock()),
+      const KasirPlatform(),
+    );
+    final sample = img.Image(width: 240, height: 240)
+      ..clear(img.ColorRgb8(236, 213, 165));
+    img.fillRect(
+      sample,
+      x1: 77,
+      y1: 18,
+      x2: 163,
+      y2: 223,
+      color: img.ColorRgb8(39, 118, 90),
+    );
+    img.fillRect(
+      sample,
+      x1: 87,
+      y1: 91,
+      x2: 153,
+      y2: 177,
+      color: img.ColorRgb8(238, 179, 49),
+    );
+    img.fillCircle(
+      sample,
+      x: 120,
+      y: 131,
+      radius: 24,
+      color: img.ColorRgb8(245, 114, 54),
+    );
+    final encoded = encodeProductPhoto(img.encodePng(sample));
+    final ref = ProductPhotoRef.create(layoutProduct, encoded);
+    await layoutPhotos.files.publish(ref, encoded.jpeg);
+    await db.read((sql) async {
+      await sql.execute('PRAGMA foreign_keys=OFF');
+      await sql.insert(productPhotoTable, ref.toRow());
+    });
+    messenger.setMockMethodCallHandler(KasirPlatform.channel, null);
+  });
+  tearDownAll(() async {
+    layoutPhotos.dispose();
+    await layoutArea.delete(recursive: true);
+  });
+
   for (final palette in AppearancePalette.values) {
     for (final brightness in Brightness.values) {
       for (final language in ['id', 'en']) {
@@ -51,20 +118,16 @@ void main() {
           (tester) async {
             await tester.binding.setSurfaceSize(const Size(320, 420));
             addTearDown(() => tester.binding.setSurfaceSize(null));
-            final db = DatabaseCoordinator(
-              factory: databaseFactoryFfi,
-              databasePath: inMemoryDatabasePath,
+            mockLayoutStorage();
+            addTearDown(
+              () => messenger.setMockMethodCallHandler(
+                KasirPlatform.channel,
+                null,
+              ),
             );
-            final service = ProductPhotoService(
-              db,
-              ManagementService(db, StoreClock()),
-              const KasirPlatform(),
-            );
-            final loader = ProductPhotoLoader(service);
-            addTearDown(() async {
-              loader.dispose();
-              service.dispose();
-            });
+            final loader = ProductPhotoLoader(layoutPhotos);
+            addTearDown(loader.dispose);
+            layoutPhotos.enabled.value = false;
             final semantics = tester.ensureSemantics();
             try {
               final capture = GlobalKey();
@@ -92,7 +155,7 @@ void main() {
                                   title: Row(
                                     children: [
                                       ProductPhotoView(
-                                        null,
+                                        layoutProduct,
                                         key: slot,
                                         loader: loader,
                                         size: 38,
@@ -113,11 +176,17 @@ void main() {
                 ),
               );
               expect(tester.getSize(find.byKey(slot)), Size.zero);
-              service.enabled.value = true;
-              await tester.pumpAndSettle();
+              layoutPhotos.enabled.value = true;
+              await tester.pump();
               expect(tester.getSize(find.byKey(slot)), const Size(46, 38));
               expect(find.bySemanticsLabel(name), findsOneWidget);
               expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+              final drawn = find.byKey(
+                const ValueKey('product-photo-$layoutProduct'),
+              );
+              await waitForLoadedPhoto(tester, drawn);
+              expect(tester.getSize(find.byKey(slot)), const Size(46, 38));
+              expect(find.bySemanticsLabel(name), findsOneWidget);
               expect(tester.takeException(), isNull);
               await expectLater(
                 tester,
@@ -129,14 +198,9 @@ void main() {
               );
               await tester.tap(find.text(name));
               expect(taps, 1);
-              service.enabled.value = false;
-              await tester.pumpAndSettle();
-              expect(tester.getSize(find.byKey(slot)), Size.zero);
               if (_capture &&
                   language == 'id' &&
                   palette == AppearancePalette.emerald) {
-                service.enabled.value = true;
-                await tester.pumpAndSettle();
                 final boundary =
                     capture.currentContext!.findRenderObject()!
                         as RenderRepaintBoundary;
@@ -149,7 +213,7 @@ void main() {
                     final output = Directory('docs/evidence/m5132-production');
                     output.createSync(recursive: true);
                     File(
-                      '${output.path}/host-photo-slot-${brightness.name}-id.png',
+                      '${output.path}/host-photo-loaded-${brightness.name}-id.png',
                     ).writeAsBytesSync(
                       png.buffer.asUint8List(
                         png.offsetInBytes,
@@ -161,6 +225,11 @@ void main() {
                   }
                 });
               }
+              layoutPhotos.enabled.value = false;
+              await tester.pumpAndSettle();
+              expect(tester.getSize(find.byKey(slot)), Size.zero);
+              expect(drawn, findsNothing);
+              await tester.pumpWidget(const SizedBox.shrink());
             } finally {
               semantics.dispose();
             }
@@ -262,18 +331,8 @@ void _activePhotoViewport() {
           ),
         );
 
-        Future<void> reveal(Finder target) async {
-          for (var i = 0; i < 100 && target.evaluate().isEmpty; i++) {
-            await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 20)),
-            );
-            await tester.pump(const Duration(milliseconds: 30));
-          }
-          expect(target, findsOneWidget);
-        }
-
         expect(find.text('Product 0'), findsOneWidget);
-        await reveal(firstImage);
+        await waitForLoadedPhoto(tester, firstImage);
         expect(lastImage, findsNothing);
         loader.checkoutActivity(true);
         scroller.jumpTo(scroller.position.maxScrollExtent);
@@ -283,7 +342,7 @@ void _activePhotoViewport() {
         expect(find.text('Product 24'), findsOneWidget);
         expect(lastImage, findsNothing);
         loader.checkoutActivity(false);
-        await reveal(lastImage);
+        await waitForLoadedPhoto(tester, lastImage);
         loader.didHaveMemoryPressure();
         await tester.pump();
         expect(lastImage, findsNothing);
@@ -292,4 +351,14 @@ void _activePhotoViewport() {
       },
     );
   });
+}
+
+Future<void> waitForLoadedPhoto(WidgetTester tester, Finder target) async {
+  for (var i = 0; i < 100 && target.evaluate().isEmpty; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 30));
+  }
+  expect(target, findsOneWidget);
 }

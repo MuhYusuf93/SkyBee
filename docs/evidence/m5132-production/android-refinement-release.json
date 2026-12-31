@@ -1,0 +1,45 @@
+{
+  "correctedV92": {
+    "productionSourceCommit": "376158336d855f41fd19d8c7c61933287ec9e64c",
+    "package": "com.example.kasir_app",
+    "versionName": "0.5.17",
+    "versionCode": 92,
+    "bytes": 122498436,
+    "sha256": "96817120c2ba5aa20c8c8e9772ddab50b56c1054baa040e9e5e593e649ac35b9",
+    "minSdk": 24,
+    "signingCertificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "aligned16KiB": true,
+    "nativeLibrariesVerified": 15,
+    "compressedNativeBytesByAbi": {
+      "arm64-v8a": 38562784,
+      "armeabi-v7a": 36914256,
+      "x86_64": 40866640
+    },
+    "installed": false
+  },
+  "candidateV93": {
+    "productionSourceCommit": "71ae20aaa7d36ce2aaaa74f7b9a9980f62a0ae5f",
+    "package": "com.example.kasir_app",
+    "versionName": "0.5.17",
+    "versionCode": 92,
+    "bytes": 124759480,
+    "sha256": "d2aed0a94ae2e5410021e8f5b9baf1505ff409f8bf9fa3e3e553ad9e5ad012a6",
+    "minSdk": 24,
+    "signingCertificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "aligned16KiB": true,
+    "nativeLibrariesVerified": 15,
+    "compressedNativeBytesByAbi": {
+      "arm64-v8a": 39283680,
+      "armeabi-v7a": 37798992,
+      "x86_64": 41522000
+    },
+    "installed": false
+  },
+  "candidateMinusCorrectedBaselineBytes": 2261044,
+  "candidateMinusPriorAuditedCandidateBytes": 0,
+  "compressedNativeDeltaByAbi": {
+    "arm64-v8a": 720896,
+    "armeabi-v7a": 884736,
+    "x86_64": 655360
+  }
+}

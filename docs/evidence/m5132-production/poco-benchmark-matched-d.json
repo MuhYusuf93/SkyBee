@@ -1,0 +1,2083 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3483,
+  "candidateSha256": "31064ea8c3ec96547e36df174c7a5ce27e7128b2f11b7fc5f2d826eb4bb2dae3",
+  "priorApkSha256": "863584579ceb7622627de79f5076770b9a216ba2da77049414ea68b3c57103a0",
+  "facts": {
+    "samples": 50,
+    "catalogSize": 10000,
+    "samplesByCondition": {
+      "D": 50
+    },
+    "methodology": 2,
+    "liveContexts": 1,
+    "retainedOff": false,
+    "searchSamplesPerCondition": 30,
+    "thumbnailSamples": 24,
+    "frameCount": 5714,
+    "framesOver32ms": 10,
+    "rssBytes": 352174080,
+    "peakRssBytes": 391114752,
+    "countersBefore": {
+      "cpuUserTicks": 21923,
+      "cpuSystemTicks": 3473,
+      "readBytes": 32116736,
+      "writeBytes": 977375232,
+      "pssKiB": 137447
+    },
+    "countersAfter": {
+      "cpuUserTicks": 28783,
+      "cpuSystemTicks": 4820,
+      "readBytes": 74506240,
+      "writeBytes": 1017212928,
+      "pssKiB": 219281
+    },
+    "freeBytesBeforeSamples": 219194867712,
+    "freeBytesAfterSamples": 219194146816
+  },
+  "samples": [
+    {
+      "condition": "D",
+      "sample": 0,
+      "queryClass": "exactName",
+      "quickUs": 380643,
+      "quickTraceUs": {
+        "quick.request": 23413,
+        "quick.start": 246416,
+        "quick.index.queue": 246420,
+        "quick.index.lease": 250464,
+        "quick.index.sql.start": 274560,
+        "quick.index.sql.end": 334112,
+        "quick.index.project.end": 337748,
+        "quick.index.end": 340515,
+        "quick.index.publish": 340519,
+        "quick.full.queue": 340525,
+        "quick.full.lease": 341317,
+        "quick.full.sql.start": 354902
+      },
+      "quickLeases": [
+        3,
+        35777,
+        13686,
+        218111
+      ],
+      "deepUs": 425971,
+      "deepLeases": [
+        2,
+        145451,
+        1934,
+        443739
+      ],
+      "scanUs": 112141,
+      "scanLeaseWaitUs": 5470,
+      "scanLeases": [
+        2,
+        49,
+        5421,
+        80905
+      ],
+      "commitUs": 140535,
+      "commitLeaseHeldUs": 131399,
+      "commitLeases": [
+        1,
+        6,
+        7649,
+        131399
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 1,
+      "queryClass": "partialName",
+      "quickUs": 434828,
+      "quickTraceUs": {
+        "quick.request": 10481,
+        "quick.start": 232833,
+        "quick.index.queue": 232838,
+        "quick.index.lease": 237119,
+        "quick.index.sql.start": 249709,
+        "quick.index.sql.end": 292644,
+        "quick.full.reuse": 292652,
+        "quick.full.sql.start": 293520,
+        "quick.full.sql.end": 397981,
+        "quick.full.project.end": 400857,
+        "quick.index.end": 403842,
+        "quick.full.end": 403846,
+        "quick.full.publish": 403886
+      },
+      "quickLeases": [
+        3,
+        128170,
+        5279,
+        275912
+      ],
+      "deepUs": 217275,
+      "deepLeases": [
+        1,
+        277,
+        28668,
+        121387
+      ],
+      "scanUs": 126892,
+      "scanLeaseWaitUs": 5494,
+      "scanLeases": [
+        2,
+        65,
+        5429,
+        93614
+      ],
+      "commitUs": 151882,
+      "commitLeaseHeldUs": 148142,
+      "commitLeases": [
+        1,
+        6,
+        2156,
+        148142
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 2,
+      "queryClass": "exactAlias",
+      "quickUs": 348810,
+      "quickTraceUs": {
+        "quick.request": 21108,
+        "quick.start": 241939,
+        "quick.index.queue": 241942,
+        "quick.index.lease": 244379,
+        "quick.index.sql.start": 256359,
+        "quick.index.sql.end": 294589,
+        "quick.index.project.end": 299230,
+        "quick.index.end": 305032,
+        "quick.index.publish": 305043,
+        "quick.full.queue": 305085,
+        "quick.full.lease": 306142,
+        "quick.full.sql.start": 312991
+      },
+      "quickLeases": [
+        5,
+        180382,
+        6615,
+        191150
+      ],
+      "deepUs": 614583,
+      "deepLeases": [
+        2,
+        111261,
+        2971,
+        627340
+      ],
+      "scanUs": 135761,
+      "scanLeaseWaitUs": 8535,
+      "scanLeases": [
+        2,
+        86,
+        8449,
+        97714
+      ],
+      "commitUs": 139633,
+      "commitLeaseHeldUs": 135696,
+      "commitLeases": [
+        1,
+        11,
+        2287,
+        135696
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 3,
+      "queryClass": "exactName",
+      "quickUs": 324895,
+      "quickTraceUs": {
+        "quick.request": 7713,
+        "quick.start": 228693,
+        "quick.index.queue": 228697,
+        "quick.index.lease": 231723,
+        "quick.index.sql.start": 248032,
+        "quick.index.sql.end": 273343,
+        "quick.index.project.end": 276713,
+        "quick.index.end": 279956,
+        "quick.index.publish": 279963,
+        "quick.full.queue": 280020,
+        "quick.full.lease": 280929,
+        "quick.full.sql.start": 287099
+      },
+      "quickLeases": [
+        4,
+        139200,
+        18320,
+        155838
+      ],
+      "deepUs": 475668,
+      "deepLeases": [
+        2,
+        161058,
+        2436,
+        492144
+      ],
+      "scanUs": 132767,
+      "scanLeaseWaitUs": 9483,
+      "scanLeases": [
+        2,
+        83,
+        9400,
+        95498
+      ],
+      "commitUs": 141899,
+      "commitLeaseHeldUs": 137000,
+      "commitLeases": [
+        1,
+        6,
+        1643,
+        137000
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 4,
+      "queryClass": "partialName",
+      "quickUs": 463120,
+      "quickTraceUs": {
+        "quick.request": 18393,
+        "quick.start": 240532,
+        "quick.index.queue": 240537,
+        "quick.index.lease": 247840,
+        "quick.index.sql.start": 262537,
+        "quick.index.sql.end": 298839,
+        "quick.full.reuse": 298848,
+        "quick.full.sql.start": 299735,
+        "quick.full.sql.end": 409864,
+        "quick.full.project.end": 411839,
+        "quick.index.end": 414903,
+        "quick.full.end": 414907,
+        "quick.full.publish": 414932
+      },
+      "quickLeases": [
+        4,
+        79621,
+        37989,
+        277145
+      ],
+      "deepUs": 198556,
+      "deepLeases": [
+        1,
+        237,
+        20633,
+        116241
+      ],
+      "scanUs": 134231,
+      "scanLeaseWaitUs": 5561,
+      "scanLeases": [
+        2,
+        67,
+        5494,
+        101392
+      ],
+      "commitUs": 144692,
+      "commitLeaseHeldUs": 140828,
+      "commitLeases": [
+        1,
+        5,
+        2738,
+        140828
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 5,
+      "queryClass": "exactAlias",
+      "quickUs": 347536,
+      "quickTraceUs": {
+        "quick.request": 18689,
+        "quick.start": 239435,
+        "quick.index.queue": 239438,
+        "quick.index.lease": 242573,
+        "quick.index.sql.start": 254506,
+        "quick.index.sql.end": 289824,
+        "quick.index.project.end": 293454,
+        "quick.index.end": 298542,
+        "quick.index.publish": 298551,
+        "quick.full.queue": 298616,
+        "quick.full.lease": 299675,
+        "quick.full.sql.start": 307355
+      },
+      "quickLeases": [
+        5,
+        128980,
+        6204,
+        163121
+      ],
+      "deepUs": 525835,
+      "deepLeases": [
+        2,
+        102615,
+        5863,
+        543940
+      ],
+      "scanUs": 128628,
+      "scanLeaseWaitUs": 28750,
+      "scanLeases": [
+        2,
+        70,
+        28680,
+        74706
+      ],
+      "commitUs": 137022,
+      "commitLeaseHeldUs": 134487,
+      "commitLeases": [
+        1,
+        10,
+        681,
+        134487
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 6,
+      "queryClass": "exactName",
+      "quickUs": 337070,
+      "quickTraceUs": {
+        "quick.request": 29744,
+        "quick.start": 250741,
+        "quick.index.queue": 250746,
+        "quick.index.lease": 254414,
+        "quick.index.sql.start": 272631,
+        "quick.index.sql.end": 300435,
+        "quick.index.project.end": 303992,
+        "quick.index.end": 307587,
+        "quick.index.publish": 307594,
+        "quick.full.queue": 307635,
+        "quick.full.lease": 309376,
+        "quick.full.sql.start": 322851
+      },
+      "quickLeases": [
+        3,
+        60630,
+        40177,
+        141905
+      ],
+      "deepUs": 451002,
+      "deepLeases": [
+        2,
+        189760,
+        5469,
+        449330
+      ],
+      "scanUs": 112045,
+      "scanLeaseWaitUs": 5482,
+      "scanLeases": [
+        2,
+        94,
+        5388,
+        83182
+      ],
+      "commitUs": 143737,
+      "commitLeaseHeldUs": 141531,
+      "commitLeases": [
+        1,
+        7,
+        647,
+        141531
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 7,
+      "queryClass": "partialName",
+      "quickUs": 417138,
+      "quickTraceUs": {
+        "quick.request": 15514,
+        "quick.start": 236178,
+        "quick.index.queue": 236182,
+        "quick.index.lease": 239534,
+        "quick.index.sql.start": 249871,
+        "quick.index.sql.end": 274002,
+        "quick.full.reuse": 274009,
+        "quick.full.sql.start": 274852,
+        "quick.full.sql.end": 377727,
+        "quick.full.project.end": 379982,
+        "quick.index.end": 383240,
+        "quick.full.end": 383243,
+        "quick.full.publish": 383269
+      },
+      "quickLeases": [
+        4,
+        49673,
+        19568,
+        240018
+      ],
+      "deepUs": 178717,
+      "deepLeases": [
+        1,
+        150,
+        15050,
+        114428
+      ],
+      "scanUs": 112167,
+      "scanLeaseWaitUs": 3771,
+      "scanLeases": [
+        2,
+        39,
+        3732,
+        81150
+      ],
+      "commitUs": 100930,
+      "commitLeaseHeldUs": 99184,
+      "commitLeases": [
+        1,
+        5,
+        832,
+        99184
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 8,
+      "queryClass": "exactAlias",
+      "quickUs": 308168,
+      "quickTraceUs": {
+        "quick.request": 24564,
+        "quick.start": 245021,
+        "quick.index.queue": 245022,
+        "quick.index.lease": 246374,
+        "quick.index.sql.start": 254011,
+        "quick.index.sql.end": 271667,
+        "quick.index.project.end": 273586,
+        "quick.index.end": 276103,
+        "quick.index.publish": 276110,
+        "quick.full.queue": 276147,
+        "quick.full.lease": 277090,
+        "quick.full.sql.start": 281932
+      },
+      "quickLeases": [
+        4,
+        36164,
+        3715,
+        151228
+      ],
+      "deepUs": 547834,
+      "deepLeases": [
+        2,
+        121785,
+        2074,
+        557102
+      ],
+      "scanUs": 95075,
+      "scanLeaseWaitUs": 3396,
+      "scanLeases": [
+        2,
+        41,
+        3355,
+        59348
+      ],
+      "commitUs": 111208,
+      "commitLeaseHeldUs": 109632,
+      "commitLeases": [
+        1,
+        5,
+        636,
+        109632
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 9,
+      "queryClass": "exactName",
+      "quickUs": 307441,
+      "quickTraceUs": {
+        "quick.request": 20070,
+        "quick.start": 241445,
+        "quick.index.queue": 241449,
+        "quick.index.lease": 243965,
+        "quick.index.sql.start": 257883,
+        "quick.index.sql.end": 272242,
+        "quick.index.project.end": 274887,
+        "quick.index.end": 277492,
+        "quick.index.publish": 277499,
+        "quick.full.queue": 277559,
+        "quick.full.lease": 278825,
+        "quick.full.sql.start": 290573
+      },
+      "quickLeases": [
+        4,
+        35844,
+        4528,
+        144117
+      ],
+      "deepUs": 434279,
+      "deepLeases": [
+        2,
+        172813,
+        2073,
+        438937
+      ],
+      "scanUs": 130733,
+      "scanLeaseWaitUs": 5024,
+      "scanLeases": [
+        2,
+        268,
+        4756,
+        93054
+      ],
+      "commitUs": 137698,
+      "commitLeaseHeldUs": 135870,
+      "commitLeases": [
+        1,
+        10,
+        839,
+        135870
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 10,
+      "queryClass": "partialName",
+      "quickUs": 396059,
+      "quickTraceUs": {
+        "quick.request": 8908,
+        "quick.start": 230332,
+        "quick.index.queue": 230355,
+        "quick.index.lease": 232173,
+        "quick.index.sql.start": 242648,
+        "quick.index.sql.end": 261079,
+        "quick.full.reuse": 261085,
+        "quick.full.sql.start": 261635,
+        "quick.full.sql.end": 347595,
+        "quick.full.project.end": 350437,
+        "quick.index.end": 356858,
+        "quick.full.end": 356862,
+        "quick.full.publish": 356899
+      },
+      "quickLeases": [
+        4,
+        134692,
+        3818,
+        240644
+      ],
+      "deepUs": 171071,
+      "deepLeases": [
+        1,
+        164,
+        5784,
+        109704
+      ],
+      "scanUs": 126512,
+      "scanLeaseWaitUs": 5958,
+      "scanLeases": [
+        2,
+        147,
+        5811,
+        97063
+      ],
+      "commitUs": 143562,
+      "commitLeaseHeldUs": 141624,
+      "commitLeases": [
+        1,
+        13,
+        1023,
+        141624
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 11,
+      "queryClass": "exactAlias",
+      "quickUs": 300657,
+      "quickTraceUs": {
+        "quick.request": 20097,
+        "quick.start": 241070,
+        "quick.index.queue": 241072,
+        "quick.index.lease": 242681,
+        "quick.index.sql.start": 249440,
+        "quick.index.sql.end": 267018,
+        "quick.index.project.end": 269935,
+        "quick.index.end": 272488,
+        "quick.index.publish": 272496,
+        "quick.full.queue": 272529,
+        "quick.full.lease": 273327,
+        "quick.full.sql.start": 277940
+      },
+      "quickLeases": [
+        3,
+        32087,
+        12393,
+        144062
+      ],
+      "deepUs": 572411,
+      "deepLeases": [
+        2,
+        143217,
+        1864,
+        565229
+      ],
+      "scanUs": 110080,
+      "scanLeaseWaitUs": 7259,
+      "scanLeases": [
+        2,
+        82,
+        7177,
+        73633
+      ],
+      "commitUs": 130800,
+      "commitLeaseHeldUs": 129269,
+      "commitLeases": [
+        1,
+        4,
+        669,
+        129269
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 12,
+      "queryClass": "exactName",
+      "quickUs": 352161,
+      "quickTraceUs": {
+        "quick.request": 21731,
+        "quick.start": 242720,
+        "quick.index.queue": 242724,
+        "quick.index.lease": 245453,
+        "quick.index.sql.start": 256921,
+        "quick.index.sql.end": 288745,
+        "quick.index.project.end": 292232,
+        "quick.index.end": 303435,
+        "quick.index.publish": 303448,
+        "quick.full.queue": 303461,
+        "quick.full.lease": 305286,
+        "quick.full.sql.start": 311682
+      },
+      "quickLeases": [
+        3,
+        34861,
+        6347,
+        180490
+      ],
+      "deepUs": 436721,
+      "deepLeases": [
+        2,
+        151365,
+        3866,
+        462222
+      ],
+      "scanUs": 107183,
+      "scanLeaseWaitUs": 5600,
+      "scanLeases": [
+        2,
+        56,
+        5544,
+        79608
+      ],
+      "commitUs": 118885,
+      "commitLeaseHeldUs": 117052,
+      "commitLeases": [
+        1,
+        9,
+        810,
+        117052
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 13,
+      "queryClass": "partialName",
+      "quickUs": 416351,
+      "quickTraceUs": {
+        "quick.request": 9791,
+        "quick.start": 232012,
+        "quick.index.queue": 232016,
+        "quick.index.lease": 234363,
+        "quick.index.sql.start": 246997,
+        "quick.index.sql.end": 273309,
+        "quick.full.reuse": 273317,
+        "quick.full.sql.start": 274208,
+        "quick.full.sql.end": 381874,
+        "quick.full.project.end": 384834,
+        "quick.index.end": 387695,
+        "quick.full.end": 387698,
+        "quick.full.publish": 387725
+      },
+      "quickLeases": [
+        2,
+        13407,
+        2735,
+        255474
+      ],
+      "deepUs": 166515,
+      "deepLeases": [
+        1,
+        172,
+        6880,
+        109734
+      ],
+      "scanUs": 92197,
+      "scanLeaseWaitUs": 3113,
+      "scanLeases": [
+        2,
+        48,
+        3065,
+        68550
+      ],
+      "commitUs": 137300,
+      "commitLeaseHeldUs": 135649,
+      "commitLeases": [
+        1,
+        5,
+        844,
+        135649
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 14,
+      "queryClass": "exactAlias",
+      "quickUs": 321235,
+      "quickTraceUs": {
+        "quick.request": 8326,
+        "quick.start": 229303,
+        "quick.index.queue": 229307,
+        "quick.index.lease": 232302,
+        "quick.index.sql.start": 244185,
+        "quick.index.sql.end": 278572,
+        "quick.index.project.end": 281927,
+        "quick.index.end": 285163,
+        "quick.index.publish": 285170,
+        "quick.full.queue": 285191,
+        "quick.full.lease": 292270,
+        "quick.full.sql.start": 298901
+      },
+      "quickLeases": [
+        3,
+        31020,
+        17762,
+        144724
+      ],
+      "deepUs": 657799,
+      "deepLeases": [
+        2,
+        149258,
+        8069,
+        661030
+      ],
+      "scanUs": 116424,
+      "scanLeaseWaitUs": 6732,
+      "scanLeases": [
+        2,
+        82,
+        6650,
+        84822
+      ],
+      "commitUs": 140615,
+      "commitLeaseHeldUs": 137950,
+      "commitLeases": [
+        1,
+        4,
+        681,
+        137950
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 15,
+      "queryClass": "exactName",
+      "quickUs": 348174,
+      "quickTraceUs": {
+        "quick.request": 20235,
+        "quick.start": 241354,
+        "quick.index.queue": 241358,
+        "quick.index.lease": 244596,
+        "quick.index.sql.start": 268429,
+        "quick.index.sql.end": 295485,
+        "quick.index.project.end": 299486,
+        "quick.index.end": 302276,
+        "quick.index.publish": 302285,
+        "quick.full.queue": 302295,
+        "quick.full.lease": 303368,
+        "quick.full.sql.start": 308989
+      },
+      "quickLeases": [
+        4,
+        43670,
+        5172,
+        201362
+      ],
+      "deepUs": 507396,
+      "deepLeases": [
+        2,
+        190788,
+        1912,
+        526342
+      ],
+      "scanUs": 136590,
+      "scanLeaseWaitUs": 7158,
+      "scanLeases": [
+        2,
+        68,
+        7090,
+        98931
+      ],
+      "commitUs": 168781,
+      "commitLeaseHeldUs": 165240,
+      "commitLeases": [
+        1,
+        8,
+        2086,
+        165240
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 16,
+      "queryClass": "partialName",
+      "quickUs": 479759,
+      "quickTraceUs": {
+        "quick.request": 14384,
+        "quick.start": 235457,
+        "quick.index.queue": 235460,
+        "quick.index.lease": 237420,
+        "quick.index.sql.start": 248764,
+        "quick.index.sql.end": 277879,
+        "quick.full.reuse": 277904,
+        "quick.full.sql.start": 278545,
+        "quick.full.sql.end": 426045,
+        "quick.full.project.end": 429118,
+        "quick.index.end": 431817,
+        "quick.full.end": 431821,
+        "quick.full.publish": 431848
+      },
+      "quickLeases": [
+        6,
+        245857,
+        17570,
+        357235
+      ],
+      "deepUs": 240696,
+      "deepLeases": [
+        1,
+        282,
+        7239,
+        177917
+      ],
+      "scanUs": 113460,
+      "scanLeaseWaitUs": 3197,
+      "scanLeases": [
+        2,
+        57,
+        3140,
+        88889
+      ],
+      "commitUs": 162698,
+      "commitLeaseHeldUs": 160185,
+      "commitLeases": [
+        1,
+        10,
+        1045,
+        160185
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 17,
+      "queryClass": "exactAlias",
+      "quickUs": 344200,
+      "quickTraceUs": {
+        "quick.request": 15710,
+        "quick.start": 236609,
+        "quick.index.queue": 236613,
+        "quick.index.lease": 239758,
+        "quick.index.sql.start": 253890,
+        "quick.index.sql.end": 285715,
+        "quick.index.project.end": 289132,
+        "quick.index.end": 293282,
+        "quick.index.publish": 293293,
+        "quick.full.queue": 293333,
+        "quick.full.lease": 295277,
+        "quick.full.sql.start": 301271
+      },
+      "quickLeases": [
+        3,
+        48886,
+        4730,
+        178758
+      ],
+      "deepUs": 787913,
+      "deepLeases": [
+        2,
+        193120,
+        2881,
+        815198
+      ],
+      "scanUs": 144996,
+      "scanLeaseWaitUs": 7026,
+      "scanLeases": [
+        2,
+        90,
+        6936,
+        109579
+      ],
+      "commitUs": 156733,
+      "commitLeaseHeldUs": 154082,
+      "commitLeases": [
+        1,
+        11,
+        1060,
+        154082
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 18,
+      "queryClass": "exactName",
+      "quickUs": 370396,
+      "quickTraceUs": {
+        "quick.request": 37253,
+        "quick.start": 257979,
+        "quick.index.queue": 257982,
+        "quick.index.lease": 260234,
+        "quick.index.sql.start": 271639,
+        "quick.index.sql.end": 305843,
+        "quick.index.project.end": 309201,
+        "quick.index.end": 316399,
+        "quick.index.publish": 316409,
+        "quick.full.queue": 316454,
+        "quick.full.lease": 317543,
+        "quick.full.sql.start": 324438
+      },
+      "quickLeases": [
+        4,
+        116183,
+        38079,
+        207113
+      ],
+      "deepUs": 617547,
+      "deepLeases": [
+        2,
+        245555,
+        2130,
+        649074
+      ],
+      "scanUs": 140650,
+      "scanLeaseWaitUs": 6067,
+      "scanLeases": [
+        2,
+        72,
+        5995,
+        102438
+      ],
+      "commitUs": 130203,
+      "commitLeaseHeldUs": 128325,
+      "commitLeases": [
+        1,
+        5,
+        813,
+        128325
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 19,
+      "queryClass": "partialName",
+      "quickUs": 460878,
+      "quickTraceUs": {
+        "quick.request": 8342,
+        "quick.start": 229696,
+        "quick.index.queue": 229700,
+        "quick.index.lease": 233783,
+        "quick.index.sql.start": 243973,
+        "quick.index.sql.end": 281838,
+        "quick.full.reuse": 281846,
+        "quick.full.sql.start": 282717,
+        "quick.full.sql.end": 402334,
+        "quick.full.project.end": 405591,
+        "quick.index.end": 410605,
+        "quick.full.end": 410609,
+        "quick.full.publish": 410642
+      },
+      "quickLeases": [
+        3,
+        134939,
+        5675,
+        292094
+      ],
+      "deepUs": 220512,
+      "deepLeases": [
+        1,
+        213,
+        7813,
+        167251
+      ],
+      "scanUs": 110389,
+      "scanLeaseWaitUs": 20652,
+      "scanLeases": [
+        2,
+        56,
+        20596,
+        61608
+      ],
+      "commitUs": 138403,
+      "commitLeaseHeldUs": 136541,
+      "commitLeases": [
+        1,
+        6,
+        866,
+        136541
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 20,
+      "queryClass": "exactAlias",
+      "quickUs": 350423,
+      "quickTraceUs": {
+        "quick.request": 20603,
+        "quick.start": 241443,
+        "quick.index.queue": 241446,
+        "quick.index.lease": 244744,
+        "quick.index.sql.start": 258067,
+        "quick.index.sql.end": 292529,
+        "quick.index.project.end": 295768,
+        "quick.index.end": 300785,
+        "quick.index.publish": 300793,
+        "quick.full.queue": 300835,
+        "quick.full.lease": 301738,
+        "quick.full.sql.start": 307445
+      },
+      "quickLeases": [
+        5,
+        165388,
+        16670,
+        178317
+      ],
+      "deepUs": 656214,
+      "deepLeases": [
+        2,
+        147323,
+        2910,
+        682064
+      ],
+      "scanUs": 129449,
+      "scanLeaseWaitUs": 7161,
+      "scanLeases": [
+        2,
+        101,
+        7060,
+        96892
+      ],
+      "commitUs": 133944,
+      "commitLeaseHeldUs": 130449,
+      "commitLeases": [
+        1,
+        7,
+        1694,
+        130449
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 21,
+      "queryClass": "exactName",
+      "quickUs": 317507,
+      "quickTraceUs": {
+        "quick.request": 11625,
+        "quick.start": 232914,
+        "quick.index.queue": 232917,
+        "quick.index.lease": 235220,
+        "quick.index.sql.start": 247150,
+        "quick.index.sql.end": 280193,
+        "quick.index.project.end": 283317,
+        "quick.index.end": 286229,
+        "quick.index.publish": 286238,
+        "quick.full.queue": 286274,
+        "quick.full.lease": 287818,
+        "quick.full.sql.start": 301734
+      },
+      "quickLeases": [
+        4,
+        165364,
+        4257,
+        165228
+      ],
+      "deepUs": 497422,
+      "deepLeases": [
+        2,
+        209304,
+        3767,
+        512432
+      ],
+      "scanUs": 133126,
+      "scanLeaseWaitUs": 6836,
+      "scanLeases": [
+        2,
+        80,
+        6756,
+        93891
+      ],
+      "commitUs": 150058,
+      "commitLeaseHeldUs": 146203,
+      "commitLeases": [
+        1,
+        9,
+        2322,
+        146203
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 22,
+      "queryClass": "partialName",
+      "quickUs": 446270,
+      "quickTraceUs": {
+        "quick.request": 18194,
+        "quick.start": 239277,
+        "quick.index.queue": 239280,
+        "quick.index.lease": 241644,
+        "quick.index.sql.start": 254770,
+        "quick.index.sql.end": 282544,
+        "quick.full.reuse": 282554,
+        "quick.full.sql.start": 283515,
+        "quick.full.sql.end": 387314,
+        "quick.full.project.end": 390363,
+        "quick.index.end": 394243,
+        "quick.full.end": 394247,
+        "quick.full.publish": 394276
+      },
+      "quickLeases": [
+        4,
+        62994,
+        29989,
+        262740
+      ],
+      "deepUs": 174999,
+      "deepLeases": [
+        1,
+        161,
+        6320,
+        117337
+      ],
+      "scanUs": 115508,
+      "scanLeaseWaitUs": 5689,
+      "scanLeases": [
+        2,
+        97,
+        5592,
+        82790
+      ],
+      "commitUs": 146619,
+      "commitLeaseHeldUs": 144228,
+      "commitLeases": [
+        1,
+        10,
+        755,
+        144228
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 23,
+      "queryClass": "exactAlias",
+      "quickUs": 347808,
+      "quickTraceUs": {
+        "quick.request": 19427,
+        "quick.start": 241445,
+        "quick.index.queue": 241449,
+        "quick.index.lease": 244597,
+        "quick.index.sql.start": 258285,
+        "quick.index.sql.end": 290112,
+        "quick.index.project.end": 293346,
+        "quick.index.end": 299752,
+        "quick.index.publish": 299761,
+        "quick.full.queue": 299800,
+        "quick.full.lease": 300772,
+        "quick.full.sql.start": 306787
+      },
+      "quickLeases": [
+        3,
+        35234,
+        12905,
+        174862
+      ],
+      "deepUs": 544606,
+      "deepLeases": [
+        2,
+        109178,
+        2745,
+        559663
+      ],
+      "scanUs": 132905,
+      "scanLeaseWaitUs": 6510,
+      "scanLeases": [
+        2,
+        79,
+        6431,
+        99247
+      ],
+      "commitUs": 148371,
+      "commitLeaseHeldUs": 146614,
+      "commitLeases": [
+        1,
+        5,
+        739,
+        146614
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 24,
+      "queryClass": "exactName",
+      "quickUs": 347973,
+      "quickTraceUs": {
+        "quick.request": 22894,
+        "quick.start": 246421,
+        "quick.index.queue": 246425,
+        "quick.index.lease": 249033,
+        "quick.index.sql.start": 260429,
+        "quick.index.sql.end": 290051,
+        "quick.index.project.end": 293167,
+        "quick.index.end": 296456,
+        "quick.index.publish": 296464,
+        "quick.full.queue": 296510,
+        "quick.full.lease": 299395,
+        "quick.full.sql.start": 305686
+      },
+      "quickLeases": [
+        4,
+        46434,
+        4736,
+        195000
+      ],
+      "deepUs": 406024,
+      "deepLeases": [
+        2,
+        152326,
+        3786,
+        430015
+      ],
+      "scanUs": 114206,
+      "scanLeaseWaitUs": 6219,
+      "scanLeases": [
+        2,
+        72,
+        6147,
+        82032
+      ],
+      "commitUs": 136916,
+      "commitLeaseHeldUs": 129656,
+      "commitLeases": [
+        1,
+        6,
+        5837,
+        129656
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 25,
+      "queryClass": "partialName",
+      "quickUs": 450741,
+      "quickTraceUs": {
+        "quick.request": 31706,
+        "quick.start": 254255,
+        "quick.index.queue": 254259,
+        "quick.index.lease": 257593,
+        "quick.index.sql.start": 270960,
+        "quick.index.sql.end": 300959,
+        "quick.full.reuse": 300969,
+        "quick.full.sql.start": 301647,
+        "quick.full.sql.end": 397665,
+        "quick.full.project.end": 399690,
+        "quick.index.end": 402078,
+        "quick.full.end": 402081,
+        "quick.full.publish": 402137
+      },
+      "quickLeases": [
+        4,
+        98052,
+        6910,
+        267234
+      ],
+      "deepUs": 198509,
+      "deepLeases": [
+        1,
+        217,
+        7634,
+        136042
+      ],
+      "scanUs": 116291,
+      "scanLeaseWaitUs": 7320,
+      "scanLeases": [
+        2,
+        337,
+        6983,
+        81690
+      ],
+      "commitUs": 145809,
+      "commitLeaseHeldUs": 143064,
+      "commitLeases": [
+        1,
+        7,
+        1696,
+        143064
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 26,
+      "queryClass": "exactAlias",
+      "quickUs": 347836,
+      "quickTraceUs": {
+        "quick.request": 14495,
+        "quick.start": 235193,
+        "quick.index.queue": 235197,
+        "quick.index.lease": 238017,
+        "quick.index.sql.start": 250586,
+        "quick.index.sql.end": 290420,
+        "quick.index.project.end": 293551,
+        "quick.index.end": 296132,
+        "quick.index.publish": 296139,
+        "quick.full.queue": 296148,
+        "quick.full.lease": 297123,
+        "quick.full.sql.start": 302827
+      },
+      "quickLeases": [
+        5,
+        176113,
+        38450,
+        167273
+      ],
+      "deepUs": 558501,
+      "deepLeases": [
+        2,
+        124092,
+        2187,
+        578013
+      ],
+      "scanUs": 107378,
+      "scanLeaseWaitUs": 5360,
+      "scanLeases": [
+        2,
+        63,
+        5297,
+        79593
+      ],
+      "commitUs": 140375,
+      "commitLeaseHeldUs": 136891,
+      "commitLeases": [
+        1,
+        6,
+        1939,
+        136891
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 27,
+      "queryClass": "exactName",
+      "quickUs": 347263,
+      "quickTraceUs": {
+        "quick.request": 17105,
+        "quick.start": 238581,
+        "quick.index.queue": 238585,
+        "quick.index.lease": 248448,
+        "quick.index.sql.start": 257987,
+        "quick.index.sql.end": 284182,
+        "quick.index.project.end": 287073,
+        "quick.index.end": 289909,
+        "quick.index.publish": 289916,
+        "quick.full.queue": 289954,
+        "quick.full.lease": 292636,
+        "quick.full.sql.start": 301556
+      },
+      "quickLeases": [
+        6,
+        214565,
+        46326,
+        154672
+      ],
+      "deepUs": 453531,
+      "deepLeases": [
+        2,
+        160676,
+        4996,
+        485619
+      ],
+      "scanUs": 123218,
+      "scanLeaseWaitUs": 5171,
+      "scanLeases": [
+        2,
+        71,
+        5100,
+        87050
+      ],
+      "commitUs": 154576,
+      "commitLeaseHeldUs": 150884,
+      "commitLeases": [
+        1,
+        5,
+        1922,
+        150884
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 28,
+      "queryClass": "partialName",
+      "quickUs": 449676,
+      "quickTraceUs": {
+        "quick.request": 21277,
+        "quick.start": 243229,
+        "quick.index.queue": 243232,
+        "quick.index.lease": 247030,
+        "quick.index.sql.start": 258267,
+        "quick.index.sql.end": 289302,
+        "quick.full.reuse": 289311,
+        "quick.full.sql.start": 290039,
+        "quick.full.sql.end": 392106,
+        "quick.full.project.end": 395129,
+        "quick.index.end": 399525,
+        "quick.full.end": 399528,
+        "quick.full.publish": 399556
+      },
+      "quickLeases": [
+        4,
+        47275,
+        29034,
+        287081
+      ],
+      "deepUs": 187058,
+      "deepLeases": [
+        1,
+        226,
+        7703,
+        132138
+      ],
+      "scanUs": 145004,
+      "scanLeaseWaitUs": 8413,
+      "scanLeases": [
+        2,
+        55,
+        8358,
+        105111
+      ],
+      "commitUs": 139316,
+      "commitLeaseHeldUs": 137419,
+      "commitLeases": [
+        1,
+        7,
+        945,
+        137419
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 29,
+      "queryClass": "exactAlias",
+      "quickUs": 338541,
+      "quickTraceUs": {
+        "quick.request": 20049,
+        "quick.start": 241738,
+        "quick.index.queue": 241740,
+        "quick.index.lease": 244750,
+        "quick.index.sql.start": 258520,
+        "quick.index.sql.end": 291244,
+        "quick.index.project.end": 295377,
+        "quick.index.end": 298760,
+        "quick.index.publish": 298770,
+        "quick.full.queue": 298779,
+        "quick.full.lease": 299729,
+        "quick.full.sql.start": 305638
+      },
+      "quickLeases": [
+        3,
+        32226,
+        11794,
+        156256
+      ],
+      "deepUs": 597876,
+      "deepLeases": [
+        2,
+        147930,
+        7376,
+        599897
+      ],
+      "scanUs": 143016,
+      "scanLeaseWaitUs": 6556,
+      "scanLeases": [
+        2,
+        65,
+        6491,
+        105054
+      ],
+      "commitUs": 126874,
+      "commitLeaseHeldUs": 125237,
+      "commitLeases": [
+        1,
+        8,
+        667,
+        125237
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 30,
+      "scanUs": 262239,
+      "scanLeaseWaitUs": 360864,
+      "scanLeases": [
+        5,
+        339033,
+        21831,
+        219889
+      ],
+      "commitUs": 146520,
+      "commitLeaseHeldUs": 144107,
+      "commitLeases": [
+        1,
+        14,
+        1053,
+        144107
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 31,
+      "scanUs": 222924,
+      "scanLeaseWaitUs": 278206,
+      "scanLeases": [
+        4,
+        274671,
+        3535,
+        226674
+      ],
+      "commitUs": 149675,
+      "commitLeaseHeldUs": 147708,
+      "commitLeases": [
+        1,
+        7,
+        952,
+        147708
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 32,
+      "scanUs": 203333,
+      "scanLeaseWaitUs": 339996,
+      "scanLeases": [
+        6,
+        317602,
+        22394,
+        183907
+      ],
+      "commitUs": 132883,
+      "commitLeaseHeldUs": 131286,
+      "commitLeases": [
+        1,
+        5,
+        749,
+        131286
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 33,
+      "scanUs": 197940,
+      "scanLeaseWaitUs": 278588,
+      "scanLeases": [
+        5,
+        273337,
+        5251,
+        187649
+      ],
+      "commitUs": 124187,
+      "commitLeaseHeldUs": 121755,
+      "commitLeases": [
+        1,
+        12,
+        925,
+        121755
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 34,
+      "scanUs": 199174,
+      "scanLeaseWaitUs": 263326,
+      "scanLeases": [
+        4,
+        258682,
+        4644,
+        188112
+      ],
+      "commitUs": 136154,
+      "commitLeaseHeldUs": 133554,
+      "commitLeases": [
+        1,
+        12,
+        822,
+        133554
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 35,
+      "scanUs": 202111,
+      "scanLeaseWaitUs": 109404,
+      "scanLeases": [
+        3,
+        106468,
+        2936,
+        193475
+      ],
+      "commitUs": 173913,
+      "commitLeaseHeldUs": 170598,
+      "commitLeases": [
+        1,
+        6,
+        1827,
+        170598
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 36,
+      "scanUs": 173367,
+      "scanLeaseWaitUs": 231068,
+      "scanLeases": [
+        4,
+        227595,
+        3473,
+        180625
+      ],
+      "commitUs": 117283,
+      "commitLeaseHeldUs": 115371,
+      "commitLeases": [
+        1,
+        5,
+        927,
+        115371
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 37,
+      "scanUs": 233981,
+      "scanLeaseWaitUs": 291469,
+      "scanLeases": [
+        5,
+        283574,
+        7895,
+        199461
+      ],
+      "commitUs": 147556,
+      "commitLeaseHeldUs": 145673,
+      "commitLeases": [
+        1,
+        9,
+        839,
+        145673
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 38,
+      "scanUs": 153617,
+      "scanLeaseWaitUs": 199787,
+      "scanLeases": [
+        5,
+        196058,
+        3729,
+        162177
+      ],
+      "commitUs": 142153,
+      "commitLeaseHeldUs": 140327,
+      "commitLeases": [
+        1,
+        17,
+        702,
+        140327
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 39,
+      "scanUs": 203872,
+      "scanLeaseWaitUs": 268023,
+      "scanLeases": [
+        5,
+        263960,
+        4063,
+        204027
+      ],
+      "commitUs": 147385,
+      "commitLeaseHeldUs": 145706,
+      "commitLeases": [
+        1,
+        4,
+        724,
+        145706
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 40,
+      "scanUs": 203692,
+      "scanLeaseWaitUs": 281059,
+      "scanLeases": [
+        5,
+        277084,
+        3975,
+        197849
+      ],
+      "commitUs": 162467,
+      "commitLeaseHeldUs": 158130,
+      "commitLeases": [
+        1,
+        7,
+        1735,
+        158130
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 41,
+      "scanUs": 253163,
+      "scanLeaseWaitUs": 298596,
+      "scanLeases": [
+        5,
+        281173,
+        17423,
+        211222
+      ],
+      "commitUs": 138571,
+      "commitLeaseHeldUs": 135507,
+      "commitLeases": [
+        1,
+        5,
+        1599,
+        135507
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 42,
+      "scanUs": 187963,
+      "scanLeaseWaitUs": 116740,
+      "scanLeases": [
+        3,
+        114128,
+        2612,
+        163454
+      ],
+      "commitUs": 131179,
+      "commitLeaseHeldUs": 122471,
+      "commitLeases": [
+        1,
+        4,
+        7543,
+        122471
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 43,
+      "scanUs": 239641,
+      "scanLeaseWaitUs": 331609,
+      "scanLeases": [
+        5,
+        305980,
+        25629,
+        214286
+      ],
+      "commitUs": 165777,
+      "commitLeaseHeldUs": 157044,
+      "commitLeases": [
+        1,
+        8,
+        7838,
+        157044
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 44,
+      "scanUs": 166672,
+      "scanLeaseWaitUs": 203089,
+      "scanLeases": [
+        5,
+        196153,
+        6936,
+        157565
+      ],
+      "commitUs": 159677,
+      "commitLeaseHeldUs": 156300,
+      "commitLeases": [
+        1,
+        6,
+        1740,
+        156300
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 45,
+      "scanUs": 207512,
+      "scanLeaseWaitUs": 238514,
+      "scanLeases": [
+        5,
+        232339,
+        6175,
+        198327
+      ],
+      "commitUs": 148438,
+      "commitLeaseHeldUs": 144698,
+      "commitLeases": [
+        1,
+        6,
+        2198,
+        144698
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 46,
+      "scanUs": 217573,
+      "scanLeaseWaitUs": 321243,
+      "scanLeases": [
+        5,
+        297789,
+        23454,
+        178789
+      ],
+      "commitUs": 132965,
+      "commitLeaseHeldUs": 131241,
+      "commitLeases": [
+        1,
+        4,
+        794,
+        131241
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 47,
+      "scanUs": 198880,
+      "scanLeaseWaitUs": 279906,
+      "scanLeases": [
+        5,
+        275480,
+        4426,
+        178377
+      ],
+      "commitUs": 134722,
+      "commitLeaseHeldUs": 132955,
+      "commitLeases": [
+        1,
+        4,
+        660,
+        132955
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 48,
+      "scanUs": 213634,
+      "scanLeaseWaitUs": 220059,
+      "scanLeases": [
+        4,
+        179156,
+        40903,
+        169046
+      ],
+      "commitUs": 139616,
+      "commitLeaseHeldUs": 135993,
+      "commitLeases": [
+        1,
+        11,
+        824,
+        135993
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 49,
+      "scanUs": 210603,
+      "scanLeaseWaitUs": 228950,
+      "scanLeases": [
+        4,
+        225580,
+        3370,
+        195430
+      ],
+      "commitUs": 136902,
+      "commitLeaseHeldUs": 135108,
+      "commitLeases": [
+        1,
+        4,
+        643,
+        135108
+      ]
+    }
+  ],
+  "thumbnailSamples": [
+    {
+      "sample": 0,
+      "coldUs": 505638,
+      "warmUs": 117060
+    },
+    {
+      "sample": 1,
+      "coldUs": 468034,
+      "warmUs": 117134
+    },
+    {
+      "sample": 2,
+      "coldUs": 476476,
+      "warmUs": 116429
+    },
+    {
+      "sample": 3,
+      "coldUs": 465203,
+      "warmUs": 115724
+    },
+    {
+      "sample": 4,
+      "coldUs": 433271,
+      "warmUs": 117473
+    },
+    {
+      "sample": 5,
+      "coldUs": 465581,
+      "warmUs": 118342
+    },
+    {
+      "sample": 6,
+      "coldUs": 500094,
+      "warmUs": 116106
+    },
+    {
+      "sample": 7,
+      "coldUs": 508857,
+      "warmUs": 126435
+    },
+    {
+      "sample": 8,
+      "coldUs": 452860,
+      "warmUs": 117258
+    },
+    {
+      "sample": 9,
+      "coldUs": 482229,
+      "warmUs": 116861
+    },
+    {
+      "sample": 10,
+      "coldUs": 480852,
+      "warmUs": 116227
+    },
+    {
+      "sample": 11,
+      "coldUs": 480903,
+      "warmUs": 115128
+    },
+    {
+      "sample": 12,
+      "coldUs": 460955,
+      "warmUs": 117205
+    },
+    {
+      "sample": 13,
+      "coldUs": 500979,
+      "warmUs": 127836
+    },
+    {
+      "sample": 14,
+      "coldUs": 500882,
+      "warmUs": 114877
+    },
+    {
+      "sample": 15,
+      "coldUs": 463683,
+      "warmUs": 128301
+    },
+    {
+      "sample": 16,
+      "coldUs": 433578,
+      "warmUs": 125698
+    },
+    {
+      "sample": 17,
+      "coldUs": 483833,
+      "warmUs": 118848
+    },
+    {
+      "sample": 18,
+      "coldUs": 485094,
+      "warmUs": 116625
+    },
+    {
+      "sample": 19,
+      "coldUs": 477673,
+      "warmUs": 117763
+    },
+    {
+      "sample": 20,
+      "coldUs": 433301,
+      "warmUs": 117191
+    },
+    {
+      "sample": 21,
+      "coldUs": 468065,
+      "warmUs": 129689
+    },
+    {
+      "sample": 22,
+      "coldUs": 462535,
+      "warmUs": 117108
+    },
+    {
+      "sample": 23,
+      "coldUs": 484837,
+      "warmUs": 117473
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 176,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "sourceCommit": "95519563874123f148096662a8e81cc1876a13d8",
+  "deviceStateBefore": [
+    "  AC powered: true",
+    "  USB powered: false",
+    "  Wireless powered: false",
+    "  Dock powered: false",
+    "  status: 2",
+    "  temperature: 366"
+  ],
+  "deviceStateAfter": [
+    "  AC powered: true",
+    "  USB powered: false",
+    "  Wireless powered: false",
+    "  Dock powered: false",
+    "  status: 2",
+    "  temperature: 396"
+  ]
+}
