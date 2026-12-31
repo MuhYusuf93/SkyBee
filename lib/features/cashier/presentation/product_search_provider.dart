@@ -134,6 +134,7 @@ final class ProductSearchProvider extends ChangeNotifier {
         ProductSearchPage? page;
         if (paged is ProductSearchService &&
             activeOrder == ProductSearchOrder.adaptive) {
+          bool active() => isCurrent() && current();
           if (text.trim().isNotEmpty) {
             CashierSearchTrace.mark('quick.index.queue');
             final first = await paged.page(
@@ -141,10 +142,15 @@ final class ProductSearchProvider extends ChangeNotifier {
               order: activeOrder,
               filter: activeFilter,
               indexedFirst: true,
+              includeTypos: false,
+              continueOnIndexMiss: true,
+              isCurrent: active,
             );
             CashierSearchTrace.mark('quick.index.end');
-            if (!isCurrent() || !current()) return;
-            if (first.items.isNotEmpty &&
+            if (!active()) return;
+            if (!first.isIndexedPreview) {
+              page = first;
+            } else if (first.items.isNotEmpty &&
                 first.items.every((product) => product.canSell(1))) {
               results = first.items;
               loading = false;
@@ -152,13 +158,16 @@ final class ProductSearchProvider extends ChangeNotifier {
               notifyListeners();
             }
           }
-          CashierSearchTrace.mark('quick.full.queue');
-          page = await paged.page(
-            text,
-            order: activeOrder,
-            filter: activeFilter,
-            includeTypos: false,
-          );
+          if (page == null) {
+            CashierSearchTrace.mark('quick.full.queue');
+            page = await paged.page(
+              text,
+              order: activeOrder,
+              filter: activeFilter,
+              includeTypos: false,
+              isCurrent: active,
+            );
+          }
           CashierSearchTrace.mark('quick.full.end');
           if (!isCurrent() || !current()) return;
           if (page.items.isEmpty && text.trim().isNotEmpty) {
@@ -167,6 +176,7 @@ final class ProductSearchProvider extends ChangeNotifier {
               order: activeOrder,
               filter: activeFilter,
               typoLimit: typoLimit,
+              isCurrent: active,
             );
           }
         } else if (paged is PagedProductSearch) {
