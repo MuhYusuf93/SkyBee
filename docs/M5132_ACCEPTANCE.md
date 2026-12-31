@@ -254,6 +254,14 @@ mencakup seluruh proses lima kondisi. Ada 7.342 dari 57.373 frame lebih
 dari 32 ms pada run ini dan tidak ada ANR untuk PID yang diuji. E07 tidak
 lulus. [Seluruh sampel kandidat DV8910](evidence/m5132-production/dv-benchmark-candidate-10000.json).
 
+Kontrol DV8910 dengan D saja menyelesaikan 50 scan/commit dan 20 pencarian
+pada 10.000 SKU dengan master penuh. P95 Quick 1.031,2 ms, Deep 1.610,2 ms,
+scan 587,9 ms, commit 330,4 ms, foto pertama 621,5 ms dan hangat 145,5 ms.
+Scan −1,2% dan commit +4,0% dibanding baseline A, keduanya memenuhi batas
+overhead pada kontrol ini. Quick masih melampaui 1.000 ms. PSS akhir 238.402
+KiB dan peak RSS 327.495.680 B untuk proses kontrol.
+[Sampel kontrol D DV8910](evidence/m5132-production/dv-benchmark-active-only-10000.json).
+
 Poco F6 juga menyelesaikan 250 sampel, dengan median / p95 dalam ms.
 
 | Kondisi | Quick | Deep | Scan | Commit |
@@ -302,6 +310,13 @@ parsial dan 323,5 ms pada kueri lengkap. Tahap ini membantu melokalisasi
 pekerjaan tambahan kueri parsial ketika pemuatan foto tidak berjalan.
 [Tracer Poco](evidence/m5132-production/poco-quick-trace-10000.json).
 
+Tracer DV8910 dengan foto Mati menghasilkan p95 Quick 1.028,1 ms dari 20
+sampel, sebanding dengan 1.031,2 ms pada kontrol D. Pada kueri parsial,
+median debounce 220,9 ms, antrean lease berindeks 117,5 ms, SQL berindeks
+70,3 ms dan SQL lengkap 458,2 ms. Latensi Quick yang melampaui target
+tetap teramati saat tidak ada pekerjaan foto.
+[Tracer DV8910](evidence/m5132-production/dv-quick-trace-10000.json).
+
 ADB Realme C11 masih mencantumkan perangkat saat shell tidak merespons.
 Runner kandidat tidak memperoleh hasil akhir. Pemeriksaan sesi yang baru
 juga timeout. Setelah Pemilik meminta cek ulang, shell kembali merespons
@@ -323,6 +338,15 @@ P95 foto pertama 866,8 ms dan hangat 143,9 ms. P95 D terhadap A naik
 10.699 dari 69.697 frame lebih dari 32 ms tanpa ANR pada PID fixture.
 Quick dan overhead E07 belum lulus.
 [Seluruh sampel kandidat Realme](evidence/m5132-production/realme-benchmark-candidate-10000.json).
+
+Kontrol D terpisah dengan tracer pada Realme dimulai pada fixture
+`6e02982dd53e690f7d696f82ebdef349c5006507c8d6fedb748068ffb9e65990`.
+Penyegelan sempat teramati pada 4.788 berkas. Dua pemeriksaan berikutnya
+timeout walaupun transport masih berstatus `device`. Runner host dihentikan
+tanpa hasil terminal. Kondisi proses di perangkat dan audit akhir run ini
+belum terverifikasi. Hasil 250 sampel yang selesai pada run sebelumnya tetap
+berlaku. Pemilik telah menyatakan perangkat tidak tersedia untuk bantuan
+fisik saat ini.
 
 ## Perangkat dan pemasangan
 

@@ -23,6 +23,9 @@ promosi lulus pada ketiga perangkat. Overhead scan dan commit kandidat
 melewati batas pada ketiga perangkat. Latensi Quick melewati batas pada
 DV8910 dan Realme C11, termasuk pada baseline V92. Gerbang perangkat,
 penyimpanan dan UI yang tersisa masih terbuka.
+Pada kontrol foto aktif terpisah, overhead lulus di Poco F6 dan DV8910.
+Quick DV8910 tetap di 1.031,2 ms. Kontrol Realme terhambat timeout shell
+ADB sesudah run kandidat lengkap sudah selesai.
 Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Pemeriksaan
 mandiri tetap mencakup ketiga perangkat. Pembatalan pemilih lulus di Poco F6.
 Paket mandiri +91 tetap menjadi pemasangan terakhir

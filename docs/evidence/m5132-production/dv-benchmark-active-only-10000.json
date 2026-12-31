@@ -1,0 +1,524 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 10304,
+  "candidateSha256": "2a2d0f8c1d80e4d849192f42d8097a9f01aa55fb6b479db4d7d034953f9bf19f",
+  "priorApkSha256": "99ed7a8fe6c7a198b293b84db6367b25bdd732141997383941937645800801cc",
+  "facts": {
+    "samples": 50,
+    "catalogSize": 10000,
+    "samplesByCondition": {
+      "D": 50
+    },
+    "frameCount": 31709,
+    "framesOver32ms": 6940,
+    "rssBytes": 327495680,
+    "peakRssBytes": 327495680,
+    "countersBefore": {
+      "cpuUserTicks": 72347,
+      "cpuSystemTicks": 5997,
+      "readBytes": 62550016,
+      "writeBytes": 745914368,
+      "pssKiB": 180148
+    },
+    "countersAfter": {
+      "cpuUserTicks": 91807,
+      "cpuSystemTicks": 7634,
+      "readBytes": 62586880,
+      "writeBytes": 782168064,
+      "pssKiB": 238402
+    },
+    "freeBytesBeforeSamples": 18714689536,
+    "freeBytesAfterSamples": 18714431488
+  },
+  "samples": [
+    {
+      "condition": "D",
+      "sample": 0,
+      "quickUs": 608768,
+      "thumbnailUs": 936702,
+      "warmThumbnailUs": 138973,
+      "deepUs": 871250,
+      "scanUs": 221884,
+      "scanLeaseWaitUs": 600114,
+      "commitUs": 304184,
+      "commitLeaseHeldUs": 300617
+    },
+    {
+      "condition": "D",
+      "sample": 1,
+      "quickUs": 1026826,
+      "thumbnailUs": 139165,
+      "warmThumbnailUs": 145527,
+      "deepUs": 1573021,
+      "scanUs": 186237,
+      "scanLeaseWaitUs": 487750,
+      "commitUs": 305282,
+      "commitLeaseHeldUs": 301257
+    },
+    {
+      "condition": "D",
+      "sample": 2,
+      "quickUs": 551858,
+      "thumbnailUs": 613813,
+      "warmThumbnailUs": 141847,
+      "deepUs": 889913,
+      "scanUs": 267050,
+      "scanLeaseWaitUs": 662032,
+      "commitUs": 295104,
+      "commitLeaseHeldUs": 291550
+    },
+    {
+      "condition": "D",
+      "sample": 3,
+      "quickUs": 1048079,
+      "thumbnailUs": 141469,
+      "warmThumbnailUs": 146408,
+      "deepUs": 1528873,
+      "scanUs": 185324,
+      "scanLeaseWaitUs": 530957,
+      "commitUs": 299725,
+      "commitLeaseHeldUs": 296390
+    },
+    {
+      "condition": "D",
+      "sample": 4,
+      "quickUs": 556282,
+      "thumbnailUs": 528392,
+      "warmThumbnailUs": 143309,
+      "deepUs": 909660,
+      "scanUs": 266197,
+      "scanLeaseWaitUs": 592763,
+      "commitUs": 299111,
+      "commitLeaseHeldUs": 295519
+    },
+    {
+      "condition": "D",
+      "sample": 5,
+      "quickUs": 1010504,
+      "thumbnailUs": 140011,
+      "warmThumbnailUs": 142318,
+      "deepUs": 1611521,
+      "scanUs": 183417,
+      "scanLeaseWaitUs": 6406,
+      "commitUs": 289781,
+      "commitLeaseHeldUs": 286530
+    },
+    {
+      "condition": "D",
+      "sample": 6,
+      "quickUs": 566786,
+      "thumbnailUs": 600599,
+      "warmThumbnailUs": 141308,
+      "deepUs": 889681,
+      "scanUs": 266822,
+      "scanLeaseWaitUs": 570902,
+      "commitUs": 296728,
+      "commitLeaseHeldUs": 291559
+    },
+    {
+      "condition": "D",
+      "sample": 7,
+      "quickUs": 969514,
+      "thumbnailUs": 141392,
+      "warmThumbnailUs": 145015,
+      "deepUs": 1568257,
+      "scanUs": 203560,
+      "scanLeaseWaitUs": 8171,
+      "commitUs": 292386,
+      "commitLeaseHeldUs": 288608
+    },
+    {
+      "condition": "D",
+      "sample": 8,
+      "quickUs": 588000,
+      "thumbnailUs": 614320,
+      "warmThumbnailUs": 142589,
+      "deepUs": 868727,
+      "scanUs": 172775,
+      "scanLeaseWaitUs": 35430,
+      "commitUs": 290060,
+      "commitLeaseHeldUs": 286892
+    },
+    {
+      "condition": "D",
+      "sample": 9,
+      "quickUs": 989569,
+      "thumbnailUs": 140462,
+      "warmThumbnailUs": 144979,
+      "deepUs": 1588292,
+      "scanUs": 183624,
+      "scanLeaseWaitUs": 6326,
+      "commitUs": 301834,
+      "commitLeaseHeldUs": 298446
+    },
+    {
+      "condition": "D",
+      "sample": 10,
+      "quickUs": 528607,
+      "thumbnailUs": 501286,
+      "warmThumbnailUs": 139010,
+      "deepUs": 947997,
+      "scanUs": 286477,
+      "scanLeaseWaitUs": 668599,
+      "commitUs": 293691,
+      "commitLeaseHeldUs": 290143
+    },
+    {
+      "condition": "D",
+      "sample": 11,
+      "quickUs": 929395,
+      "thumbnailUs": 140082,
+      "warmThumbnailUs": 142000,
+      "deepUs": 1530869,
+      "scanUs": 187751,
+      "scanLeaseWaitUs": 7652,
+      "commitUs": 285852,
+      "commitLeaseHeldUs": 282159
+    },
+    {
+      "condition": "D",
+      "sample": 12,
+      "quickUs": 551114,
+      "thumbnailUs": 498324,
+      "warmThumbnailUs": 138809,
+      "deepUs": 951972,
+      "scanUs": 327659,
+      "scanLeaseWaitUs": 737910,
+      "commitUs": 295496,
+      "commitLeaseHeldUs": 290994
+    },
+    {
+      "condition": "D",
+      "sample": 13,
+      "quickUs": 1006348,
+      "thumbnailUs": 141760,
+      "warmThumbnailUs": 145312,
+      "deepUs": 1589507,
+      "scanUs": 205011,
+      "scanLeaseWaitUs": 7217,
+      "commitUs": 289998,
+      "commitLeaseHeldUs": 286516
+    },
+    {
+      "condition": "D",
+      "sample": 14,
+      "quickUs": 551436,
+      "thumbnailUs": 621467,
+      "warmThumbnailUs": 140775,
+      "deepUs": 889442,
+      "scanUs": 308018,
+      "scanLeaseWaitUs": 697773,
+      "commitUs": 285851,
+      "commitLeaseHeldUs": 282533
+    },
+    {
+      "condition": "D",
+      "sample": 15,
+      "quickUs": 1030560,
+      "thumbnailUs": 139239,
+      "warmThumbnailUs": 145317,
+      "deepUs": 1553959,
+      "scanUs": 185336,
+      "scanLeaseWaitUs": 506839,
+      "commitUs": 291565,
+      "commitLeaseHeldUs": 288053
+    },
+    {
+      "condition": "D",
+      "sample": 16,
+      "quickUs": 546385,
+      "thumbnailUs": 538263,
+      "warmThumbnailUs": 143245,
+      "deepUs": 869497,
+      "scanUs": 205858,
+      "scanLeaseWaitUs": 603610,
+      "commitUs": 291953,
+      "commitLeaseHeldUs": 288417
+    },
+    {
+      "condition": "D",
+      "sample": 17,
+      "quickUs": 1031163,
+      "thumbnailUs": 141127,
+      "warmThumbnailUs": 143709,
+      "deepUs": 1532856,
+      "scanUs": 168836,
+      "scanLeaseWaitUs": 501870,
+      "commitUs": 285327,
+      "commitLeaseHeldUs": 282096
+    },
+    {
+      "condition": "D",
+      "sample": 18,
+      "quickUs": 553224,
+      "thumbnailUs": 618431,
+      "warmThumbnailUs": 143198,
+      "deepUs": 927860,
+      "scanUs": 206316,
+      "scanLeaseWaitUs": 578412,
+      "commitUs": 287122,
+      "commitLeaseHeldUs": 283889
+    },
+    {
+      "condition": "D",
+      "sample": 19,
+      "quickUs": 936392,
+      "thumbnailUs": 139977,
+      "warmThumbnailUs": 144754,
+      "deepUs": 1610210,
+      "scanUs": 187075,
+      "scanLeaseWaitUs": 497718,
+      "commitUs": 299133,
+      "commitLeaseHeldUs": 295484
+    },
+    {
+      "condition": "D",
+      "sample": 20,
+      "scanUs": 535867,
+      "scanLeaseWaitUs": 767752,
+      "commitUs": 295806,
+      "commitLeaseHeldUs": 292241
+    },
+    {
+      "condition": "D",
+      "sample": 21,
+      "scanUs": 595457,
+      "scanLeaseWaitUs": 1028297,
+      "commitUs": 293604,
+      "commitLeaseHeldUs": 290601
+    },
+    {
+      "condition": "D",
+      "sample": 22,
+      "scanUs": 596260,
+      "scanLeaseWaitUs": 697327,
+      "commitUs": 289963,
+      "commitLeaseHeldUs": 286546
+    },
+    {
+      "condition": "D",
+      "sample": 23,
+      "scanUs": 540482,
+      "scanLeaseWaitUs": 710267,
+      "commitUs": 290870,
+      "commitLeaseHeldUs": 287898
+    },
+    {
+      "condition": "D",
+      "sample": 24,
+      "scanUs": 497496,
+      "scanLeaseWaitUs": 702539,
+      "commitUs": 315349,
+      "commitLeaseHeldUs": 295440
+    },
+    {
+      "condition": "D",
+      "sample": 25,
+      "scanUs": 495469,
+      "scanLeaseWaitUs": 703156,
+      "commitUs": 314639,
+      "commitLeaseHeldUs": 311395
+    },
+    {
+      "condition": "D",
+      "sample": 26,
+      "scanUs": 515707,
+      "scanLeaseWaitUs": 833911,
+      "commitUs": 312056,
+      "commitLeaseHeldUs": 308545
+    },
+    {
+      "condition": "D",
+      "sample": 27,
+      "scanUs": 495531,
+      "scanLeaseWaitUs": 791034,
+      "commitUs": 347804,
+      "commitLeaseHeldUs": 338474
+    },
+    {
+      "condition": "D",
+      "sample": 28,
+      "scanUs": 515474,
+      "scanLeaseWaitUs": 803456,
+      "commitUs": 311776,
+      "commitLeaseHeldUs": 308741
+    },
+    {
+      "condition": "D",
+      "sample": 29,
+      "scanUs": 516505,
+      "scanLeaseWaitUs": 762864,
+      "commitUs": 312277,
+      "commitLeaseHeldUs": 309232
+    },
+    {
+      "condition": "D",
+      "sample": 30,
+      "scanUs": 474112,
+      "scanLeaseWaitUs": 332797,
+      "commitUs": 297931,
+      "commitLeaseHeldUs": 294991
+    },
+    {
+      "condition": "D",
+      "sample": 31,
+      "scanUs": 501770,
+      "scanLeaseWaitUs": 775511,
+      "commitUs": 316990,
+      "commitLeaseHeldUs": 314011
+    },
+    {
+      "condition": "D",
+      "sample": 32,
+      "scanUs": 480264,
+      "scanLeaseWaitUs": 731342,
+      "commitUs": 319475,
+      "commitLeaseHeldUs": 315472
+    },
+    {
+      "condition": "D",
+      "sample": 33,
+      "scanUs": 516724,
+      "scanLeaseWaitUs": 837359,
+      "commitUs": 318412,
+      "commitLeaseHeldUs": 315467
+    },
+    {
+      "condition": "D",
+      "sample": 34,
+      "scanUs": 502004,
+      "scanLeaseWaitUs": 741018,
+      "commitUs": 330387,
+      "commitLeaseHeldUs": 326883
+    },
+    {
+      "condition": "D",
+      "sample": 35,
+      "scanUs": 501534,
+      "scanLeaseWaitUs": 760174,
+      "commitUs": 328323,
+      "commitLeaseHeldUs": 325305
+    },
+    {
+      "condition": "D",
+      "sample": 36,
+      "scanUs": 476400,
+      "scanLeaseWaitUs": 350262,
+      "commitUs": 321775,
+      "commitLeaseHeldUs": 318769
+    },
+    {
+      "condition": "D",
+      "sample": 37,
+      "scanUs": 514987,
+      "scanLeaseWaitUs": 766214,
+      "commitUs": 313840,
+      "commitLeaseHeldUs": 309104
+    },
+    {
+      "condition": "D",
+      "sample": 38,
+      "scanUs": 587915,
+      "scanLeaseWaitUs": 794670,
+      "commitUs": 290653,
+      "commitLeaseHeldUs": 286012
+    },
+    {
+      "condition": "D",
+      "sample": 39,
+      "scanUs": 505975,
+      "scanLeaseWaitUs": 689446,
+      "commitUs": 297529,
+      "commitLeaseHeldUs": 289273
+    },
+    {
+      "condition": "D",
+      "sample": 40,
+      "scanUs": 514926,
+      "scanLeaseWaitUs": 753737,
+      "commitUs": 283908,
+      "commitLeaseHeldUs": 278964
+    },
+    {
+      "condition": "D",
+      "sample": 41,
+      "scanUs": 523137,
+      "scanLeaseWaitUs": 420482,
+      "commitUs": 293171,
+      "commitLeaseHeldUs": 288935
+    },
+    {
+      "condition": "D",
+      "sample": 42,
+      "scanUs": 491019,
+      "scanLeaseWaitUs": 330111,
+      "commitUs": 295846,
+      "commitLeaseHeldUs": 291251
+    },
+    {
+      "condition": "D",
+      "sample": 43,
+      "scanUs": 506214,
+      "scanLeaseWaitUs": 730542,
+      "commitUs": 316926,
+      "commitLeaseHeldUs": 313769
+    },
+    {
+      "condition": "D",
+      "sample": 44,
+      "scanUs": 535193,
+      "scanLeaseWaitUs": 402693,
+      "commitUs": 287387,
+      "commitLeaseHeldUs": 284383
+    },
+    {
+      "condition": "D",
+      "sample": 45,
+      "scanUs": 515886,
+      "scanLeaseWaitUs": 699507,
+      "commitUs": 319661,
+      "commitLeaseHeldUs": 315082
+    },
+    {
+      "condition": "D",
+      "sample": 46,
+      "scanUs": 515658,
+      "scanLeaseWaitUs": 729005,
+      "commitUs": 292555,
+      "commitLeaseHeldUs": 289508
+    },
+    {
+      "condition": "D",
+      "sample": 47,
+      "scanUs": 504328,
+      "scanLeaseWaitUs": 360791,
+      "commitUs": 288153,
+      "commitLeaseHeldUs": 284714
+    },
+    {
+      "condition": "D",
+      "sample": 48,
+      "scanUs": 531708,
+      "scanLeaseWaitUs": 706816,
+      "commitUs": 330403,
+      "commitLeaseHeldUs": 327377
+    },
+    {
+      "condition": "D",
+      "sample": 49,
+      "scanUs": 500406,
+      "scanLeaseWaitUs": 358217,
+      "commitUs": 313682,
+      "commitLeaseHeldUs": 310648
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}
