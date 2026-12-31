@@ -1,13 +1,17 @@
 # Kontrak backup/restore untuk M5
 
-## Penambahan skema 93 · Foto produk
+## Penambahan skema 94 · Foto produk
 
 Dua mode arsip tetap berlaku. Opsi manual **Sertakan foto produk** berawal
 Mati. Jadwal tetap membuat cadangan data bisnis. Manifest terautentikasi
 menyatakan `productPhotos=excluded` atau `included`. Status included memerlukan
 anggota `photos.bin` dan seluruh versi dari indeks SQLCipher. Status excluded
 memulihkan barang dan fakta bisnis serta menghapus referensi eksternal dari
-database staging. Pratinjau pemulihan menampilkan apakah foto disertakan. Pemulihan V92 dan lebih lama bermigrasi dengan indeks kosong.
+database staging. Pratinjau pemulihan menampilkan apakah foto disertakan.
+V93 resmi dan versi yang lebih lama bermigrasi dengan indeks kosong. Restore
+mempertahankan PIN dan mengosongkan pilihan akses per pemasangan. V93 foto
+eksperimental atau skema campuran ditolak sebelum promosi.
+[Kontrak lineage](M5132_SCHEMA_RECONCILIATION.md).
 
 Master diproses di luar lease database. Checkout sesudah ekspor snapshot
 tetap dapat commit pada toko aktif dan hasilnya masuk cadangan berikutnya.

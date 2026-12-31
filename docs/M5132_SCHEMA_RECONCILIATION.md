@@ -1,11 +1,11 @@
-# Rekonsiliasi skema M5.13.2 · OPEN
+# Rekonsiliasi skema M5.13.2 · CLOSED
 
 | Jalur | Versi | Skema | Sumber |
 | --- | --- | --- | --- |
 | Basis bersama | `0.5.17+91` | V92 | `e597738b8e039cfa9a5125b0239135477f1049c1` |
-| Rilis Pemilik/Gudang di `main` dan Poco F6 | `0.5.17+92` | V93 resmi | `4684f6a167dd3ba51fd9eb4279b7fe61e6cf0f03` |
+| Rilis pendahulu Pemilik/Gudang | `0.5.17+92` | V93 resmi | `4684f6a167dd3ba51fd9eb4279b7fe61e6cf0f03` |
 | Kandidat foto historis | `0.5.17+92` | 93 eksperimental, hanya foto | `5fbcb7dc4c7f3d082b6f0a3dc43268968df84e57` |
-| Kandidat rekonsiliasi | `0.5.17+93` | V94 | Cabang `codex/m5132-product-photos` |
+| Rilis rekonsiliasi | `0.5.17+93` | V94 | Sumber aplikasi `a0b5c3ed2b4aa03fe0e601437a5162f632c38ddb` |
 
 Merge maju membawa seluruh riwayat rilis PIN ke cabang kandidat. Migrasi V93
 rilis dipertahankan persis. V94 menambah `store_settings.product_photos_enabled`
@@ -40,8 +40,8 @@ Nomor build `+93` belum dipakai oleh 30 cabang remote yang diperiksa.
 | Windows | **Lulus.** 42 kasus unik dan satu skip deklaratif. Jalur fresh, V92 → V94, V93 → V94, pembukaan ulang, integritas, bentuk foto historis/mixed, PIN, manifest, onboarding, foto dan validasi bisnis. Dua kasus melewati timeout standar pada run pertama lalu lulus dalam uji terarah berurutan. [Bukti host](evidence/m5132-lineage/host.json). |
 | Chromium | **Lulus.** Workspace lokal terisolasi membuat arsip dari skema resmi V93, memulihkan ke V94, lalu membuka ulang melalui reload. PIN dan data barang cocok, kebijakan lokal kosong, serta pengaturan foto tetap absen di Web. [Bukti Web](evidence/m5132-lineage/web.json). |
 | Poco F6 | **Lulus satu kampanye.** Fixture SQLCipher V93 berisi dua PIN, kedua pilihan akses aktif, dan stok. Semua sidik jari tabel awal yang relevan, preferensi, dan pilihan akses cocok setelah upgrade. Arsip dari basis data fixture V93 resmi dipulihkan ke V94. Kedua PIN, stok dan kondisi foto Mati terverifikasi. V94 lulus restore Aman, Sederhana dan arsip tanpa foto, derivasi thumbnail, penolakan input rusak, serta checkout dengan master atau placeholder. [Bukti Poco](evidence/m5132-lineage/poco.json). |
-| Realme C11 | Pemilik menyatakan belum tersedia. ADB tidak mendeteksi perangkat saat fixture siap. Uji migrasi dan restore native untuk rekonsiliasi masih tertunda. |
-| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | Pemilik menyatakan belum tersedia. ADB tidak mendeteksi perangkat saat fixture siap. Uji migrasi dan restore native untuk rekonsiliasi masih tertunda. |
+| Realme C11 | **Lulus satu kampanye** setelah ADB tersedia. Migrasi, default OFF, pilihan akses per peran, penolakan aksi sensitif, restore V93 dan kedua mode V94, checkout dan integritas aset lulus. UID dan 8.279 file fixture awal cocok. Paket operasional dan mandiri absen. [Bukti Realme](evidence/m5132-lineage/realme.json). |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | **Lulus satu kampanye** pada `192.168.0.102:5555`. Migrasi, default OFF, pilihan akses per peran, penolakan aksi sensitif, restore V93 dan kedua mode V94, checkout dan integritas aset lulus. UID dan 10.312 file fixture awal cocok. Paket operasional dan mandiri absen. Proses Onvifer dan keadaan daya tetap teramati. [Bukti DV8910](evidence/m5132-lineage/dv.json). |
 
 Kedua APK lokal memakai `0.5.17+93`, tiga ABI, tanda tangan yang cocok,
 dan alignment 16 KiB. Tabel lama dihitung dari snapshot skema. Arsip fixture
@@ -70,6 +70,10 @@ di jalur buka dan restore. Render perangkat untuk pesan penolakan belum diuji
 secara terpisah. Gerbang visual foto, kualitas, arsip besar dan
 performa memakai bukti historis sesuai cakupannya.
 
-E07, E10 dan gerbang penerimaan tersisa tetap OPEN. Rekonsiliasi tidak
-menjalankan benchmark, tidak melakukan optimasi, dan tidak memasang aplikasi
-operasional atau `.skybee`. [Penerimaan historis dan gerbang](M5132_ACCEPTANCE.md).
+Rekonsiliasi menggunakan [penilaian historis E07 yang disetujui](M5132_ACCEPTANCE.md).
+Finalisasi menambah satu verifikasi native per perangkat yang sebelumnya
+belum tersedia. Kedua fixture selesai tanpa retry. Perubahan fixture
+memeriksa penolakan akses Pemilik bagi Gudang dan penolakan perubahan
+kebijakan PIN tanpa autentikasi baru. Formatter dan analisis terarah lulus.
+Build mandiri `+93` lulus pemeriksaan paket, sertifikat, tiga ABI dan
+alignment 16 KiB. Pemasangan mengikuti penutupan resmi dan audit terpisah.

@@ -1,17 +1,13 @@
 # SkyBee Kasir
 
-**M5.13.2 · Foto produk · OPEN.** Kandidat Android `0.5.17+93 / V94`
-menggunakan foto opsional per identitas produk, bawaan Mati, dan pilihan
-penyertaan pada cadangan manual. Pada kandidat foto historis, kamera dan pemilih lulus di Poco F6,
-serta dua mode cadangan lulus lintas perangkat dari Poco F6 ke Realme C11.
-Penyempurnaan memakai pembanding kinerja A/B/D terisolasi dan perbaikan
-lease serta pemeriksaan token Pencarian Cepat. Ketiga perangkat lulus
-rute foto native dan Poco F6 lulus perbandingan mutu fisik. Pemeriksaan
-token angka mengurangi waktu SQL pada beberapa kueri dengan hasil urut
-yang sama. Quick dan Deep DV8910 tetap melampaui ambang E07 setelah
-putaran terakhir. Penyetelan kinerja dihentikan sesuai arahan Pemilik.
-Kandidat mempertahankan migrasi akses pengelolaan V93 yang telah dirilis.
-Pemasangan mandiri menunggu penutupan resmi.
+**M5.13.2 · Foto produk · CLOSED.** Rilis Android `0.5.17+93 / V94`
+menggunakan foto opsional per identitas produk dengan bawaan Mati. Cadangan
+manual dapat menyertakan foto. Migrasi dari V93 mempertahankan kebijakan
+akses pengelolaan per peran. Poco F6 lulus uji fisik kamera dan pemilih.
+E07 diterima berdasarkan bukti historis dan kebijakan bertingkat yang
+disetujui Pemilik. Finalisasi memakai nol putaran optimasi tambahan.
+Ketiga perangkat lulus verifikasi migrasi dan restore V94. Pemasangan
+mandiri menunggu audit rollout setelah penutupan resmi.
 [Rekonsiliasi V94](docs/M5132_SCHEMA_RECONCILIATION.md) ·
 [Laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
 

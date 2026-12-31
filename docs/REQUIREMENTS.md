@@ -13,21 +13,21 @@ Whitelist pelepasan Dropbox memerlukan round-trip byte, status online-only,
 dan pemeriksaan perlindungan. Lokasi MEGA lama tetap terwakili.
 [Kebijakan dan prosedur arsip](ARCHIVE_POLICY.md).
 
-## M5.13.2 · Foto produk · OPEN
+## M5.13.2 · Foto produk · CLOSED
 
 | ID | Kontrak rekonsiliasi | Verifikasi |
 | --- | --- | --- |
-| M5132-V94 | V93 resmi mempertahankan kebijakan akses per pemasangan saat upgrade; V94 menambah foto dengan bawaan Mati. | Lulus host dan Poco F6. Realme C11 dan DV8910 belum tersedia. [Matriks rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md). |
-| M5132-RESTORE | Restore V93 resmi dan V94 mempertahankan PIN serta data bisnis, membersihkan kebijakan akses lokal dan memeriksa metadata foto. V93 eksperimental ditolak sebelum promosi. | Lulus manifest dan bentuk skema di host, restore di Chromium dan Poco F6. [Matriks rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md). |
+| M5132-V94 | V93 resmi mempertahankan kebijakan akses per pemasangan saat upgrade; V94 menambah foto dengan bawaan Mati. | Lulus host, Poco F6, Realme C11 dan DV8910. [Matriks rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md). |
+| M5132-RESTORE | Restore V93 resmi dan V94 mempertahankan PIN serta data bisnis, membersihkan kebijakan akses lokal dan memeriksa metadata foto. V93 eksperimental ditolak sebelum promosi. | Lulus manifest dan bentuk skema di host serta restore di Chromium dan tiga perangkat. [Matriks rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md). |
 
 | ID | Kontrak | Bukti dan gerbang |
 | --- | --- | --- |
 | E01 | APK integrasi terisolasi, identitas dan perlindungan paket. | [Penerimaan](M5132_ACCEPTANCE.md). |
 | E02–E03 | Kamera, AF, lampu, picker Android, orientasi dan mutu master. | AF otomatis, foto dengan lampu di tempat gelap, impor PNG setelah PIN dan simpan pengganti lulus di Poco F6. Perbandingan fisik botol dan makanan ringan lulus pada Poco F6. Bukti perangkat lain tetap mengikuti cakupan perangkat. |
 | E04–E06 | Migrasi, staging, pemulihan, OFF, kewenangan, UI adaptif, viewport dan batas memori. | Lulus. Tiga perangkat lulus fixture migrasi, pemulihan staging/promosi, rute foto, batas antrean dan checkout dengan placeholder. [Penerimaan](M5132_ACCEPTANCE.md). |
-| E07 | Quick ≤1.000 ms, Deep ≤2.000 ms, thumbnail hangat ≤500 ms dan dingin ≤1.500 ms, overhead scan/commit ≤10%. | OPEN. Setelah satu putaran tambahan, D DV8910 lulus kedua batas thumbnail dan masih melampaui Quick/Deep. D Poco lulus batas absolut. Angka overhead dari putaran terdahulu dan bukti interleave tetap tersedia. Pengoptimalan dihentikan sesuai arahan Pemilik. [Penerimaan](M5132_ACCEPTANCE.md). |
+| E07 | Ambang [bertingkat v1](PERFORMANCE_POLICY.md) untuk Quick, Deep dan thumbnail. Target overhead scan/commit ≤10%. Kenaikan absolut ≤50 ms saat target relatif terlampaui memerlukan persetujuan Pemilik. | Diterima berdasarkan bukti historis dengan batas cakupan dan toleransi yang disetujui. Belum ada benchmark V94. Bukti gagal dan run Realme yang terputus tetap tercatat. [Penerimaan](M5132_ACCEPTANCE.md). |
 | E08–E09 | Cadangan Aman/Sederhana portabel, kelengkapan foto, ruang penyimpanan, regresi dan perangkat. | Ketiga perangkat lulus arsip di atas 100 MiB pada kedua mode. Pemeriksaan perangkat tersisa dicatat pada [penerimaan](M5132_ACCEPTANCE.md). |
-| E10 | Dokumentasi dan pemasangan setelah penutupan. | OPEN. |
+| E10 | Dokumentasi dan pemasangan setelah penutupan. | Penutupan dan verifikasi artefak selesai. Hasil pemasangan dicatat terpisah. |
 
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 

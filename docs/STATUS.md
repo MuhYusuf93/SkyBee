@@ -16,77 +16,28 @@ bebas. Seluruh 823 SHA-256 baseline revisi dan 287 rekaman CAS lama
 terpelihara. Bukti pengujian dan 29 worktree lulus verifikasi.
 [Panduan dan status verifikasi arsip](ARCHIVE_POLICY.md).
 
-## M5.13.2 · Foto produk Android · OPEN
+## M5.13.2 · Foto produk Android · CLOSED
 
-Kandidat rekonsiliasi `0.5.17+93 / V94` menggabungkan foto dan hotfix PIN
-per peran di cabang `codex/m5132-product-photos`. `.skybee` Poco F6 tetap
-menggunakan rilis `0.5.17+92 / V93` resmi. E07 dan pemasangan final tetap
-OPEN. Verifikasi terarah Windows, Chromium dan Poco F6 lulus. Realme C11
-dan DV8910 belum tersedia untuk uji rekonsiliasi.
-[Status verifikasi rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md).
+Rilis `0.5.17+93 / V94` mempertahankan akses rutin Pemilik/Gudang
+pada V93 resmi dan menambah foto dengan bawaan Mati. Restore mempertahankan
+kedua PIN tetapi membersihkan pilihan akses tanpa PIN milik pemasangan
+sumber. Fixture kecil Realme C11 dan DV8910 lulus migrasi, otorisasi,
+restore dan audit paket. Bukti V94 Windows, Chromium dan Poco digunakan kembali.
+[Laporan rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md).
 
-Kandidat historis `0.5.17+92 / V93 eksperimental` menambah pengaturan Pemilik yang berawal Mati,
-foto privat per barang, thumbnail opsional dan penyertaan master pada
-cadangan manual. Smoke migrasi dan pemulihan dua mode lulus pada Poco F6,
-Realme C11 dan DV8910 melalui APK integrasi terisolasi. Di Poco F6, AF
-otomatis serta pengambilan dan simpan dengan lampu di tempat gelap lulus
-setelah perbaikan lifecycle pratinjau. Impor PNG setelah PIN dan simpan
-pengganti lulus di Poco F6. Ketiga perangkat lulus backup dan restore 206
-master pada kedua mode, dengan arsip lebih dari 100 MiB. Transfer dan
-pemulihan kedua mode dari Poco F6 ke Realme C11 lulus. Restart staging dan
-promosi lulus pada ketiga perangkat. Overhead scan dan commit kandidat
-melewati batas pada run interleave lama di ketiga perangkat. Latensi Quick melewati batas pada
-DV8910 dan Realme C11, termasuk pada baseline V92. Bukti putaran awal dan
-pengujian perangkat berikutnya dipertahankan di laporan penerimaan.
-Pada kontrol foto aktif terpisah, overhead lulus di Poco F6 dan DV8910.
-Quick DV8910 tetap di 1.031,2 ms. Kontrol Realme terhambat timeout shell
-ADB sesudah run kandidat lengkap sudah selesai.
-Penyempurnaan E07 memisahkan setiap kondisi dalam satu proses fixture dan
-menggunakan perbaikan lease yang sama pada pembanding V92 dan kandidat V93.
-Poco F6 lulus pembandingan pertama D/B/A. P95 Quick D 463,1 ms
-dan Deep D 657,8 ms. Scan D mencapai +21,0% pada pengulangan A yang
-dikoreksi dalam kondisi lebih dingin. Kedua pembandingan dipertahankan
-dan putaran Kasir tetap terpasang mencatat D/A +11,5% scan dan +23,1%
-submit. B yang Mati juga mencapai +13,6% submit; D/B memenuhi 10%
-untuk scan dan submit. E07 tetap OPEN.
-DV8910 pulih setelah timeout ADB. Pembanding A yang dikoreksi masih
-melewati batas Quick dan Deep, demikian pula B dengan preferensi Mati
-dan master tersimpan. D melampaui ambang Quick, Deep dan thumbnail
-dingin, sedangkan overhead scan dan submit memenuhi batas pada B dan D. Shell
-Realme C11 pulih dan UID serta file fixture lolos audit. Setelah
-percobaan awal berhenti saat otorisasi kedaluwarsa, retest memverifikasi
-backup dan restore 206 master pada kedua mode dengan arsip >100 MiB. Run
-E07 Realme B berikutnya mencatat 43 sampel sebelum transport terputus.
-Pemeriksaan Realme setelah transport kembali cocok dengan UID dan APK
-fixture. Audit akhir B lama tetap belum terverifikasi. Pembanding Realme A terbaru telah
-lulus audit dan mencatat Quick 1.468,9 ms dan Deep 2.024,6 ms sebelum
-foto aktif. Realme D lulus audit tetapi melampaui
-batas Quick, Deep, thumbnail dingin dan overhead submit. B pada revisi
-yang sama terputus sebelum pengukuran, dengan audit akhir APK, UID dan
-file fixture yang cocok. Shell kembali merespons dan APK cocok.
-Ketiga perangkat lulus checkout saat penyusunan arsip dan rute foto
-native. DV8910 juga lulus pesan pengganti saat kamera tidak tersedia.
-Satu putaran tambahan atas arahan Pemilik menguji batas token angka
-langsung. Ranking Quick/Deep identik pada uji SQL berpasangan di ketiga
-perangkat. Regresi host, Chromium dan build APK operasional lulus.
-Retest DV8910 lulus kedua batas thumbnail, tetapi Quick 1.283,0 ms dan
-Deep 2.217,8 ms masih di atas target. Pengoptimalan dihentikan sesuai
-batas satu putaran dari Pemilik. Status milestone tetap OPEN.
-Retest Realme berhenti setelah tiga sampel karena shell ADB tidak merespons.
-Shell kembali merespons setelah USB terdeteksi kembali. APK dan UID
-fixture cocok dan proses yang tersisa dihentikan dengan verifikasi.
-Hasil terminal dan sidik jari akhir run terputus belum terverifikasi.
-Hasil rute native, uji SQL berpasangan dan checkout saat cadangan sebelumnya
-telah diaudit.
-Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Perbandingan
-fisik botol dan makanan ringan telah dilakukan pada 640/q75 dan 800/q79.
-Besaran 640/q75 sekitar 38% lebih kecil, dengan peningkatan ketajaman
-800/q79 pada sampel makanan ringan. Milestone tetap OPEN karena gerbang
-kinerja dan cakupan perangkat. Pemeriksaan
-mandiri tetap mencakup ketiga perangkat. Pembatalan pemilih lulus di Poco F6.
-Paket mandiri +91 tetap menjadi pemasangan terakhir
-yang terverifikasi. Bukti eksperimen V71 dipertahankan sebagai rujukan historis.
-[Laporan penerimaan dan status pemasangan](M5132_ACCEPTANCE.md).
+E07 diterima dengan kebijakan bertingkat v1, bukti historis lengkap dan
+pengecualian yang disetujui Pemilik. D Poco dan DV8910 adalah run final
+sebelum rekonsiliasi. D Realme memakai revisi sebelumnya karena run akhir
+terputus setelah tiga sampel. Target 10% tetap dicatat bersama toleransi
+38,3 ms untuk scan B Poco dan 44,7 ms untuk submit D Realme. Nol putaran
+optimasi tambahan, nol kampanye benchmark baru. Bukti eksperimen V71,
+V93 foto historis dan run gagal tetap tersedia.
+[Penerimaan E01–E10](M5132_ACCEPTANCE.md) · [Kebijakan kinerja](PERFORMANCE_POLICY.md).
+
+Poco F6 lulus uji kamera, pemilih dan mutu foto fisik. Ketiga perangkat
+lulus rute foto native dan cadangan >100 MiB dalam kedua mode pada
+kandidat historis. Pemasangan akhir masih menunggu audit checkpoint dan
+verifikasi `main`. Versi mandiri yang terpasang adalah `0.5.17+92 / V93`.
 
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 

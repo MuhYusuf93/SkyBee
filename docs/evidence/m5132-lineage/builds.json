@@ -28,5 +28,39 @@
       "x86_64"
     ],
     "runtimeVersion": "0.5.17+93"
+  },
+  "closureFixture": {
+    "package": "com.example.kasir_app.integration",
+    "version_code": 93,
+    "version_name": "0.5.17",
+    "sha256": "024b9ac75d3560b33b642aa9574b2fe61a5f4c53a088894b86d67957a8867714",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "bytes": 101045690,
+    "nativeLibraries": 18,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "artifactPath": "build/m5132-closure/fixture.apk",
+    "runtimeVersion": "0.5.17+93"
+  },
+  "closureSkybee": {
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 93,
+    "version_name": "0.5.17",
+    "sha256": "f52f46302ba7c62b2660980860bbb687f2ee2e2e9ac3201eff82ba61c44dbe23",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "bytes": 193873593,
+    "nativeLibraries": 13,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "artifactPath": "build/m5132-closure/skybee.apk",
+    "runtimeVersion": "0.5.17+93"
   }
 }

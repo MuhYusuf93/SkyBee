@@ -1,0 +1,647 @@
+{
+  "policy": "tiered-v1",
+  "classification": {
+    "poco": "capable",
+    "realme": "constrained",
+    "dv": "constrained"
+  },
+  "newV94Benchmark": false,
+  "devices": {
+    "poco": {
+      "stressTier": "capable",
+      "acceptedCompleteD": {
+        "file": "poco-benchmark-final-boundaries-d.json",
+        "apkSha256": "467e81abd03ddaad595b613a4e32c74105711215210788669d7dd59bd763fbe9",
+        "catalogSize": 10000,
+        "samples": {
+          "quickUs": 30,
+          "deepUs": 30,
+          "scanUs": 50,
+          "commitUs": 50,
+          "coldUs": 24,
+          "warmUs": 24
+        },
+        "p95Us": {
+          "quickUs": 529026,
+          "deepUs": 431639,
+          "scanUs": 296951,
+          "commitUs": 161230,
+          "coldUs": 359361,
+          "warmUs": 145709
+        },
+        "photoTimeouts": {
+          "coldTimeout": 0,
+          "warmTimeout": 0
+        },
+        "original": {
+          "quickUs": true,
+          "deepUs": true,
+          "coldUs": true,
+          "warmUs": true
+        },
+        "tieredV1": {
+          "quickUs": true,
+          "deepUs": true,
+          "coldUs": true,
+          "warmUs": true
+        }
+      },
+      "realmeFinalDInterrupted": false,
+      "sameRevisionLiteral": {
+        "A": {
+          "file": "poco-benchmark-literal-a.json",
+          "apkSha256": "e25c5a832988934883970ae11fddf9d2e2ab8b93e60957bc9d8c794b9c5412a9",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 548911,
+            "deepUs": 682723,
+            "scanUs": 276507,
+            "commitUs": 171158
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": true,
+            "deepUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        },
+        "B": {
+          "file": "poco-benchmark-literal-b.json",
+          "apkSha256": "fd18b60605e245c5bfe45c438db2233a9f71b2a44bd79f029ec0813dce25b609",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 574417,
+            "deepUs": 697743,
+            "scanUs": 314836,
+            "commitUs": 179644
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": true,
+            "deepUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        },
+        "D": {
+          "file": "poco-benchmark-literal-d.json",
+          "apkSha256": "495d7542795b58c7578d0f36896d3159c2f29248ea96b3172597814a7cdae371",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 24,
+            "warmUs": 24
+          },
+          "p95Us": {
+            "quickUs": 549954,
+            "deepUs": 693045,
+            "scanUs": 292184,
+            "commitUs": 163257,
+            "coldUs": 497300,
+            "warmUs": 129694
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": true,
+            "deepUs": true,
+            "coldUs": true,
+            "warmUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true,
+            "coldUs": true,
+            "warmUs": true
+          }
+        }
+      },
+      "overheadSameRevision": {
+        "B/A": {
+          "scanUs": {
+            "deltaUs": 38329,
+            "percent": 13.8619,
+            "within10Percent": false,
+            "within50ms": true
+          },
+          "commitUs": {
+            "deltaUs": 8486,
+            "percent": 4.958,
+            "within10Percent": true,
+            "within50ms": true
+          }
+        },
+        "D/A": {
+          "scanUs": {
+            "deltaUs": 15677,
+            "percent": 5.6697,
+            "within10Percent": true,
+            "within50ms": true
+          },
+          "commitUs": {
+            "deltaUs": -7901,
+            "percent": -4.6162,
+            "within10Percent": true,
+            "within50ms": true
+          }
+        },
+        "D/B": {
+          "scanUs": {
+            "deltaUs": -22652,
+            "percent": -7.1949,
+            "within10Percent": true,
+            "within50ms": true
+          },
+          "commitUs": {
+            "deltaUs": -16387,
+            "percent": -9.1219,
+            "within10Percent": true,
+            "within50ms": true
+          }
+        }
+      },
+      "normal100Diagnostic": {
+        "a": {
+          "file": "poco-benchmark-a-100.json",
+          "apkSha256": "ea9bc3e0daa53142ce3082b6ce1d48dd1f1735f731e1149ae93f6e326094fdf0",
+          "catalogSize": 100,
+          "samples": {
+            "quickUs": 3,
+            "deepUs": 3,
+            "scanUs": 6,
+            "commitUs": 6,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 319860,
+            "deepUs": 213972,
+            "scanUs": 119447,
+            "commitUs": 118653
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": true,
+            "deepUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        },
+        "candidate": {
+          "file": "poco-benchmark-candidate-100.json",
+          "apkSha256": "99469216a437f75a05bae75afbf3e4b6c97b372111fd4025d3075fb6e5aa65c9",
+          "catalogSize": 100,
+          "samples": {
+            "quickUs": 3,
+            "deepUs": 3,
+            "scanUs": 6,
+            "commitUs": 6,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 361538,
+            "deepUs": 347757,
+            "scanUs": 164764,
+            "commitUs": 162030
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": true,
+            "deepUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        }
+      }
+    },
+    "realme": {
+      "stressTier": "constrained-stress-10000",
+      "acceptedCompleteD": {
+        "file": "realme-benchmark-literal-d.json",
+        "apkSha256": "495d7542795b58c7578d0f36896d3159c2f29248ea96b3172597814a7cdae371",
+        "catalogSize": 10000,
+        "samples": {
+          "quickUs": 30,
+          "deepUs": 30,
+          "scanUs": 50,
+          "commitUs": 50,
+          "coldUs": 24,
+          "warmUs": 24
+        },
+        "p95Us": {
+          "quickUs": 1472481,
+          "deepUs": 2434684,
+          "scanUs": 951079,
+          "commitUs": 413924,
+          "coldUs": 1961393,
+          "warmUs": 140363
+        },
+        "photoTimeouts": {
+          "coldTimeout": 0,
+          "warmTimeout": 0
+        },
+        "original": {
+          "quickUs": false,
+          "deepUs": false,
+          "coldUs": false,
+          "warmUs": true
+        },
+        "tieredV1": {
+          "quickUs": true,
+          "deepUs": true,
+          "coldUs": true,
+          "warmUs": true
+        }
+      },
+      "realmeFinalDInterrupted": true,
+      "sameRevisionLiteral": {
+        "A": {
+          "file": "realme-benchmark-literal-a.json",
+          "apkSha256": "e25c5a832988934883970ae11fddf9d2e2ab8b93e60957bc9d8c794b9c5412a9",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 1468943,
+            "deepUs": 2024586,
+            "scanUs": 895117,
+            "commitUs": 369249
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": false,
+            "deepUs": false
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        },
+        "D": {
+          "file": "realme-benchmark-literal-d.json",
+          "apkSha256": "495d7542795b58c7578d0f36896d3159c2f29248ea96b3172597814a7cdae371",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 24,
+            "warmUs": 24
+          },
+          "p95Us": {
+            "quickUs": 1472481,
+            "deepUs": 2434684,
+            "scanUs": 951079,
+            "commitUs": 413924,
+            "coldUs": 1961393,
+            "warmUs": 140363
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": false,
+            "deepUs": false,
+            "coldUs": false,
+            "warmUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true,
+            "coldUs": true,
+            "warmUs": true
+          }
+        }
+      },
+      "overheadSameRevision": {
+        "D/A": {
+          "scanUs": {
+            "deltaUs": 55962,
+            "percent": 6.2519,
+            "within10Percent": true,
+            "within50ms": false
+          },
+          "commitUs": {
+            "deltaUs": 44675,
+            "percent": 12.0989,
+            "within10Percent": false,
+            "within50ms": true
+          }
+        }
+      },
+      "normal100Diagnostic": {
+        "a": {
+          "file": "realme-benchmark-a-100.json",
+          "apkSha256": "ea9bc3e0daa53142ce3082b6ce1d48dd1f1735f731e1149ae93f6e326094fdf0",
+          "catalogSize": 100,
+          "samples": {
+            "quickUs": 3,
+            "deepUs": 3,
+            "scanUs": 6,
+            "commitUs": 6,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 510368,
+            "deepUs": 696339,
+            "scanUs": 316811,
+            "commitUs": 306367
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": true,
+            "deepUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        },
+        "candidate": {
+          "file": "realme-benchmark-candidate-100.json",
+          "apkSha256": "99469216a437f75a05bae75afbf3e4b6c97b372111fd4025d3075fb6e5aa65c9",
+          "catalogSize": 100,
+          "samples": {
+            "quickUs": 3,
+            "deepUs": 3,
+            "scanUs": 6,
+            "commitUs": 6,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 532688,
+            "deepUs": 719105,
+            "scanUs": 301237,
+            "commitUs": 304043
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": true,
+            "deepUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        }
+      }
+    },
+    "dv": {
+      "stressTier": "constrained-stress-10000",
+      "acceptedCompleteD": {
+        "file": "dv-benchmark-final-boundaries-d.json",
+        "apkSha256": "467e81abd03ddaad595b613a4e32c74105711215210788669d7dd59bd763fbe9",
+        "catalogSize": 10000,
+        "samples": {
+          "quickUs": 30,
+          "deepUs": 30,
+          "scanUs": 50,
+          "commitUs": 50,
+          "coldUs": 24,
+          "warmUs": 24
+        },
+        "p95Us": {
+          "quickUs": 1282957,
+          "deepUs": 2217820,
+          "scanUs": 744580,
+          "commitUs": 315019,
+          "coldUs": 1203818,
+          "warmUs": 145147
+        },
+        "photoTimeouts": {
+          "coldTimeout": 0,
+          "warmTimeout": 0
+        },
+        "original": {
+          "quickUs": false,
+          "deepUs": false,
+          "coldUs": true,
+          "warmUs": true
+        },
+        "tieredV1": {
+          "quickUs": true,
+          "deepUs": true,
+          "coldUs": true,
+          "warmUs": true
+        }
+      },
+      "realmeFinalDInterrupted": false,
+      "sameRevisionLiteral": {
+        "A": {
+          "file": "dv-benchmark-literal-a.json",
+          "apkSha256": "e25c5a832988934883970ae11fddf9d2e2ab8b93e60957bc9d8c794b9c5412a9",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 1247536,
+            "deepUs": 2308739,
+            "scanUs": 732209,
+            "commitUs": 316278
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": false,
+            "deepUs": false
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        },
+        "B": {
+          "file": "dv-benchmark-literal-b.json",
+          "apkSha256": "fd18b60605e245c5bfe45c438db2233a9f71b2a44bd79f029ec0813dce25b609",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 0,
+            "warmUs": 0
+          },
+          "p95Us": {
+            "quickUs": 1271605,
+            "deepUs": 2331653,
+            "scanUs": 724224,
+            "commitUs": 313882
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": false,
+            "deepUs": false
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true
+          }
+        },
+        "D": {
+          "file": "dv-benchmark-literal-d.json",
+          "apkSha256": "495d7542795b58c7578d0f36896d3159c2f29248ea96b3172597814a7cdae371",
+          "catalogSize": 10000,
+          "samples": {
+            "quickUs": 30,
+            "deepUs": 30,
+            "scanUs": 50,
+            "commitUs": 50,
+            "coldUs": 24,
+            "warmUs": 24
+          },
+          "p95Us": {
+            "quickUs": 1267612,
+            "deepUs": 2285709,
+            "scanUs": 726558,
+            "commitUs": 313592,
+            "coldUs": 1682515,
+            "warmUs": 145144
+          },
+          "photoTimeouts": {
+            "coldTimeout": 0,
+            "warmTimeout": 0
+          },
+          "original": {
+            "quickUs": false,
+            "deepUs": false,
+            "coldUs": false,
+            "warmUs": true
+          },
+          "tieredV1": {
+            "quickUs": true,
+            "deepUs": true,
+            "coldUs": true,
+            "warmUs": true
+          }
+        }
+      },
+      "overheadSameRevision": {
+        "B/A": {
+          "scanUs": {
+            "deltaUs": -7985,
+            "percent": -1.0905,
+            "within10Percent": true,
+            "within50ms": true
+          },
+          "commitUs": {
+            "deltaUs": -2396,
+            "percent": -0.7576,
+            "within10Percent": true,
+            "within50ms": true
+          }
+        },
+        "D/A": {
+          "scanUs": {
+            "deltaUs": -5651,
+            "percent": -0.7718,
+            "within10Percent": true,
+            "within50ms": true
+          },
+          "commitUs": {
+            "deltaUs": -2686,
+            "percent": -0.8493,
+            "within10Percent": true,
+            "within50ms": true
+          }
+        },
+        "D/B": {
+          "scanUs": {
+            "deltaUs": 2334,
+            "percent": 0.3223,
+            "within10Percent": true,
+            "within50ms": true
+          },
+          "commitUs": {
+            "deltaUs": -290,
+            "percent": -0.0924,
+            "within10Percent": true,
+            "within50ms": true
+          }
+        }
+      }
+    }
+  },
+  "unmeasuredTiers": [
+    "constrained-large-5000"
+  ],
+  "acceptanceDecisions": {
+    "pocoLiteralBScan": "owner-approved-small-absolute-tolerance",
+    "realmeLiteralDCommit": "owner-approved-small-absolute-tolerance",
+    "realmeLiteralB": "interrupted-no-p95",
+    "realmeFinalD": "interrupted-3-samples-no-p95"
+  }
+}

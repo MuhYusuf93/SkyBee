@@ -1759,7 +1759,7 @@ tercatat pada [serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 
 ### Foto produk opsional pada Android · KAS-01–06, SRCH-01–02, INV-01–03, BACK-01–02
 
-Alur ini berlaku pada kandidat M5.13.2 `0.5.17+93 / V94`. Pada saat
+Alur ini berlaku sejak rilis M5.13.2 `0.5.17+93 / V94`. Pada saat
 pembaruan, pengaturan akses rutin per peran dari V93 tetap tersimpan. Restore
 arsip V93 resmi hanya membawa data bisnis dan kredensial, kemudian kebijakan
 akses rutin dimulai ulang. Arsip V94 mengikuti opsi penyertaan foto yang

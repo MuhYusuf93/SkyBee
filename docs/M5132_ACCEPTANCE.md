@@ -1,7 +1,102 @@
-# Penerimaan M5.13.2 · Foto produk Android · OPEN
+# Penerimaan M5.13.2 · Foto produk Android · CLOSED
 
-Kandidat rekonsiliasi `0.5.17+93 / V94` memuat hotfix akses pengelolaan per
+Rilis `0.5.17+93 / V94` memuat hotfix akses pengelolaan per
 peran. [Laporan rekonsiliasi dan hasil terbaru](M5132_SCHEMA_RECONCILIATION.md).
+
+## Gerbang final V94
+
+| ID | Keputusan dan asal bukti |
+| --- | --- |
+| E01 | Lulus audit fixture V94 di Realme dan DV8910. Audit Poco V94 digunakan kembali. Pemilik menerima keterbatasan audit sidik jari run historis Realme yang terputus. Pemulihan historis memverifikasi UID/APK dan penghentian fixture. Paket operasional dan `.skybee` memang absen pada Realme saat itu. |
+| E02 | Bukti historis diterima. Kamera, fokus, lampu, ambil ulang, pemilih dan batal lulus di Poco. DV8910 lulus pesan tanpa kamera. Probe Realme mendeteksi dua kamera. Tangkapan fisik Realme belum terverifikasi, dengan pengecualian cakupan yang disetujui Pemilik. |
+| E03 | Lulus, bukti fisik Poco dan bukti mutu host digunakan kembali. Master 640/q75 dan thumbnail 160/q75 dipertahankan. |
+| E04 | Lulus lifecycle, integritas dan rollback pada bukti historis, serta migrasi V94 di ketiga perangkat. |
+| E05 | Lulus pada bukti historis untuk kewenangan, preset dan alur OFF. Tiga perangkat lulus default OFF pada V94. Penolakan aksi sensitif dan hak Gudang diperiksa langsung pada Realme dan DV8910, dengan bukti keamanan Poco yang digunakan kembali. |
+| E06 | Lulus dengan bukti historis viewport, memori, placeholder, kontrol dan checkout tiga perangkat. |
+| E07 | Diterima dengan bukti historis, toleransi overhead dan pengecualian cakupan eksplisit. Tidak ada benchmark V94. |
+| E08 | Lulus restore kecil native V94 di tiga perangkat. Bukti historis arsip >100 MiB kedua mode, portabilitas, korupsi, kode salah, ruang, rollback dan checkout selama backup diterima. Pemilik menerima cuplikan PSS restore dengan puncak tidak terukur. |
+| E09 | Regresi historis LAN/barcode/foto dan UI/UX digunakan kembali. Bukti rekonsiliasi menambah 42 uji host unik, Chromium V93→V94, dan APK biasa terverifikasi. Build fixture baru serta analisis terarah hanya menyentuh verifikasi. |
+| E10 | Lulus verifikasi artefak, dokumen dan penutupan. Rollout mandiri menunggu verifikasi `main` dan audit pemasangan. |
+
+Realme C11 dan DV8910 masing-masing menjalankan satu kampanye fixture
+kecil tanpa retry. Waktu fixture 565,3 dan 422,3 detik, dengan gerbang
+runner 17 menit setelah peluncuran untuk setiap perangkat. Poco menggunakan
+bukti rekonsiliasi yang sama. Ketiga perangkat menyelesaikan verifikasi
+migrasi dan restore wajib tanpa penundaan perangkat.
+[Bukti dan audit perangkat](M5132_SCHEMA_RECONCILIATION.md).
+
+## Penilaian akhir kinerja E07
+
+Pemilik menyetujui [kebijakan bertingkat v1](PERFORMANCE_POLICY.md) dan
+penggunaan bukti historis lengkap. Finalisasi melakukan nol optimasi,
+nol benchmark baru dan nol pengulangan arsip besar. Sumber V94 tetap
+`a0b5c3ed2b4aa03fe0e601437a5162f632c38ddb` untuk perilaku aplikasi.
+Perbandingan sumber terhadap kandidat historis `5fbcb7d` mengonfirmasi
+repositori ranking/pencarian, debounce, loader, cache, checkout, paket
+native dan lockfile tetap sama. Perubahan Kasir menyangkut pemilihan peran
+Kelola. Rekonsiliasi mengubah skema, akses, jalur buka serta restore. Bukti
+lama tidak mengukur biaya baru pembukaan atau migrasi V94, dan tidak
+menghasilkan p95 untuk APK V94.
+
+### Bukti historis stress 10.000 SKU
+
+Angka p95 dalam ms dihitung ulang dari sampel mentah. Semua baris lengkap
+memuat masing-masing 30 Quick dan Deep, 50 scan dan 50 commit layanan,
+serta 24 pasangan thumbnail nyata tanpa timeout. Quick mencakup debounce
+dan waktu hingga hasil bisa dipilih. Commit mengukur layanan saja.
+
+| Perangkat dan sumber | Quick | Deep | Scan | Commit | Dingin / hangat | Ambang lama | Bertingkat v1 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Poco F6 · D final | 529,0 | 431,6 | 297,0 | 161,2 | 359,4 / 145,7 | Lulus absolut | Lulus absolut |
+| Realme C11 · D lengkap revisi sebelumnya | 1.472,5 | 2.434,7 | 951,1 | 413,9 | 1.961,4 / 140,4 | Quick, Deep dan dingin melampaui | Lulus absolut |
+| DV8910 · D final | 1.283,0 | 2.217,8 | 744,6 | 315,0 | 1.203,8 / 145,1 | Quick dan Deep melampaui | Lulus absolut |
+
+Stress perangkat terbatas memakai 1.800/3.000 ms untuk Quick/Deep dan
+2.500 ms untuk thumbnail dingin dengan foto penuh. Poco memakai
+1.000/2.000 ms dan 1.500 ms. Hangat tetap 500 ms. Ketiga D berada di bawah
+batas referensi operasi 1.000 ms scan dan 1.200 ms submit layanan dari
+[penerimaan M5.14](M514_ACCEPTANCE.md), dengan kontrak perjalanan masing-masing.
+Pengamatan diagnostik 100 SKU pada Poco dan Realme tersedia (tiga sampel
+per pencarian dan enam per transaksi pada masing-masing kondisi). D Poco
+mencatat Quick/Deep 361,5/347,8 ms dan D Realme 532,7/719,1 ms. Tier 5.000
+SKU dan tier normal DV8910 tidak diukur dalam kampanye ini. Bukti 100 SKU
+tidak dijadikan pengganti sampel stress.
+
+[Skor ulang, jumlah sampel, APK dan kondisi per tier](evidence/m5132-lineage/e07-tiered-v1.json).
+
+### Overhead dengan pembanding dari revisi yang sama
+
+Setiap sel menyajikan selisih absolut dan persentase p95 terhadap pembanding
+yang disebut. A adalah V92 dengan koreksi pencarian bersama yang sama. B
+berarti foto Mati dengan master tersimpan. D berarti foto Aktif. Hanya run
+dengan pemeriksaan token pada revisi yang sepadan dipakai untuk tabel ini.
+
+| Perangkat | Kondisi | Scan Δ | Commit Δ | Keputusan |
+| --- | --- | ---: | ---: | --- |
+| Poco F6 | B/A | +38,3 ms (+13,9%) | +8,5 ms (+5,0%) | Target scan 10% terlampaui, toleransi Pemilik |
+| Poco F6 | D/A | +15,7 ms (+5,7%) | −7,9 ms (−4,6%) | Dalam 10% |
+| Poco F6 | D/B | −22,7 ms (−7,2%) | −16,4 ms (−9,1%) | Dalam 10% |
+| Realme C11 | B | — | — | Run terputus, tanpa p95 |
+| Realme C11 | D/A | +56,0 ms (+6,3%) | +44,7 ms (+12,1%) | Target commit 10% terlampaui, toleransi Pemilik |
+| DV8910 | B/A | −8,0 ms (−1,1%) | −2,4 ms (−0,8%) | Dalam 10% |
+| DV8910 | D/A | −5,7 ms (−0,8%) | −2,7 ms (−0,8%) | Dalam 10% |
+| DV8910 | D/B | +2,3 ms (+0,3%) | −0,3 ms (−0,1%) | Dalam 10% |
+
+Deret lima kondisi lama mencatat kenaikan A→D pada ketiga perangkat. Run
+Poco dengan viewport tetap juga pernah melampaui 10%. Perangkat, suhu awal,
+antrean dan urutan proses berbeda. Cakupan aset serta rekonstruksi layar
+berbeda antar metodologi. Peningkatan pada kontrol B dan hasil D/B yang
+umumnya lebih kecil membatasi atribusi ke pemuatan foto saja. Run lengkap
+terakhir tidak menunjukkan kenaikan persisten yang melampaui kedua kriteria
+pada jalur yang diukur. Dua toleransi di tabel hanya berlaku pada pasangan
+tersebut. Angka historis yang melampaui ambang tetap tercatat di bawah.
+
+**E07 diterima dengan bukti historis dan pengecualian cakupan eksplisit.**
+Pemilik menerima tidak mengulang kampanye A/B/D khusus V94 dan memakai D
+Realme lengkap sebelumnya. D final Realme terputus setelah tiga sampel,
+tanpa p95. B Realme tetap tidak lengkap. A/B revisi lalu tidak digabungkan
+dengan D final untuk menyatakan kelulusan overhead baru. Tidak ada
+pengecualian untuk regresi material, akurasi atau keamanan.
 
 ## Bukti kandidat foto historis
 
@@ -74,7 +169,7 @@ viewport lengkap.
   berisi 205 master lulus tulis dan baca penuh. Uji Poco F6 dan DV8910 lulus untuk
   206 master dalam arsip Aman dan Sederhana yang masing-masing melebihi 100 MiB.
 
-## Gerbang penerimaan
+## Gerbang penerimaan kandidat historis sebelum kebijakan bertingkat
 
 | ID | Status | Hasil atau pekerjaan tersisa |
 | --- | --- | --- |

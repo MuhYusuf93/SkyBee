@@ -6,9 +6,9 @@ riwayat slip, sumber, pembayaran, dan alokasi sebelum promosi.
 Kebijakan ini mempertahankan kompatibilitas arsip Sederhana.
 [Matriks P27–P30](M5172_ACCEPTANCE.md).
 
-## Penyertaan foto produk V93
+## Penyertaan foto produk V94
 
-Arsip Aman/Sederhana memakai amplop Tink yang sama. Manifest V93 mewajibkan
+Arsip Aman/Sederhana memakai amplop Tink yang sama. Manifest V94 mewajibkan
 penanda `productPhotos`; `included` memerlukan tepat satu anggota tambahan
 `photos.bin`. Anggota itu diawali `SBP` dan byte versi 1. Berikutnya terdapat
 satu rekaman AES-GCM per master, dalam urutan biner ID aset pada
@@ -28,6 +28,9 @@ historis memungkinkan pemulihan data bisnis meskipun tidak membawa foto.
 Snapshot mencakup fakta hingga ekspor yang sama dengan pemeriksaan fingerprint.
 Checkout sesudah ekspor memakai database aktif. Arsip dengan foto dinyatakan
 lengkap hanya sesudah autentikasi baca balik dan pemeriksaan otorisasi manual.
+V93 resmi memulihkan fakta bisnis dan kedua PIN dengan foto Mati. Restore
+Android dan Web mencabut pilihan akses tanpa PIN milik pemasangan sumber.
+V93 foto eksperimental dan skema campuran ditolak sebelum promosi.
 Lihat hasil uji perangkat dan waktu pemulihan pada [penerimaan M5.13.2](M5132_ACCEPTANCE.md).
 
 ## Kompatibilitas pengembalian V71

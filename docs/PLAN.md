@@ -1,11 +1,11 @@
 # Rencana milestone
 
-## Rekonsiliasi skema M5.13.2 · OPEN
+## Rekonsiliasi skema M5.13.2 · CLOSED
 
 Pertahankan skema produksi V93 untuk akses Pemilik/Gudang dan tambahkan
-foto pada kandidat `0.5.17+93 / V94`. Migrasi dan restore terarah lulus pada
-Windows, Chromium dan Poco F6. Uji native Realme C11 dan DV8910 tetap
-menunggu perangkat. E07, optimasi kinerja dan pemasangan kandidat tetap tertunda.
+foto pada rilis `0.5.17+93 / V94`. Migrasi dan restore terarah lulus pada
+Windows, Chromium, Poco F6, Realme C11 dan DV8910. E07 dinilai dari bukti historis
+menurut kebijakan bertingkat v1. Pemasangan mandiri mengikuti penutupan resmi.
 [Verifikasi dan ruang lingkup](M5132_SCHEMA_RECONCILIATION.md).
 
 ## Perbaikan akses pengelolaan tanpa PIN per peran
@@ -302,13 +302,10 @@ memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
 
 ### Tahap selanjutnya
 
-- **M5.13.2 · OPEN.** Pemilik menyetujui produksi foto opsional Android sebelum
-  M5.18, termasuk pembuatan dan pemulihan cadangan foto manual. Gerbang yang
-  masih terbuka meliputi ambang kinerja E07 dan bukti penerimaan yang
-  dirinci dalam laporan. Pemilik membatasi pengoptimalan pada satu putaran
-  tambahan dan meminta penghentian jika ambang tetap terlampaui.
-  Perbandingan mutu fisik lulus pada Poco F6. Arsip besar kedua mode serta
-  rute foto native lulus pada tiga perangkat.
+- **M5.13.2 · CLOSED.** Pemilik menyetujui produksi foto opsional Android sebelum
+  M5.18, termasuk pembuatan dan pemulihan cadangan foto manual. Bukti E07
+  historis diterima dengan kebijakan bertingkat dan pengecualian terbatas.
+  Nol optimasi tambahan. Verifikasi V94 dan pemasangan dicatat di laporan.
   [Bukti dan gerbang M5.13.2](M5132_ACCEPTANCE.md).
 
 Kandidat pembahasan terpisah meliputi kebijakan retur global, batas atau

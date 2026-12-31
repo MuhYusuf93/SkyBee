@@ -49,6 +49,19 @@ void _verify(bool value, String reason) {
   if (!value) throw StateError(reason);
 }
 
+Future<void> _expectAccessDenied(
+  Future<void> Function() action,
+  String expected,
+) async {
+  try {
+    await action();
+  } on AppError catch (error) {
+    if (error.message == expected) return;
+    rethrow;
+  }
+  throw StateError('Expected access denial: $expected');
+}
+
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
@@ -229,7 +242,19 @@ Future<void> main() async {
               !source.management.hasFresh(PinFreeRoleAccess.freshPurpose),
           'Incorrect routine grant',
         );
+        if (role == ManagementRole.warehouse) {
+          await _expectAccessDenied(
+            () => source.management.authorizeCurrent(),
+            'm53OwnerRequired',
+          );
+        } else {
+          await _expectAccessDenied(
+            () => source.management.setPinFreeRoleEntry(role, false),
+            'm51FreshAuthenticationRequired',
+          );
+        }
       }
+      checks.add('routineRolesPreservedAndSensitiveOperationsDenied');
       await source.management.unlock(_pin);
       final destination = open('official-restore', 5);
       final selection = await destination.backups.inspectBeforeSetup(

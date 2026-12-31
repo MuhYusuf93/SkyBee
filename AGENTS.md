@@ -40,6 +40,8 @@
 
 ## Validasi dan pelaporan
 
+- Terapkan [kebijakan kinerja bertingkat v1](docs/PERFORMANCE_POLICY.md) menurut kemampuan terukur dan beban. Nilai Quick dan Deep end-to-end, thumbnail hingga bitmap nyata, serta overhead scan/commit terhadap baseline sebanding. Pertahankan akurasi, batas operasi dan bukti historis. Toleransi absolut ≤50 ms setelah overhead melebihi 10% membutuhkan persetujuan eksplisit Pemilik.
+- Klasifikasikan optimasi sebelum mulai dan tetapkan anggaran. Maksimum dua putaran untuk penyebab ringan/diketahui, tiga untuk menengah/profiling, dan lima untuk kompleks/lintas komponen. Satu putaran mencakup bukti, satu koreksi terarah, retest dan evaluasi. Berhenti ketika sasaran tercapai, manfaat tidak proporsional atau batas tercapai. Simpan hasil mentah dan pertahankan OPEN bila gerbang wajib gagal. Pemilik menentukan perubahan ambang atau putaran ekstra setelah berdiskusi dengan ChatGPT. Finalisasi M5.13.2 memakai nol putaran tambahan.
 - Tambahkan Dartdoc/catatan alasan pada operasi dan modul penting. Hindari komentar yang hanya mengulang sintaks.
 - Tulis kode langsung dalam file; chat berisi ringkasan dan hasil pemeriksaan.
 - Jalankan formatter, `flutter analyze`, dan test relevan setelah milestone. Jalankan build bila toolchain mendukung. Perbaiki kegagalan sebelum meneruskan pekerjaan yang bergantung padanya.

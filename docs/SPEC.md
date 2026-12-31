@@ -560,6 +560,10 @@ operasional. [Penerimaan dan kontrak M5.15](M514_ACCEPTANCE.md).
 
 ## M5.13.2 · Foto produk Android
 
+Waktu pencarian, thumbnail dan overhead mengikuti
+[kebijakan kinerja bertingkat v1](PERFORMANCE_POLICY.md). Foto dan placeholder
+mempertahankan akses pengguna ke hasil teks, scan dan checkout.
+
 Skema rilis V93 menampung kebijakan akses rutin per peran. Skema foto V94
 menambah tabel dan preferensi sendiri dengan bawaan Mati. Upgrade pada
 pemasangan yang sama mempertahankan kebijakan PIN. Restore Android dan Web
