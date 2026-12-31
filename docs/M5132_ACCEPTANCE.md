@@ -79,7 +79,7 @@ viewport lengkap.
 | E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat serta persistensi referensi saat Mati lulus. Uji host meliputi registry bilingual, empat preset, dan penolakan perubahan oleh peran Gudang. |
 | E06 | OPEN | Uji host melepas gambar di luar viewport, menahan decode selama checkout dan mengosongkan gambar pada pressure. Penerimaan UI lengkap dan beban perangkat tetap terbuka. |
 | E07 | OPEN | Ambang Quick ≤1.000 ms, Deep ≤2.000 ms, foto hangat ≤500 ms dan dingin ≤1.500 ms serta overhead scan/commit ≤10% dipertahankan. Smoke transaksi berikut bukan pengukuran E07. |
-| E08 | Sebagian | Tiga perangkat lulus smoke kedua mode dan arsip tanpa foto. Poco F6 dan DV8910 lulus arsip >100 MiB. Poco → Realme lulus pemulihan lintas instalasi; Realme juga lulus penolakan ruang dan rollback saat promosi. Cakupan tersisa dijelaskan di bawah. |
+| E08 | Sebagian | Tiga perangkat lulus smoke kedua mode dan arsip tanpa foto. Ketiga perangkat lulus arsip >100 MiB pada kedua mode. Poco → Realme lulus pemulihan lintas instalasi; Realme juga lulus penolakan ruang dan rollback saat promosi. Cakupan tersisa dijelaskan di bawah. |
 | E09 | Sebagian | Host, build APK operasional, build Web rilis serta migrasi dan round-trip workspace pada Chromium lulus. |
 | E10 | OPEN | Pemasangan final mandiri menunggu penutupan resmi dan bukti seluruh gerbang. |
 
@@ -515,7 +515,39 @@ Temperatur awal D/B/A masing-masing 36,6/39,6/40,5 °C; perbedaan antarproses
 tetap tercatat sebagai keterbatasan pembandingan.
 [Raw Poco A](evidence/m5132-production/poco-benchmark-matched-a.json) ·
 [Rekap Poco A/B/D](evidence/m5132-production/poco-benchmark-matched-summary.json).
-Status E07 keseluruhan tetap OPEN hingga perangkat lain terverifikasi.
+Kontrol A0 menjalankan kode produksi V92 asli dengan fixture baru, tanpa
+koreksi lease, pada Poco. Sumber fixture
+`651bf64ffa5d611d6b30b8d9af37f475206ebc1f`; cabang diagnostik ini
+tidak mengubah commit `main` V92. P95 A0 Quick 471,5 ms, Deep 584,4 ms,
+scan 209,2 ms dan submit 162,9 ms. D terhadap A0 lebih lambat 14,6%
+untuk scan dan 1,8% untuk submit. Dengan A yang dikoreksi, kesepuluh kueri
+parsial memakai lease awal, sementara A0 mengantre lease kedua pada
+kesepuluh kueri. P95 parsial turun dari 500,0 menjadi 489,2 ms pada A
+pertama, meskipun median dan p95 keseluruhan naik. Baterai A0 tercatat
+38,2–38,6 °C dan A pertama 40,5–40,9 °C. Dibutuhkan pembacaan sebagai
+pengamatan pada kondisi termal berbeda, bukan atribusi tunggal ke
+perubahan lease. Pembandingan ini dipertahankan bersama semua run.
+[Raw Poco A0](evidence/m5132-production/poco-benchmark-matched-original-a.json).
+
+Pada pengulangan A yang dikoreksi, suhu baterai 38,8–39,1 °C. P95 Quick
+441,5 ms, Deep 560,5 ms, scan 198,1 ms dan submit 158,7 ms. Terhadap A ini,
+scan B naik 28,3% dan scan D naik 21,0%, keduanya melewati 10%. Submit
+tetap di dalam batas masing-masing +4,2% dan +4,5%. Perbedaan scan
+terbesar muncul pada 20 putaran terakhir yang langsung scan setelah
+rekonstruksi Kasir. Pada 30 putaran yang mengikuti pencarian, p95 scan D
+145,0 ms dan A ulang 182,0 ms. Pada 20 putaran terakhir, p95 D 253,2 ms
+dan A ulang 198,1 ms. Nilai per bagian ini bersifat diagnostik; keputusan
+E07 tetap memakai seluruh sampel. Perbandingan kedua A dipertahankan
+dan E07 Poco ditinjau kembali tanpa memilih angka yang menguntungkan.
+Metodologi berikut menahan satu layar Kasir selama seluruh pengukuran,
+menyiapkan draf baru lewat provider setelah submit, serta memberi jeda
+30 detik setelah persiapan dataset pada setiap kondisi. SQL produksi dan
+ambang E07 tetap. Percobaan SQL host ketiga yang mengubah urutan token
+mempertahankan hasil tetapi memperlambat kueri bernomor, sehingga tidak
+diterapkan.
+[Raw A ulang](evidence/m5132-production/poco-benchmark-matched-a-repeat.json) ·
+[Rekap pengulangan](evidence/m5132-production/poco-benchmark-matched-a-repeat-summary.json).
+Status E07 keseluruhan tetap OPEN.
 
 ### 9.3 · Perangkat
 
@@ -527,8 +559,17 @@ dan 1.594 file fixture sebelumnya. Paket biasa dan mandiri tidak terpasang
 untuk user yang diuji. Putaran arsip besar pertama mempersiapkan 206 master
 dan berhenti pada tahap backup saat otorisasi manajemen kedaluwarsa.
 Percobaan tersebut memakai APK lama yang juga pernah mengalami kegagalan
-sesi pada DV8910. Retest memakai APK yang mengulang otorisasi antara operasi
-panjang. [Audit Realme dan kegagalan](evidence/m5132-production/realme-refinement-first-large-attempt.json).
+sesi pada DV8910. Retest memakai APK terverifikasi yang mengulang otorisasi antara operasi
+panjang dan lulus. Backup Aman 109.686.447 B memerlukan 310,17 detik dan
+restore 462,39 detik. Backup Sederhana 109.686.479 B memerlukan 310,03 detik
+dan restore 489,16 detik. Restore arsip tanpa foto memerlukan 141,24 detik.
+Puncak pengurangan ruang bebas yang teramati 543.293.440 B. Sampel memori
+saat restore bisnis adalah PSS 94.355 KiB, RSS 111.400 KiB dan swap PSS
+41.774 KiB; ini pengamatan sesaat, bukan puncak. Tidak ada ANR, dan 1.596
+file fixture yang sudah ada serta UID lolos audit. Ketiga perangkat kini
+memiliki bukti arsip lebih dari 100 MiB pada dua mode.
+[Percobaan Realme awal](evidence/m5132-production/realme-refinement-first-large-attempt.json) ·
+[Audit arsip besar Realme](evidence/m5132-production/realme-large-photo-backup.json).
 
 Pada DV8910 pencatatan awal menunjukkan Awake, mStayOn=false dan proses
 Onvifer teramati. Transfer APK fixture awal berhenti setelah timeout ADB.
@@ -542,7 +583,13 @@ P95 Quick 1.047,8 ms, Deep 3.035,1 ms, scan 866,9 ms dan submit 329,2 ms.
 Pada Deep, p95 kelas alias tepat adalah 3.105,6 ms. Beban kueri baru lebih
 beragam daripada baseline awal. Pada pengukuran A ini, kedua batas pencarian
 terlampaui sebelum penambahan foto. Proses Onvifer masih teramati dan
-mStayOn tetap false setelah run. [Raw DV8910 A](evidence/m5132-production/dv-benchmark-matched-a.json).
+mStayOn tetap false setelah run. B dengan 10.000 master tersimpan
+mencatat Quick 1.023,9 ms dan Deep 3.109,1 ms. P95 scan 830,6 ms dan
+submit 330,1 ms, masing-masing −4,2% dan +0,3% terhadap A. Overhead
+memenuhi batas pada B. Ambang Quick dan Deep belum terpenuhi di B
+meskipun fitur foto Mati. Proses Onvifer dan pembacaan daya cocok dengan A.
+[Raw DV8910 A](evidence/m5132-production/dv-benchmark-matched-a.json) ·
+[Raw DV8910 B](evidence/m5132-production/dv-benchmark-matched-b.json).
 
 ### 9.4–9.5 · Integritas aset, tampilan dan regresi
 

@@ -16,8 +16,8 @@ cadangan manual. Smoke migrasi dan pemulihan dua mode lulus pada Poco F6,
 Realme C11 dan DV8910 melalui APK integrasi terisolasi. Di Poco F6, AF
 otomatis serta pengambilan dan simpan dengan lampu di tempat gelap lulus
 setelah perbaikan lifecycle pratinjau. Impor PNG setelah PIN dan simpan
-pengganti lulus di Poco F6. Poco F6 dan DV8910 juga lulus backup dan restore
-206 master pada kedua mode, dengan arsip lebih dari 100 MiB. Transfer dan
+pengganti lulus di Poco F6. Ketiga perangkat lulus backup dan restore 206
+master pada kedua mode, dengan arsip lebih dari 100 MiB. Transfer dan
 pemulihan kedua mode dari Poco F6 ke Realme C11 lulus. Restart staging dan
 promosi lulus pada ketiga perangkat. Overhead scan dan commit kandidat
 melewati batas pada run interleave lama di ketiga perangkat. Latensi Quick melewati batas pada
@@ -28,13 +28,16 @@ Quick DV8910 tetap di 1.031,2 ms. Kontrol Realme terhambat timeout shell
 ADB sesudah run kandidat lengkap sudah selesai.
 Penyempurnaan E07 memisahkan setiap kondisi dalam satu proses fixture dan
 menggunakan perbaikan lease yang sama pada pembanding V92 dan kandidat V93.
-Poco F6 lulus seluruh ambang numerik pada pembandingan terisolasi
-D/B/A. P95 Quick D 463,1 ms dan Deep D 657,8 ms; scan dan submit
-masing-masing −3,4% dan −6,5% terhadap A yang dikoreksi.
+Poco F6 lulus pembandingan pertama D/B/A. P95 Quick D 463,1 ms
+dan Deep D 657,8 ms. Scan D mencapai +21,0% pada pengulangan A yang
+dikoreksi dalam kondisi lebih dingin. Kedua pembandingan dipertahankan
+dan uji berikut menjaga Kasir tetap terpasang antartransaksi.
 DV8910 pulih setelah timeout ADB. Pembanding A yang dikoreksi masih
-melewati batas Quick dan Deep. Shell
-Realme C11 sempat pulih dan UID serta file fixture lolos audit; percobaan
-arsip besar pertama mencapai tahap backup sebelum otorisasi kedaluwarsa.
+melewati batas Quick dan Deep, demikian pula B dengan preferensi Mati
+dan master tersimpan. Overhead scan dan submit memenuhi batas pada B. Shell
+Realme C11 pulih dan UID serta file fixture lolos audit. Setelah
+percobaan awal berhenti saat otorisasi kedaluwarsa, retest memverifikasi
+backup dan restore 206 master pada kedua mode dengan arsip >100 MiB.
 Poco F6 juga lulus rute foto native dan checkout saat penyusunan arsip
 sedang berlangsung. Pengujian aset host dan regresi pencarian Web terbaru
 lulus.

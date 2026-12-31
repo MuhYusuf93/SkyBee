@@ -1,0 +1,48 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 1596,
+  "candidateSha256": "32926cf4020138f6c2b9dfee16e40567ec99edcdd1551186a3504e730eb0499a",
+  "priorApkSha256": "74311f109dcfad932d1bd848674f48e3456d19dfa0b6605fb25d9fe8ff41bc01",
+  "facts": {
+    "result": "PASS",
+    "stage": "complete",
+    "checks": [
+      "migrationV92toV93AndDefaultOff",
+      "staleEditKeepsPriorPhoto",
+      "safeAndSimpleSnapshots",
+      "photoBackupDiskBudgetPreservesMaster",
+      "wrongCodeAndTruncatedArchiveRejected",
+      "portableRestoreWithIndependentKeysAndCheckout",
+      "missingPhotoPlaceholderAndCheckout"
+    ],
+    "timings": {
+      "seededMasters": 206,
+      "safeBackupMs": 310169,
+      "simpleBackupMs": 310032,
+      "afterBackupFreeBytes": 4291985408,
+      "safeBackupBytes": 109686447,
+      "simpleBackupBytes": 109686479,
+      "restore2Ms": 462385,
+      "restore3Ms": 489159,
+      "restore4Ms": 141237,
+      "afterRestoreFreeBytes": 4079923200,
+      "observedFreeBytesDelta": 543293440
+    },
+    "elapsedMs": 2016268
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "sampledMemoryDuringBusinessOnlyRestore": {
+    "pssKiB": 94355,
+    "rssKiB": 111400,
+    "swapPssKiB": 41774,
+    "peak": false
+  }
+}

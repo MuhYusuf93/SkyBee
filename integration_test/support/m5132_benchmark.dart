@@ -77,8 +77,9 @@ void runM5132Benchmark({
         expect(_photoSamples, inInclusiveRange(1, _searchSamples));
         expect(!activeOnly || !retainedOffOnly, isTrue);
       }
-      if (_steady && !_matched)
+      if (_steady && !_matched) {
         throw StateError('Steady matched fixture required');
+      }
       final root = await Directory(
         await getDatabasesPath(),
       ).createTemp('m5132_perf_');
