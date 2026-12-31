@@ -1,5 +1,12 @@
 # SkyBee Kasir
 
+**Akses pengelolaan per peran · `0.5.17+92 / V93`.** Pemilik dapat
+mengaktifkan akses rutin tanpa PIN atau sidik jari secara terpisah untuk
+Pemilik dan Gudang lokal. Perubahan pengaturan tetap meminta PIN Pemilik.
+Pembaruan SkyBee mandiri terpasang in-place pada Poco F6 setelah uji UI dan
+restore. Startup Kasir serta kecocokan data 263 tabel sebelum migrasi lulus.
+[Cakupan dan verifikasi](docs/PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md).
+
 **Penyempurnaan penutup M5.6.1 · CLOSED.** Versi `0.5.17+91 / V92`
 menyempurnakan bahasa, konfirmasi pembalikan, pemulihan daftar dan
 peringatan stok. Header Kasir mengikuti gulir keranjang, histori Pencarian

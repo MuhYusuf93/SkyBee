@@ -11,12 +11,14 @@ import '../../../data/database/database_coordinator.dart';
 import 'pin_hasher.dart';
 import 'employee_access_attempts.dart';
 import '../../../data/database/installation_identity.dart';
+import '../../../data/database/schema.dart';
 import '../domain/session_policy.dart';
 import 'strong_biometrics.dart';
 import '../domain/management_role.dart';
 export '../domain/management_role.dart';
 
 part 'local_owner_access.dart';
+part 'pin_free_role_access.dart';
 
 /// Opaque, single-operation authority. UI booleans or copied timestamps cannot
 /// manufacture a claim; the issuing service retains its identity until release.
@@ -140,7 +142,9 @@ final class ManagementService {
     requireAccess(capability: capability);
     final expected = _generation;
     try {
-      final epoch = await _authorizationEpochOn(db, _role);
+      final epoch = _usesPinFreeRoleGrant
+          ? await _pinFreeRoleEpochOn(db, _role)
+          : await _authorizationEpochOn(db, _role);
       if (expected != _generation || epoch != _authorizedEpoch) {
         throw const AppError('sessionLockedEnterPinAgain');
       }
@@ -202,6 +206,7 @@ final class ManagementService {
     if (![
       'recovery',
       'security',
+      PinFreeRoleAccess.freshPurpose,
       'restore',
       'storeReset',
       'recoveryPrint',
@@ -299,7 +304,12 @@ final class ManagementService {
           isUnlocked &&
           database.schemaVersion >= 10) {
         await authorizeCurrent(capability: ManagementCapability.inventory);
-        if (_role == ManagementRole.warehouse) return;
+        // Only a credential-backed owner session can depend on biometrics.
+        if (_role == ManagementRole.warehouse ||
+            usesLocalOwnerGrant ||
+            _usesPinFreeRoleGrant) {
+          return;
+        }
         final state = await biometrics.status(
           _bindingScope,
           await _credentialEpoch(),
@@ -510,6 +520,9 @@ final class ManagementService {
     required String pinAlternative,
     String? freshPurpose,
   }) async {
+    if (freshPurpose == PinFreeRoleAccess.freshPurpose) {
+      throw const AppError('m51FreshAuthenticationRequired');
+    }
     final expected = _generation;
     final attempt = ++_verificationAttempt;
     final lease = beginSystemInteraction(authentication: true);
@@ -1129,6 +1142,13 @@ final class ManagementService {
         );
       } else {
         await dbTxn.delete('warehouse_credentials');
+        if (supportsPinFreeRoleEntry) {
+          await dbTxn.rawUpdate('''
+            UPDATE management_pin_free_entry
+            SET warehouse_enabled=0, revision=revision+1
+            WHERE id=1 AND warehouse_enabled=1
+          ''');
+        }
       }
       await dbTxn.update('store_feature_policy', {
         'task_pattern': pattern,

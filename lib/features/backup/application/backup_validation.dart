@@ -69,6 +69,19 @@ final class BackupValidation {
   }) async {
     final schema =
         (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    if (schema >= Schema.pinFreeManagementVersion &&
+        (await db.rawQuery('''
+          SELECT 1 FROM management_pin_free_entry
+          WHERE id IS NOT 1 OR typeof(installation_id)<>'text'
+            OR typeof(owner_enabled)<>'integer' OR owner_enabled NOT IN (0,1)
+            OR typeof(warehouse_enabled)<>'integer' OR warehouse_enabled NOT IN (0,1)
+            OR typeof(revision)<>'integer' OR revision<1
+            OR NOT EXISTS (SELECT 1 FROM installation_metadata
+              WHERE installation_metadata.id=management_pin_free_entry.installation_id)
+          LIMIT 1
+        ''')).isNotEmpty) {
+      throw const FormatException('backupSessionPolicyInvalid');
+    }
     if (schema >= 65 &&
         (await db.rawQuery('''SELECT 1 FROM product_purchase_references ref
           WHERE NOT EXISTS(SELECT 1 FROM products p WHERE p.id=ref.product_id)

@@ -61,7 +61,8 @@ import '../../core/domain/contact_validation.dart';
 final class Schema {
   static const businessReportsVersion = 80;
   static const businessAnalyticsVersion = 81;
-  static const version = payrollReconciliationVersion;
+  static const pinFreeManagementVersion = 93;
+  static const version = pinFreeManagementVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -231,6 +232,14 @@ final class Schema {
         payrollRefinementVersion => payrollRefinementSchema,
         payrollFinanceVersion => payrollFinanceMigration,
         payrollReconciliationVersion => payrollReconciliationMigration,
+        pinFreeManagementVersion => const [
+          '''CREATE TABLE management_pin_free_entry(
+            id INTEGER PRIMARY KEY CHECK(id=1),
+            installation_id TEXT NOT NULL REFERENCES installation_metadata(id),
+            owner_enabled INTEGER NOT NULL CHECK(owner_enabled IN (0,1)),
+            warehouse_enabled INTEGER NOT NULL CHECK(warehouse_enabled IN (0,1)),
+            revision INTEGER NOT NULL CHECK(revision>=1))''',
+        ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

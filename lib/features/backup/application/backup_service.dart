@@ -1142,6 +1142,9 @@ final class BackupService {
               dbTxn,
               DateTime.now().millisecondsSinceEpoch,
             );
+            if (incoming.manifest.schema >= Schema.pinFreeManagementVersion) {
+              await dbTxn.delete('management_pin_free_entry');
+            }
             await dbTxn.delete('print_jobs');
             await dbTxn.delete('printer_profiles');
             await dbTxn.delete('alert_state');

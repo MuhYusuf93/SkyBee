@@ -115,7 +115,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | FIN24–28 | Pengelolaan → Keuangan → Investor & Kemitraan, atau Pengaturan toko → Pencarian Cepat → Pengaturan Investor & Kemitraan. | Pemilik lokal, aktivasi Keuangan dan skema 82. Opsi toko mengatur entri baru. | [Investor & Kemitraan](#investor-kemitraan) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
-| SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
+| SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, akses rutin per peran, PIN/pemulihan dan biometrik bila tersedia | [Keamanan](#alur-keamanan) |
 | EMP-01 | Pengelolaan → Manajemen Karyawan → Daftar / Tambah karyawan / Detail Karyawan → Riwayat Kepegawaian | Pemilik, V85 dan Manajemen Karyawan aktif. | [Karyawan](#alur-karyawan) |
 | EMP-02 | Pengaturan toko → Toko & Operasional → Manajemen Karyawan, atau Pencarian Cepat → Manajemen Karyawan | Pemilik, V85. Aktivasi dapat diakses saat modul OFF. | [Karyawan](#alur-karyawan) |
 | ATT-01–05 | Manajemen Karyawan → Kehadiran Harian dan Pengaturan toko → Pengaturan Absensi. Pintasan di Lainnya dan layar kunci Kasir. | Kandidat V88. Editor dan laporan untuk Pemilik. Absensi umum mengikuti verifikasi identitas dan kebijakan PIN. | [Absensi](#alur-absensi) |
@@ -749,7 +749,7 @@ Kelola mengunci sesi administratif, tetapi keranjang/filter Kasir bertahan.
 | --- | --- |
 | 1 — Pemilik menjalankan kasir dan pengelolaan | Satu Pemilik. Bisa memilih akses lokal tanpa PIN saat penyiapan yang memenuhi syarat. Pengamanan PIN tersedia kemudian. |
 | 2 — Kasir dan pengelola | Operasi Kasir tetap terpisah dari akses Kelola Pemilik. Kunci Kasir opsional mengikuti kebijakan sendiri. |
-| 3 atau lebih — Tugas dipisahkan | Pemilik dan Gudang lokal mempunyai autentikasi terpisah. Stok aktif diperlukan untuk mode Gudang. Klien Gudang LAN tetap memerlukan pairing terpisah. |
+| 3 atau lebih — Tugas dipisahkan | Pemilik dan Gudang lokal memiliki PIN dan pilihan akses rutin terpisah. Stok aktif diperlukan untuk mode Gudang. Klien Gudang LAN tetap memerlukan pairing terpisah. |
 
 **SEC-02.** Pilih bidang PIN dan gunakan papan angka di layar untuk PIN
 lama, baru serta konfirmasi. Hanya empat digit yang tersimpan. Hapus
@@ -775,6 +775,14 @@ menampilkan kode kembali sebelum melanjutkan dari layar yang masih sah.
 
 **SEC-04.** **Pengaturan toko → Data & Keamanan → Keamanan pengelolaan**: pilih kebijakan sesi tersimpan
 (langsung/1/5/15 menit sesuai opsi), biometrik, rotasi PIN dan buka blokir akses.
+**Mulai tanpa PIN Pemilik** dan **Mulai tanpa PIN Gudang** mengatur akses rutin
+masing-masing peran pada pemasangan ini. Gudang memerlukan pola tugas terpisah
+dan PIN Gudang yang sudah disiapkan. Setelah konfirmasi PIN Pemilik, kontrol
+berubah menjadi **Wajibkan PIN Pemilik** atau **Wajibkan PIN Gudang**. Saat masuk
+lewat **Kelola**, pilih peran jika keduanya tersedia. Peran yang diizinkan
+langsung membuka pengelolaan rutin tanpa PIN atau sidik jari. Gerbang sesi yang
+terkunci menampilkan **Lanjut ke pengelolaan toko** untuk peran tersebut.
+PIN yang tersimpan tetap dipakai untuk autentikasi sensitif dan pemulihan.
 Perubahan sensitif meminta autentikasi PIN Pemilik yang baru. Setelah **Siapkan PIN Pemilik** berhasil, buka kembali sesi dengan PIN pada gate. Pilihan keamanan di layar yang sama langsung mengikuti status tersimpan.
 Background/timeout menutup tampilan rahasia segera; resume mengevaluasi ulang
 otorisasi di balik penutup sebelum konten muncul. Android `inactive → resumed`

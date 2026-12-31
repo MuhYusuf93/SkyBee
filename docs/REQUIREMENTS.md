@@ -1,5 +1,13 @@
 # Matriks persyaratan
 
+## Akses pengelolaan tanpa PIN per peran
+
+| ID | Persyaratan | Bukti |
+|---|---|---|
+| SEC-PIN-01 | Pemilik dan Gudang lokal memiliki kontrol tersendiri. Label mengikuti pilihan tersimpan setelah PIN Pemilik dikonfirmasi. | Lulus UI ID/EN pada Poco F6. [Penerimaan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md) |
+| SEC-PIN-02 | Kelola dan gerbang masuk kembali mengikuti pilihan peran. Hak Gudang tetap terbatas dan tindakan sensitif memakai autentikasi baru. | Lulus uji akses, kunci dan masuk kembali, serta pembatasan peran. [Penerimaan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md) |
+| SEC-PIN-03 | Migrasi V93 mempertahankan data dan kredensial. Pilihan per pemasangan berawal nonaktif dan kembali nonaktif setelah restore. | Lulus restore portabel dan migrasi in-place Poco F6. [Penerimaan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md) |
+
 Arsip APK hibrida mempertahankan bukti exact-binary dan jalur pemulihan.
 Whitelist pelepasan Dropbox memerlukan round-trip byte, status online-only,
 dan pemeriksaan perlindungan. Lokasi MEGA lama tetap terwakili.

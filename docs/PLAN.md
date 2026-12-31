@@ -1,5 +1,14 @@
 # Rencana milestone
 
+## Perbaikan akses pengelolaan tanpa PIN per peran
+
+Perbaikan di luar milestone selesai. Uji kontrol Pemilik dan Gudang lokal,
+gerbang masuk dan masuk kembali, serta restore portabel lulus di Poco F6.
+Satu pembaruan `.skybee` in-place berhasil dan migrasi aditif V93 terverifikasi.
+Untuk pekerjaan berikutnya, Realme C11 dan DV8910 langsung ikut diuji bila
+sudah terhubung melalui ADB sesuai arahan Pemilik.
+[Matriks dan pemasangan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md).
+
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 
 Temuan 9.1–9.6 dan tiga penyempurnaan tambahan lulus pada +91/V92.

@@ -246,9 +246,12 @@ final class WorkspaceBackup {
           }
           await DatabaseValidation.integrity(staged);
           await BackupValidation.validateWeb(staged);
-          await staged.transaction(
-            (db) => retireRestoredFinanceAttempts(db, version),
-          );
+          await staged.transaction((db) async {
+            await retireRestoredFinanceAttempts(db, version);
+            if (version >= Schema.pinFreeManagementVersion) {
+              await db.delete('management_pin_free_entry');
+            }
+          });
           if (!(await SqliteReportsRepository.reconcileDatabase(
             staged,
           )).consistent) {

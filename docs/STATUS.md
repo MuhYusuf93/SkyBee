@@ -1,5 +1,13 @@
 # Status proyek
 
+## Perbaikan akses pengelolaan tanpa PIN per peran · SELESAI
+
+Kontrol Pemilik dan Gudang lokal sudah dipisah pada `0.5.17+92 / V93`.
+Uji akses, UI ID/EN, dan restore lulus pada Poco F6. Pembaruan mandiri
+in-place lulus setelah checkpoint terenkripsi. Startup Kasir, UID, integritas
+V93 dan kecocokan 263 tabel awal terverifikasi. Rincian ada pada
+[laporan perbaikan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md).
+
 Dropbox menjadi arsip APK utama dengan verifikasi round-trip dan
 pengembalian cache ke online-only. B01 lulus pemulihan Dropbox dan tetap
 memiliki lokasi MEGA terverifikasi. Dua puluh batch melepas 323 path

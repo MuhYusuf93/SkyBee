@@ -1,0 +1,15 @@
+{
+  "package": "com.example.kasir_app.skybee",
+  "sha256": "f1b1ebb0e9e3592ba120c2717752e9e8c5a91e20db0321bbf495fe5098c3ec7d",
+  "version_name": "0.5.17",
+  "version_code": 92,
+  "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "zipalign_16k_pass": true,
+  "versionVerifiedInRuntime": "0.5.17+92",
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "schema": 93
+}

@@ -9085,6 +9085,30 @@
   "storeProfileSimulationHelp": "Coba dengan barang contoh. Perubahan hanya berlaku pada layar ini.",
   "storeProfileSimulationSales": "Transaksi latihan",
   "storeProfileLocalOwnerConflict": "Gunakan toko satu peran, lalu nonaktifkan pairing LAN atau kunci kasir yang memakai PIN pemilik terlebih dahulu.",
+  "managementOwnerStartWithoutPin": "Mulai tanpa PIN Pemilik",
+  "@managementOwnerStartWithoutPin": {
+    "description": "Enable routine PIN-free entry for the Owner role."
+  },
+  "managementWarehouseStartWithoutPin": "Mulai tanpa PIN Gudang",
+  "@managementWarehouseStartWithoutPin": {
+    "description": "Enable routine PIN-free entry for the local Warehouse role."
+  },
+  "managementOwnerRequirePin": "Wajibkan PIN Pemilik",
+  "@managementOwnerRequirePin": {
+    "description": "Turn off routine PIN-free entry for the Owner role."
+  },
+  "managementWarehouseRequirePin": "Wajibkan PIN Gudang",
+  "@managementWarehouseRequirePin": {
+    "description": "Turn off routine PIN-free entry for the local Warehouse role."
+  },
+  "managementPinFreeActive": "Akses rutin terbuka tanpa PIN atau sidik jari.",
+  "@managementPinFreeActive": {
+    "description": "Status under an enabled PIN-free management entry control."
+  },
+  "managementPinFreeConfirmation": "Siapa pun yang bisa memakai perangkat terbuka ini dapat membuka peran tersebut. PIN tersimpan dan pengaturan sidik jari tetap berlaku. Masukkan PIN Pemilik saat ini untuk mengonfirmasi.",
+  "@managementPinFreeConfirmation": {
+    "description": "Confirmation that explains the scope of PIN-free role entry on this device."
+  },
   "storeProfileFirstProduct": "Tambah barang pertama",
   "storeProfileFirstSale": "Selesaikan penjualan pertama di Kasir",
   "storeProfileDismissGuide": "Sembunyikan panduan",

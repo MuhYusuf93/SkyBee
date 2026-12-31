@@ -5,7 +5,7 @@ import '../../tax/presentation/tax_summary_view.dart';
 import 'cashier_member_picker.dart';
 import '../../pricing/domain/pricing_models.dart';
 import '../../management/application/management_service.dart'
-    show LocalOwnerAccess;
+    show PinFreeRoleAccess;
 import '../../management/presentation/management_session_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:async';
@@ -213,16 +213,16 @@ class _CashierBodyState extends State<_CashierBody>
   Future<void> _manage({bool firstProduct = false}) async {
     final services = context.read<AppServices>();
     bool? unlocked;
-    if (await services.management.localOwnerMode) {
+    final role = await chooseManagementRole(context);
+    if (!mounted || role == null) return;
+    if (await services.management.allowsPinFreeRoleEntry(role)) {
       if (!mounted) return;
       unlocked = await context
           .read<ManagementSessionProvider>()
-          .enterLocalOwner();
+          .enterPinFreeRole(role);
     } else {
       final configured = await services.management.isConfigured;
       if (!mounted) return;
-      final role = await chooseManagementRole(context);
-      if (!mounted || role == null) return;
       unlocked = await Navigator.push<bool>(
         context,
         MaterialPageRoute(

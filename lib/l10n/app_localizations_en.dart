@@ -9896,6 +9896,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use a single-role store and disable any LAN pairing or cashier lock that uses the owner PIN first.';
 
   @override
+  String get managementOwnerStartWithoutPin => 'Start without a PIN for Owner';
+
+  @override
+  String get managementWarehouseStartWithoutPin =>
+      'Start without a PIN for Warehouse';
+
+  @override
+  String get managementOwnerRequirePin => 'Require a PIN for Owner';
+
+  @override
+  String get managementWarehouseRequirePin => 'Require a PIN for Warehouse';
+
+  @override
+  String get managementPinFreeActive =>
+      'Routine access is open without a PIN or fingerprint.';
+
+  @override
+  String get managementPinFreeConfirmation =>
+      'Anyone who can use this unlocked device can open this role. Saved PINs and fingerprint settings are kept. Enter the current owner PIN to confirm.';
+
+  @override
   String get storeProfileFirstProduct => 'Add your first product';
 
   @override
