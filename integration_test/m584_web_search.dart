@@ -63,6 +63,10 @@ Future<void> main() async {
     Future<List<EntityId>> quick(String q) async => (await app.search.page(
       q,
       order: ProductSearchOrder.adaptive,
+      indexedFirst: true,
+      continueOnIndexMiss: true,
+      includeTypos: false,
+      fallbackToTypos: true,
     )).items.map((item) => item.id).toList();
     if ((await quick('s')).first != oil || (await quick('sa')).first != soap) {
       throw StateError('Incorrect one-letter/ordinary ordering');
@@ -88,6 +92,7 @@ Future<void> main() async {
     );
     if (warehouse.items.single.id != soap ||
         (await quick('Jabun')).isNotEmpty ||
+        (await quick('Xabun')).single != soap ||
         (await app.search.scan('00058401')).id != soap) {
       throw StateError('Incorrect typo or exact-code handling');
     }

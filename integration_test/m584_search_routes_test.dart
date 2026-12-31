@@ -203,7 +203,15 @@ void main() {
         MaterialPageRoute(builder: (_) => const SettingsScreen()),
       );
       final settings = find.byKey(const ValueKey('settings-search'));
-      await waitFor(() => visible(settings));
+      final settingsEditor = find.descendant(
+        of: settings,
+        matching: find.byType(TextField),
+      );
+      await waitFor(
+        () =>
+            visible(settings) &&
+            tester.widget<TextField>(settingsEditor).enabled == true,
+      );
       await tester.enterText(settings, 'font szie');
       final font = find.byKey(const ValueKey('settings-result-devices.font'));
       await waitFor(() => visible(font));

@@ -80,7 +80,11 @@ final class AdaptiveProductQuery {
 
   /// Pick a bounded set within the caller's hard-filtered scope before edit
   /// verification. Exact, prefix and other strong tiers remain complete.
-  SqlQuery? typoCandidates(String scope, int limit) {
+  SqlQuery? typoCandidates(
+    String scope,
+    int limit, {
+    bool collectAliasIds = false,
+  }) {
     if (limit <= 0 ||
         raw.length > 200 ||
         ProductLabelCode.productId(raw) != null) {
@@ -94,13 +98,19 @@ final class AdaptiveProductQuery {
     ]);
     final names = anchors('p.compact_name');
     final aliases = anchors("replace(a.normalized_alias,' ','')");
+    // A broad scope can test the small set of matching alias IDs instead
+    // of seeking into the alias index once per catalogue row. Narrow scopes
+    // retain the indexed per-SKU lookup.
+    final aliasMatch = collectAliasIds
+        ? 'p.id IN(SELECT a.product_id FROM product_aliases a WHERE ${aliases.sql})'
+        : 'EXISTS(SELECT 1 FROM product_aliases a '
+              'WHERE a.product_id=p.id AND ${aliases.sql})';
     final metadata = groupMetadata
         ? _groupField((field) => anchors("replace($field,' ','')"))
         : null;
     return SqlQuery(
       '''SELECT p.id FROM $scope p WHERE ${names.sql}
-       OR EXISTS(SELECT 1 FROM product_aliases a
-          WHERE a.product_id=p.id AND ${aliases.sql})
+       OR $aliasMatch
        ${metadata == null ? '' : 'OR ${metadata.sql}'}
        ORDER BY p.normalized_name COLLATE BINARY,p.id COLLATE BINARY LIMIT ?''',
       [

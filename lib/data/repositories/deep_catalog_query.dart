@@ -122,10 +122,16 @@ final class DeepCatalogQuery {
       conditions.add(size.sql);
       arguments.addAll(size.arguments);
     }
+    final broadRank =
+        materializeRanking &&
+        measurement == null &&
+        _unfilteredActiveCatalogue &&
+        range == null;
     final shortlist = request.query.trim().isNotEmpty && includeWeakMatches
         ? engine.typoCandidates(
             'deep_eligible',
             shortlistLimit ?? request.typoBudget,
+            collectAliasIds: broadRank,
           )
         : null;
     // Keep the measured eligible set reusable by ranking and the typo

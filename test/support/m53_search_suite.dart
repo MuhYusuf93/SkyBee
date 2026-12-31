@@ -497,6 +497,23 @@ void m53SearchSuite(DatabaseFactory factory) {
     expect(ids(await search.page('kpoi', order: order)), [fixtureId(51)]);
   });
 
+  test('M584 Global shortlist preserves verified alias candidates', () async {
+    await product(1, 'Barang A');
+    await product(2, 'Barang B');
+    await db.transaction((sql) async {
+      await sql.insert('product_aliases', {
+        'product_id': fixtureId(2),
+        'normalized_alias': 'sabun',
+      });
+    });
+    final exact = await search.deepPage(DeepSearchRequest(query: 'sabun'));
+    final near = await search.deepPage(DeepSearchRequest(query: 'wabun'));
+    final far = await search.deepPage(DeepSearchRequest(query: 'jabun'));
+    expect(exact.items.single.id.value, fixtureId(2));
+    expect(near.items.single.id.value, fixtureId(2));
+    expect(far.items, isEmpty);
+  });
+
   test(
     'M584 Quick fallback verifies one bounded page in the same lease',
     () async {
