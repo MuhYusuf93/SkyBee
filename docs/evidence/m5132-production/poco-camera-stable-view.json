@@ -1,0 +1,29 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3451,
+  "candidateSha256": "db404bc7a26397711266ad171492ada04f4c5afa4c7ccf6f71260f20e804d06a",
+  "priorApkSha256": "b75a912a48f1819a2af51d27d9823e861ee65ad999406a86846af1e1b2c14331",
+  "installOnly": true,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 176,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

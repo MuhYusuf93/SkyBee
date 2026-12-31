@@ -287,7 +287,8 @@ memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
 
 - **M5.13.2 · OPEN.** Pemilik menyetujui produksi foto opsional Android sebelum
   M5.18, termasuk pembuatan dan pemulihan cadangan foto manual. Gerbang yang
-  masih terbuka dilacak di [penerimaan M5.13.2](M5132_ACCEPTANCE.md).
+  masih terbuka meliputi penerimaan perangkat, kinerja dan uji pemulihan.
+  [Bukti dan gerbang M5.13.2](M5132_ACCEPTANCE.md).
 
 Kandidat pembahasan terpisah meliputi kebijakan retur global, batas atau
 jatuh tempo Kasbon, default stok minimum khusus barang baru, kebijakan

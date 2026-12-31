@@ -16,14 +16,19 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   final key = List.filled(32, 'a1').join();
+  var rejectDirectorySync = false;
 
   setUp(() {
+    rejectDirectorySync = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(KasirPlatform.channel, (call) async {
           switch (call.method) {
             case 'key':
               return key;
             case 'syncDirectory':
+              if (rejectDirectorySync) {
+                throw PlatformException(code: 'FIXTURE_SYNC_FAILED');
+              }
               return null;
             default:
               fail('Unexpected call: ${call.method}');
@@ -99,6 +104,52 @@ void main() {
       expect(await reopened.read(ref), master.jpeg);
       await expectLater(
         files.read(orphan),
+        throwsA(isA<FileSystemException>()),
+      );
+    },
+  );
+
+  test(
+    'reopen removes interrupted staging and uncommitted promotion',
+    () async {
+      final area = await Directory.systemTemp.createTemp('m5132-interrupted-');
+      addTearDown(() => area.delete(recursive: true));
+      final path = '${area.path}/store.db';
+      final files = ProductPhotoFiles(path, const KasirPlatform());
+      final original = encodeProductPhoto(
+        img.encodePng(img.Image(width: 200, height: 200)),
+      );
+      final replacement = encodeProductPhoto(
+        img.encodePng(
+          img.Image(width: 200, height: 200)..clear(img.ColorRgb8(20, 100, 80)),
+        ),
+      );
+      final current = ProductPhotoRef.create('product', original);
+      final uncommitted = ProductPhotoRef.create('product', replacement);
+      final interrupted = ProductPhotoRef.create('product', replacement);
+      await files.publish(current, original.jpeg);
+
+      // Model process death during a stage write, and a failure after the next
+      // replacement reached its final path but before SQL could reference it.
+      final partial = File(
+        '${files.root.path}/${interrupted.name}.photo.pending',
+      );
+      await partial.writeAsBytes([1, 2, 3], flush: true);
+      rejectDirectorySync = true;
+      await expectLater(
+        files.publish(uncommitted, replacement.jpeg),
+        throwsA(isA<PlatformException>()),
+      );
+      rejectDirectorySync = false;
+      final reopened = ProductPhotoFiles(path, const KasirPlatform());
+      expect(await reopened.read(uncommitted), replacement.jpeg);
+      await reopened.reconcile(
+        (asset, hash) async => asset == current.asset && hash == current.hash,
+      );
+      expect(await reopened.read(current), original.jpeg);
+      expect(await partial.exists(), isFalse);
+      await expectLater(
+        reopened.read(uncommitted),
         throwsA(isA<FileSystemException>()),
       );
     },

@@ -246,8 +246,15 @@ class InternalPhotoCaptureScreenState extends State<InternalPhotoCaptureScreen>
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            if (_busy) const LinearProgressIndicator(),
-            if (_error case final error?) Text(tr(context, error)),
+            // Keep the platform view at the same list index while the capture
+            // is in flight. Recreating that view closes the camera and its lamp.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_busy) const LinearProgressIndicator(),
+                if (_error case final error?) Text(tr(context, error)),
+              ],
+            ),
             Text(
               tr(
                 context,

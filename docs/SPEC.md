@@ -552,7 +552,9 @@ sendiri. Pengaturan Pemilik **Katalog & Stok → Foto produk** mengikuti
 registry dan Pencarian Cepat ID/EN. Bawaan setiap preset dan migrasi adalah Mati.
 Mode Mati menyembunyikan foto dan mempertahankan file. Kamera internal dapat
 memfokuskan pratinjau, menyalakan lampu bila didukung dan mengambil ulang.
-Pemilih sistem membaca berkas terpilih. Aplikasi menyimpan JPEG yang sudah
+Pemilih sistem membaca berkas terpilih. Jika aktivitas pemilih mengunci
+sesi, masukan pilihan hanya tersedia sementara dan peninjauan foto
+memerlukan otorisasi kembali. Aplikasi menyimpan JPEG yang sudah
 dikoreksi orientasi dan dibersihkan dari metadata sumber dalam penyimpanan privat.
 
 Kasir dan Pencarian Cepat memakai slot 38 dp, Pencarian Mendalam dan Gudang

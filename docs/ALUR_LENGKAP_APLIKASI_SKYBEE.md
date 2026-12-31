@@ -1754,7 +1754,12 @@ tercatat pada [serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 Pemilik mengaktifkan foto di **Pengaturan toko → Katalog & Stok → Foto produk**.
 Operator dengan akses inventaris dapat memilih satu JPEG/PNG atau mengambil
 foto dari editor barang dan menekan Simpan. Foto yang sudah ada mengikuti
-barang dan seluruh satuannya. Foto varian yang baru dibuat melalui wizard
+barang dan seluruh satuannya. Saat memakai kamera, foto diambil dari
+pratinjau aktif. Jika tersedia, **Lampu kamera** menerangi pratinjau dan
+pengambilan. Periksa hasilnya sebelum memilih **Gunakan foto** atau **Ambil
+ulang**. Jika pemilih sistem mengunci sesi, masukkan kembali PIN SkyBee
+dan pilih **Buka berkas terpilih** untuk meninjau foto baru. Membatalkan
+pemilih mempertahankan foto sebelumnya. Foto varian yang baru dibuat melalui wizard
 kelompok dapat ditambahkan dari editor barang setelah varian tersimpan. Rincian produk menampilkan pratinjau, sedangkan
 keranjang, hasil pencarian, Favorit dan daftar Gudang menampilkan slot kecil.
 Foto yang belum siap atau tidak tersedia memakai placeholder. Menghapus foto

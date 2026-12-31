@@ -2,11 +2,11 @@
   "package": "com.example.kasir_app",
   "versionName": "0.5.17",
   "versionCode": 92,
-  "bytes": 124677560,
-  "sha256": "54299c4a31e07e0905ae4b505e6b11c7c332d10a94fd413cfab26c50bcbed016",
+  "bytes": 124759480,
+  "sha256": "f6961c2ec450d9f0a29c3940b3aa975d14934e776be25f4018d338d5d1b9c3a5",
   "compressedNativeBytesByAbi": {
-    "arm64-v8a": 39218144,
-    "armeabi-v7a": 37782608,
+    "arm64-v8a": 39283680,
+    "armeabi-v7a": 37798992,
     "x86_64": 41522000
   }
 }

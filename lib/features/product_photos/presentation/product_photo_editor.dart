@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -34,56 +35,57 @@ class ProductPhotoEditor extends StatefulWidget {
 }
 
 class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
+  late final AppServices _app;
+  late final StreamSubscription<int> _session;
+  late final StreamSubscription<Object?> _replacements;
+  late final VoidCallback _photoSettingChanged;
+  ({Uint8List bytes, int grant, int store, ManagementRole role})? _selected;
+  Timer? _selectionExpiry;
   bool _busy = false;
   String? _error;
   ImageProvider? _preview;
 
-  Future<void> _choose({required bool camera}) async {
+  @override
+  void initState() {
+    super.initState();
+    _app = context.read<AppServices>();
+    _session = _app.management.sessionChanges.listen((grant) {
+      final selection = _selected;
+      if (selection != null &&
+          (grant != selection.grant || !_app.management.isUnlocked)) {
+        setState(_discardSelection);
+      }
+    });
+    _replacements = _app.database.replacements.listen((_) {
+      if (_selected != null) setState(_discardSelection);
+    });
+    _photoSettingChanged = () {
+      if (_app.productPhotos?.enabled.value == false && _selected != null) {
+        setState(_discardSelection);
+      }
+    };
+    _app.productPhotos?.enabled.addListener(_photoSettingChanged);
+  }
+
+  void _discardSelection() {
+    _selectionExpiry?.cancel();
+    _selectionExpiry = null;
+    _selected = null;
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     widget.onBusyChanged(true);
     setState(() {
       _busy = true;
       _error = null;
     });
-    final app = context.read<AppServices>();
-    final grant = app.management.generation;
-    final generation = app.database.generation;
     try {
-      await app.management.authorizeCurrent(
+      await _app.management.authorizeCurrent(
         capability: ManagementCapability.inventory,
       );
       if (!mounted) return;
-      final Uint8List? bytes;
-      if (camera) {
-        final photo = await Navigator.of(context).push<ReceiptPhotoAsset>(
-          MaterialPageRoute(
-            builder: (_) => const InternalPhotoCaptureScreen(product: true),
-          ),
-        );
-        bytes = photo?.jpeg;
-      } else {
-        bytes = await app.management.systemInteraction(
-          () => app.backupPlatform.callNullable<Uint8List>('pickProductPhoto'),
-        );
-      }
-      if (!mounted || bytes == null) return;
-      final prepared = await prepareProductPhoto(bytes);
-      await app.management.authorizeCurrent(
-        capability: ManagementCapability.inventory,
-      );
-      if (!mounted ||
-          grant != app.management.generation ||
-          generation != app.database.generation ||
-          app.productPhotos?.enabled.value != true) {
-        return;
-      }
-      _preview?.evict();
-      _preview = ResizeImage(
-        MemoryImage(prepared.jpeg),
-        width: 320,
-        allowUpscaling: false,
-      );
-      widget.onChanged((replacement: prepared, remove: false));
+      await action();
     } on AppError catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
@@ -96,7 +98,85 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
     }
   }
 
+  bool _current(int grant, int store, ManagementRole role) =>
+      mounted &&
+      grant == _app.management.generation &&
+      store == _app.database.generation &&
+      role == _app.management.lastRole &&
+      _app.productPhotos?.enabled.value == true;
+
+  Future<void> _choose({required bool camera}) => _run(() async {
+    final grant = _app.management.generation;
+    final store = _app.database.generation;
+    final role = _app.management.lastRole;
+    final Uint8List? bytes;
+    if (camera) {
+      final photo = await Navigator.of(context).push<ReceiptPhotoAsset>(
+        MaterialPageRoute(
+          builder: (_) => const InternalPhotoCaptureScreen(product: true),
+        ),
+      );
+      bytes = photo?.jpeg;
+    } else {
+      bytes = await _app.management.systemInteraction(
+        () => _app.backupPlatform.callNullable<Uint8List>('pickProductPhoto'),
+      );
+    }
+    if (bytes == null || !_current(grant, store, role)) return;
+    if (!camera && !_app.management.isUnlocked) {
+      // The document activity can suspend the authorized session. Retain
+      // only bounded input and require authorization before decoding it.
+      if (bytes.isEmpty || bytes.length > maxPhotoInputBytes) {
+        throw const AppError('productPhotoImportFailed');
+      }
+      _discardSelection();
+      _selected = (bytes: bytes, grant: grant, store: store, role: role);
+      _selectionExpiry = Timer(const Duration(minutes: 2), () {
+        if (mounted) setState(_discardSelection);
+      });
+    } else {
+      await _showPreview(bytes, grant, store, role);
+    }
+  });
+
+  Future<void> _reviewSelection() => _run(() async {
+    final selected = _selected;
+    _discardSelection();
+    if (selected == null ||
+        !_current(selected.grant, selected.store, selected.role)) {
+      return;
+    }
+    await _showPreview(
+      selected.bytes,
+      selected.grant,
+      selected.store,
+      selected.role,
+    );
+  });
+
+  Future<void> _showPreview(
+    Uint8List bytes,
+    int grant,
+    int store,
+    ManagementRole role,
+  ) async {
+    final prepared = await prepareProductPhoto(bytes);
+    await _app.management.authorizeCurrent(
+      capability: ManagementCapability.inventory,
+    );
+    if (!_current(grant, store, role)) return;
+    _discardSelection();
+    _preview?.evict();
+    _preview = ResizeImage(
+      MemoryImage(prepared.jpeg),
+      width: 320,
+      allowUpscaling: false,
+    );
+    widget.onChanged((replacement: prepared, remove: false));
+  }
+
   void _remove() {
+    _discardSelection();
     _preview?.evict();
     _preview = null;
     widget.onChanged(
@@ -106,6 +186,10 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
 
   @override
   void dispose() {
+    _app.productPhotos?.enabled.removeListener(_photoSettingChanged);
+    unawaited(_session.cancel());
+    unawaited(_replacements.cancel());
+    _discardSelection();
     _preview?.evict();
     if (_busy) {
       final onBusyChanged = widget.onBusyChanged;
@@ -151,6 +235,11 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
             Wrap(
               spacing: 8,
               children: [
+                if (_selected != null)
+                  OutlinedButton(
+                    onPressed: canEdit ? _reviewSelection : null,
+                    child: Text(tr(context, 'm59OpenSelection')),
+                  ),
                 OutlinedButton(
                   onPressed: canEdit ? () => _choose(camera: true) : null,
                   child: Text(tr(context, 'productPhotoTake')),

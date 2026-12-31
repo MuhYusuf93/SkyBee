@@ -138,11 +138,12 @@ Future<void> main() async {
     outcome['errorType'] = error.runtimeType.toString();
     outcome['message'] = error.toString();
   } finally {
-    if (outcome.isNotEmpty)
+    if (outcome.isNotEmpty) {
       web.document.documentElement!.setAttribute(
         'data-m5132-result',
         jsonEncode(outcome),
       );
+    }
     runApp(const SizedBox.shrink());
   }
 }

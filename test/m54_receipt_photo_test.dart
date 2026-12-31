@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
@@ -11,13 +14,144 @@ import 'package:kasir_app/features/inventory/application/receipt_photo_validatio
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/receipt_photo.dart';
 import 'package:kasir_app/features/inventory/domain/stock_input.dart';
+import 'package:kasir_app/features/inventory/presentation/receipt_photo_screen.dart';
 import 'package:kasir_app/features/management/domain/management_role.dart';
+import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
+import 'package:kasir_app/l10n/localization.dart';
 import 'support/m54_receipt_photo_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   m54ReceiptPhotoSuite(databaseFactoryFfi);
+
+  group('native photo route', () {
+    late AppServices app;
+    late Directory root;
+    late DatabaseCoordinator db;
+    setUpAll(() async {
+      root = await Directory.systemTemp.createTemp('m54-camera-');
+      db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${root.path}/camera.db',
+        closeAfterOperation: true,
+      );
+      app = AppServices(db);
+      await app.management.configure('Synthetic camera store', '4817', '4817');
+      await app.management.unlock('4817');
+    });
+    tearDownAll(() => root.delete(recursive: true));
+    testWidgets(
+      'photo capture keeps the lit native preview until JPEG arrives',
+      (tester) async {
+        final messenger = tester.binding.defaultBinaryMessenger;
+        final observer = RouteObserver<ModalRoute<dynamic>>();
+        final views = <MethodChannel>[];
+        final events = <String>[];
+        final jpeg = Completer<Uint8List>();
+        const control = MethodChannel('kasir_app/barcode_camera');
+        const codec = StandardMethodCodec();
+        messenger.setMockMethodCallHandler(control, (call) async {
+          expect(call.method, 'probe');
+          return {'available': true, 'permission': true, 'flash': true};
+        });
+        messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
+          call,
+        ) async {
+          if (call.method == 'create') {
+            final id = (call.arguments as Map)['id'];
+            final view = MethodChannel('kasir_app/barcode_camera/$id');
+            views.add(view);
+            messenger.setMockMethodCallHandler(view, (call) async {
+              events.add(call.method);
+              if (call.method == 'capturePhoto') return jpeg.future;
+              if (call.method == 'armPhoto') {
+                await messenger.handlePlatformMessage(
+                  view.name,
+                  codec.encodeMethodCall(const MethodCall('started')),
+                  (_) {},
+                );
+              }
+              return null;
+            });
+            return id;
+          }
+          if (call.method == 'dispose') events.add('dispose');
+          return null;
+        });
+        addTearDown(() {
+          messenger.setMockMethodCallHandler(control, null);
+          messenger.setMockMethodCallHandler(
+            SystemChannels.platform_views,
+            null,
+          );
+          for (final view in views) {
+            messenger.setMockMethodCallHandler(view, null);
+          }
+        });
+
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider.value(value: app),
+              Provider<RouteObserver<ModalRoute<dynamic>>>.value(
+                value: observer,
+              ),
+              ChangeNotifierProvider(
+                create: (_) => ManagementSessionProvider(app.management),
+              ),
+            ],
+            child: MaterialApp(
+              navigatorObservers: [observer],
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const InternalPhotoCaptureScreen(product: true),
+            ),
+          ),
+        );
+
+        Future<void> waitFor(bool Function() condition) async {
+          for (var frame = 0; frame < 100 && !condition(); frame++) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            );
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          expect(condition(), isTrue);
+        }
+
+        await tester.tap(find.byType(FilledButton));
+        final take = find.byType(FilledButton);
+        await waitFor(
+          () =>
+              events.contains('armPhoto') &&
+              find.byType(SwitchListTile).evaluate().isNotEmpty &&
+              tester.widget<FilledButton>(take).onPressed != null,
+        );
+        final camera = find.byType(AndroidView);
+        final openedView = tester.state(camera);
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pump();
+        expect(events, contains('photoTorch'));
+        await tester.tap(take);
+        await waitFor(() => events.contains('capturePhoto'));
+        await tester.pump();
+        expect(tester.state(camera), same(openedView));
+        expect(events, isNot(contains('pause')));
+        expect(events, isNot(contains('dispose')));
+
+        jpeg.complete(publicReceiptPhoto().jpeg);
+        await waitFor(() => events.contains('pause'));
+        await tester.pumpAndSettle();
+        expect(find.text('Use photo'), findsOneWidget);
+        expect(camera, findsNothing);
+        expect(views, hasLength(1));
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+  });
 }
 
 void m54ReceiptPhotoSuite(DatabaseFactory factory) {

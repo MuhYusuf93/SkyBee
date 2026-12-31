@@ -13,9 +13,13 @@ terpelihara. Bukti pengujian dan 29 worktree lulus verifikasi.
 Kandidat `0.5.17+92 / V93` menambah pengaturan Pemilik yang berawal Mati,
 foto privat per barang, thumbnail opsional dan penyertaan master pada
 cadangan manual. Smoke migrasi dan pemulihan dua mode lulus pada Poco F6,
-Realme C11 dan DV8910 melalui APK integrasi terisolasi. Gerbang E07, kamera
-fisik, pemulihan koleksi besar, uji gangguan penyimpanan dan penerimaan UI
-perangkat masih terbuka. Paket mandiri +91 tetap menjadi pemasangan terakhir
+Realme C11 dan DV8910 melalui APK integrasi terisolasi. Di Poco F6, AF
+otomatis serta pengambilan dan simpan dengan lampu di tempat gelap lulus
+setelah perbaikan lifecycle pratinjau. Gerbang kamera yang tersisa, E07,
+pemulihan koleksi besar, uji gangguan penyimpanan dan penerimaan UI
+perangkat masih terbuka. Impor PNG setelah PIN dan simpan pengganti lulus
+di Poco F6. Kandidat DV8910 menuntaskan 250 sampel, tetapi batas Quick
+serta overhead scan dan commit belum terpenuhi. Paket mandiri +91 tetap menjadi pemasangan terakhir
 yang terverifikasi. Bukti eksperimen V71 dipertahankan sebagai rujukan historis.
 [Laporan penerimaan dan status pemasangan](M5132_ACCEPTANCE.md).
 
