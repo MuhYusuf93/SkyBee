@@ -51,13 +51,9 @@ final class ProductSearchPage {
     required this.windowFrom,
     required this.windowThrough,
     this.similarIds = const {},
-    this.isIndexedPreview = false,
   }) : items = List.unmodifiable(items);
   final List<CashierProduct> items;
   final ProductSearchCursor? nextCursor;
   final int windowFrom, windowThrough;
   final Set<EntityId> similarIds;
-
-  /// An indexed first page still needs an authoritative ranked read.
-  final bool isIndexedPreview;
 }
