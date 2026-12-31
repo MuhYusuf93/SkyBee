@@ -73,11 +73,11 @@ viewport lengkap.
 | ID | Status | Hasil atau pekerjaan tersisa |
 | --- | --- | --- |
 | E01 | Sebagian | APK fixture terverifikasi. Audit Poco cocok. Lihat hasil perangkat. |
-| E02 | OPEN | AF otomatis, lampu dan simpan foto di kondisi gelap lulus di Poco F6 setelah lifecycle pratinjau diperbaiki. AF tap, ulang, picker serta cakupan perangkat lain perlu dilengkapi. |
+| E02 | OPEN | AF otomatis, pengambilan gelap dengan lampu, serta pilihan dan simpan PNG lulus di Poco F6. Pembatalan pemilih, AF tap, ulang, serta cakupan perangkat lain perlu dilengkapi. |
 | E03 | OPEN | Profil dibandingkan pada tiga foto nyata dan bukti sintetis. Uji kamera toko melalui perangkat tetap terbuka. |
-| E04 | Sebagian | Migrasi SQLCipher V92→V93, hash produk, byte master, placeholder dan checkout dibuktikan pada ketiga perangkat. Masih perlu crash pada batas staging/promosi, disk penuh dan kegagalan pembersihan. |
+| E04 | Sebagian | Migrasi, byte master, placeholder dan checkout diuji pada ketiga perangkat. Restart staging/promosi lulus di Poco F6 dan DV8910. Disk penuh, kegagalan pembersihan dan cakupan restart Realme masih terbuka. |
 | E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat, persistensi referensi saat sakelar Mati, serta registry bilingual pada host. Audit preset dan izin peran pada perangkat belum lengkap. |
-| E06 | OPEN | Pemuatan teks lebih dahulu, viewport, decode berbatas dan penghentian kerja telah diterapkan. Matriks UI dan perilaku viewport penuh belum lulus. |
+| E06 | OPEN | Uji host melepas gambar di luar viewport, menahan decode selama checkout dan mengosongkan gambar pada pressure. Penerimaan UI lengkap dan beban perangkat tetap terbuka. |
 | E07 | OPEN | Ambang Quick ≤1.000 ms, Deep ≤2.000 ms, foto hangat ≤500 ms dan dingin ≤1.500 ms serta overhead scan/commit ≤10% dipertahankan. Smoke transaksi berikut bukan pengukuran E07. |
 | E08 | Sebagian | Ketiga perangkat memulihkan Aman dan Sederhana dengan kunci tujuan independen, serta arsip yang mengecualikan foto. Uji lintas instalasi fisik, arsip besar, disk puncak dan crash belum lengkap. |
 | E09 | Sebagian | Host, build APK operasional, build Web rilis serta migrasi dan round-trip workspace pada Chromium lulus. |
@@ -114,11 +114,20 @@ reload. Pengaturan foto tetap tidak tersedia pada Web.
 Uji host pemulihan staging membuat file `.pending` parsial dan memaksa gagal
 fsync direktori sesudah promosi. Rekonsiliasi setelah buka ulang mempertahankan
 master yang masih direferensikan dan menghapus kedua calon artefak. Uji ini
-memodelkan keadaan pada dua titik interupsi. Pemutusan proses fisik masih terbuka.
+memodelkan keadaan pada dua titik interupsi. Fixture Poco F6 dan DV8910
+juga dihentikan dan dimulai ulang dengan master baru tanpa referensi dan
+staging parsial. Setelah relaunch, cleanup menghapus keduanya, master lama
+lolos validasi dan barang tetap bisa dijual.
+[Audit Poco](evidence/m5132-production/poco-asset-restart.json) ·
+[Audit DV8910](evidence/m5132-production/dv-asset-restart.json).
 Regresi terarah kamera bersama menjaga ID view selama menunggu JPEG dan
 memeriksa hanya satu perintah pause setelah frame diterima. Suite foto,
 barcode dan keamanan mencatat 43 PASS dan satu uji arsip host opt-in yang
 dilewati pada run ini. Hasil arsip host opt-in tercatat pada bukti tersendiri.
+Suite layout berikutnya lulus 21 kasus. Kasus baru memakai JPEG yang
+benar-benar terdekode pada viewport lanskap 580 × 320 dp. Gulir melepas
+foto awal, checkout menahan pemuatan foto baris terakhir, lalu pressure
+menghapus foto dari tampilan sambil mempertahankan teks.
 
 ## Kepatuhan UI/UX
 
@@ -237,9 +246,28 @@ mencakup seluruh proses lima kondisi. Ada 7.342 dari 57.373 frame lebih
 dari 32 ms pada run ini dan tidak ada ANR untuk PID yang diuji. E07 tidak
 lulus. [Seluruh sampel kandidat DV8910](evidence/m5132-production/dv-benchmark-candidate-10000.json).
 
+Poco F6 juga menyelesaikan 250 sampel, dengan median / p95 dalam ms.
+
+| Kondisi | Quick | Deep | Scan | Commit |
+| --- | ---: | ---: | ---: | ---: |
+| A | 407,9 / 491,4 | 383,8 / 472,9 | 213,8 / 265,1 | 161,0 / 188,0 |
+| B | 409,4 / 502,0 | 413,2 / 502,3 | 276,0 / 324,8 | 224,3 / 267,4 |
+| C | 415,9 / 503,3 | 437,1 / 521,4 | 260,8 / 329,4 | 223,2 / 277,1 |
+| D | 411,8 / 508,4 | 371,8 / 570,8 | 265,7 / 342,1 | 227,7 / 284,5 |
+| D-delayed | 411,3 / 515,6 | 372,3 / 512,0 | 275,2 / 325,3 | 218,1 / 250,1 |
+| E | 391,6 / 504,5 | 421,0 / 526,5 | 262,8 / 324,6 | 225,9 / 265,5 |
+
+P95 D foto pertama 278,7 ms dan hangat 142,3 ms. P95 D terhadap A naik
+29,0% untuk scan dan 51,3% untuk commit. P95 D terhadap B naik 5,3% dan
+6,4%; B terhadap A naik 22,5% dan 42,2%. Peak RSS proses 609.124.352 B,
+PSS akhir 406.787 KiB, 13 dari 36.674 frame lebih dari 32 ms dan nol ANR
+untuk PID fixture. Ambang overhead E07 belum lulus.
+[Seluruh sampel kandidat Poco](evidence/m5132-production/poco-benchmark-candidate-10000.json).
+
 ADB Realme C11 masih mencantumkan perangkat saat shell tidak merespons.
 Runner kandidat tidak memperoleh hasil akhir. Pemeriksaan sesi yang baru
-juga timeout; kandidat penuh menunggu koneksi USB yang pulih.
+juga timeout. Setelah Pemilik meminta cek ulang, shell kembali merespons
+dan identitas RMX3231 / Android 11 terverifikasi sebelum retest kandidat.
 
 ## Perangkat dan pemasangan
 
@@ -277,6 +305,12 @@ dan tidak dipakai sebagai ambang performa rilis.
 | Poco F6 | 9,67 | 9,02 | 12,03 | 34,74 |
 | Realme C11 | 15,34 | 15,16 | 27,67 | 52,51 |
 | DV8910 | 12,87 | 12,95 | 22,42 | 41,13 |
+
+Uji besar awal pada DV8910 menyegel 206 master dan menyelesaikan Backup
+Aman beserta pemeriksaan internal dalam 268,86 detik. Sesi fixture kedaluwarsa
+sebelum beralih ke Backup Sederhana. Retest memasukkan autentikasi fixture
+terpisah sebelum masing-masing operasi sesuai alur aplikasi. Kebijakan sesi
+produksi tetap berlaku.
 
 Run awal Poco juga mendapati fixture memakai service Kasir generasi lama
 sesudah restore. Rerun merekonstruksi service sesuai alur aplikasi dan lulus.

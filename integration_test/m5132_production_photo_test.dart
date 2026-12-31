@@ -21,6 +21,7 @@ import 'package:sqflite/sqflite.dart';
 
 const _pin = '8341';
 const _large = bool.fromEnvironment('KASIR_M5132_LARGE_BACKUP');
+const _recovery = String.fromEnvironment('KASIR_M5132_PHOTO_RECOVERY');
 final _code = List.filled(32, 'c7').join();
 
 Future<void> _expectRejected(Future<BackupInspection> Function() action) async {
@@ -47,6 +48,10 @@ Future<void> main() async {
   }
   runApp(const MaterialApp(home: Scaffold(body: Text('Product photo test'))));
   await binding.endOfFrame;
+  if (_recovery.isNotEmpty) {
+    await _checkRecovery();
+    return;
+  }
   final watch = Stopwatch()..start();
   final root = await Directory(
     await getDatabasesPath(),
@@ -256,6 +261,7 @@ Future<void> main() async {
     }
 
     stage = 'backup';
+    if (_large) await source.management.unlock(_pin);
     await source.backupPlatform.saveSecret(BackupMode.safe.keyName, _code);
     final assetsOff = await source.backups.create();
     _verify(
@@ -273,9 +279,11 @@ Future<void> main() async {
         }
       },
     );
+    if (_large) await source.management.unlock(_pin);
     final tSafe = Stopwatch()..start();
     final safe = await measured.create(includePhotos: true);
     times['safeBackupMs'] = tSafe.elapsedMilliseconds;
+    if (_large) await source.management.unlock(_pin);
     await source.backups.selectMode(BackupMode.simple, acknowledged: true);
     final tSimple = Stopwatch()..start();
     final simple = await source.backups.create(includePhotos: true);
@@ -291,6 +299,7 @@ Future<void> main() async {
     }
     checks.add('safeAndSimpleSnapshots');
     stage = 'diskBudget';
+    if (_large) await source.management.unlock(_pin);
     var freeChecks = 0;
     final constrained = BackupService(
       source.database,
@@ -394,6 +403,7 @@ Future<void> main() async {
     checks.add('portableRestoreWithIndependentKeysAndCheckout');
 
     stage = 'missing';
+    if (_large) await source.management.unlock(_pin);
     final photoFile = File('${photos.files.root.path}/${ref.name}.photo');
     await photoFile.delete();
     final load = await source.photoLoader!.load(
@@ -445,5 +455,128 @@ Future<void> main() async {
     debugPrint(
       stage == 'complete' ? 'All tests passed!' : 'Some tests failed.',
     );
+  }
+}
+
+/// An external force-stop leaves an immutable promoted master and a partial
+/// stage without SQL references. Cleanup after relaunch owns both paths.
+Future<void> _checkRecovery() async {
+  if (!RegExp(r'^\d{10,20}$').hasMatch(_recovery)) {
+    throw StateError('A unique numeric fixture namespace is required');
+  }
+  final root = Directory(
+    '${await getDatabasesPath()}/m5132_recovery_$_recovery',
+  );
+  await root.create();
+  final marker = File('${root.path}/phase.json');
+  final platform = KasirPlatform(fixtureNamespace: 'test-m51-$_recovery');
+  const alias = 'photo-restart';
+  final path = '${root.path}/recovery.db';
+  final app = AppServices(
+    DatabaseCoordinator(
+      factory: databaseFactory,
+      databasePath: path,
+      encryption: EncryptedDatabase(path, keyName: alias, platform: platform),
+    ),
+    backupPlatform: platform,
+  );
+  final service = app.productPhotos!;
+  final restarted = await marker.exists();
+
+  try {
+    if (!restarted) {
+      await app.management.configure('Synthetic recovery store', _pin, _pin);
+      await app.management.unlock(_pin);
+      await service.setEnabled(true);
+      final image = img.Image(width: 96, height: 96);
+      final active = encodeProductPhoto(img.encodePng(image));
+      final product = await service.withEdit(
+        (replacement: active, remove: false),
+        (commit) => app.inventory.create(
+          ProductInput(name: 'Recovery drink', sellingPrice: Rupiah(3000)),
+          initialQuantity: 3,
+          unitCost: CostAmount.fromRupiah(Rupiah(700)),
+          commitPhoto: commit,
+        ),
+      );
+      final replacement = encodeProductPhoto(
+        img.encodePng(image..clear(img.ColorRgb8(60, 125, 180))),
+      );
+      final uncommitted = ProductPhotoRef.create(product.value, replacement);
+      final interrupted = ProductPhotoRef.create(product.value, replacement);
+
+      // Retain the lease until Android stops the process, as would happen
+      // during an actual replacement that was interrupted before SQL commit.
+      await app.backups.workGate.run(() async {
+        await service.files.publish(uncommitted, replacement.jpeg);
+        final stageName = '${interrupted.name}.photo.pending';
+        await File(
+          '${service.files.root.path}/$stageName',
+        ).writeAsBytes([1, 2, 3], flush: true);
+        await marker.writeAsString(
+          jsonEncode({
+            'id': product.value,
+            'sha256': await app.database.read(
+              (db) async =>
+                  (await db.query(productPhotoTable)).single['sha256'],
+            ),
+            'promoted': '${uncommitted.name}.photo',
+            'partial': stageName,
+          }),
+          flush: true,
+        );
+        debugPrint('M5132_PHOTO_RESTART_READY');
+        await Future<void>.delayed(const Duration(minutes: 3));
+        throw StateError('External restart was not observed');
+      });
+    }
+
+    final state =
+        jsonDecode(await marker.readAsString()) as Map<String, dynamic>;
+    final promoted = File('${service.files.root.path}/${state['promoted']}');
+    final partial = File('${service.files.root.path}/${state['partial']}');
+    _verify(
+      await promoted.exists() && await partial.exists(),
+      'Interrupted writes were not observed',
+    );
+    final preserved = await app.database.read((db) async {
+      await DatabaseValidation.integrity(db);
+      return ProductPhotoRef.fromRow(
+        (await db.query(productPhotoTable)).single,
+      );
+    });
+    _verify(
+      preserved.product == state['id'] && preserved.hash == state['sha256'],
+      'Reference changed after process death',
+    );
+    service.initialize(true);
+    final deadline = Stopwatch()..start();
+    while ((await promoted.exists() || await partial.exists()) &&
+        deadline.elapsed < const Duration(seconds: 25)) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    _verify(
+      !await promoted.exists() && !await partial.exists(),
+      'Startup cleanup left an interrupted asset',
+    );
+    _verify(
+      (await service.files.read(preserved)).isNotEmpty,
+      'Startup cleanup removed the referenced asset',
+    );
+    await app.management.unlock(_pin);
+    var cart = await app.cart.open();
+    cart = await app.cart.add(cart.id, EntityId(state['id'] as String));
+    await app.checkout.submit(cart.id, cart.revision, const CheckoutInput());
+    debugPrint(
+      'M5132_PHOTO_RESULT {"result":"PASS","processRestart":true,"assetPreserved":true,"stagingReconciled":true,"promotedOrphanReconciled":true,"checkout":true}',
+    );
+    debugPrint('All tests passed!');
+  } catch (error) {
+    debugPrint('M5132_PHOTO_RECOVERY_FAILURE ${error.runtimeType}: $error');
+    debugPrint('Some tests failed.');
+  } finally {
+    app.photoLoader?.dispose();
+    service.dispose();
+    await app.database.close();
   }
 }
