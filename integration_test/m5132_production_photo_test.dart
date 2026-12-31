@@ -22,6 +22,7 @@ import 'package:sqflite/sqflite.dart';
 const _pin = '8341';
 const _concurrentCheckout = bool.fromEnvironment('KASIR_M5132_BACKUP_CHECKOUT');
 const _large = bool.fromEnvironment('KASIR_M5132_LARGE_BACKUP');
+const _assetIntegrity = bool.fromEnvironment('KASIR_M5132_ASSET_INTEGRITY');
 const _recovery = String.fromEnvironment('KASIR_M5132_PHOTO_RECOVERY');
 const _handoff = String.fromEnvironment('KASIR_M5132_PHOTO_HANDOFF');
 const _restoreFault = bool.fromEnvironment('KASIR_M5132_RESTORE_FAULT');
@@ -451,11 +452,39 @@ Future<void> main() async {
           actual.hash == ref.hash && actual.asset == ref.asset,
           'Generation changed',
         );
+        final restoredPhotos = destination.productPhotos!;
         _verify(
-          (await destination.productPhotos!.files.read(actual)).length ==
-              ref.bytes,
+          (await restoredPhotos.files.read(actual)).length == ref.bytes,
           'Destination could not authenticate the master',
         );
+        if (_assetIntegrity) {
+          _verify(
+            await restoredPhotos.files.readThumbnail(actual) == null,
+            'Archive unexpectedly contained a derivative',
+          );
+          await destination.management.unlock(_pin);
+          await restoredPhotos.setEnabled(true);
+          final loaded = await destination.photoLoader!.load(
+            product.value,
+            false,
+            () => true,
+          );
+          try {
+            _verify(
+              !loaded.retry && loaded.image != null,
+              'Restored master did not decode',
+            );
+            _verify(
+              await restoredPhotos.files.readThumbnail(actual) != null,
+              'Derived thumbnail did not become available',
+            );
+          } finally {
+            loaded.image?.dispose();
+          }
+          checks.add(
+            'lazyThumbnailAfterRestore${index == 2 ? 'Safe' : 'Simple'}',
+          );
+        }
       }
       await destination.management.unlock(_pin);
       if (_concurrentCheckout && index == 2) {
@@ -480,6 +509,41 @@ Future<void> main() async {
     stage = 'missing';
     if (_large) await source.management.unlock(_pin);
     final photoFile = File('${photos.files.root.path}/${ref.name}.photo');
+    if (_assetIntegrity) {
+      stage = 'invalidDeclaredIncluded';
+      final originalArchiveLength = await simple.file.length();
+      final encryptedMaster = await photoFile.readAsBytes();
+      // Change ciphertext at the same length so the full integrity path runs.
+      encryptedMaster[encryptedMaster.length ~/ 2] ^= 1;
+      await photoFile.writeAsBytes(encryptedMaster, flush: true);
+      await source.management.unlock(_pin);
+      try {
+        await source.backups.create(includePhotos: true);
+        throw StateError(
+          'Invalid declared-included asset unexpectedly exported',
+        );
+      } on AppError catch (error) {
+        _verify(
+          error.message == 'productPhotoBackupFailed',
+          'Wrong integrity error',
+        );
+      }
+      _verify(
+        await simple.file.length() == originalArchiveLength,
+        'Existing archive changed after rejection',
+      );
+      _verify(
+        (await photo(source, product))?.asset == ref.asset,
+        'Invalid input changed source reference',
+      );
+      final excluded = await source.backups.create();
+      _verify(
+        !excluded.manifest.includesProductPhotos,
+        'Business-only export required the corrupt master',
+      );
+      checks.add('invalidIncludedMasterRejectedAndBusinessOnlyBackupSucceeds');
+    }
+    stage = 'missing';
     await photoFile.delete();
     final load = await source.photoLoader!.load(
       product.value,
