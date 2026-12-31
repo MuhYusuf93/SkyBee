@@ -5,10 +5,11 @@ menggunakan foto opsional per identitas produk, bawaan Mati, dan pilihan
 penyertaan pada cadangan manual. Kamera dan pemilih lulus di Poco F6,
 serta dua mode cadangan lulus lintas perangkat dari Poco F6 ke Realme C11.
 Penyempurnaan memakai pembanding kinerja A/B/D terisolasi dan perbaikan
-lease Pencarian Cepat. Poco F6 lulus pemeriksaan rute foto native.
-Pembandingan awal kinerja lulus, tetapi pengulangan kontrol masih menemukan
-overhead scan di atas batas. Pemasangan mandiri menunggu E07 dan bukti perangkat yang tersisa.
-Poco F6 telah menyelesaikan perbandingan mutu fisik.
+lease serta pemeriksaan token Pencarian Cepat. Ketiga perangkat lulus
+rute foto native dan Poco F6 lulus perbandingan mutu fisik. Pemeriksaan
+token angka mengurangi waktu SQL pada beberapa kueri dengan hasil urut
+yang sama. Ambang E07 dan bukti per putaran tersedia di laporan penerimaan.
+Pemasangan mandiri menunggu penutupan resmi.
 Status dan bukti kandidat
 tercatat di [laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
 

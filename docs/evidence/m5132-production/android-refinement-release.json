@@ -65,5 +65,24 @@
     "aligned16KiB": true,
     "nativeLibrariesVerified": 15,
     "installed": false
+  },
+  "candidateWithNumericBoundaries": {
+    "productionSourceCommit": "57fbdf0cfcd8df089401f24056b4d245fc634da9",
+    "package": "com.example.kasir_app",
+    "versionCode": 92,
+    "versionName": "0.5.17",
+    "bytes": 124759480,
+    "sha256": "8d2ff5a7f3ab548d1a00a3c55070d69fb7396987cd787e568cf76ad33b180f77",
+    "signingCertificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "aligned16KiB": true,
+    "nativeLibrariesVerified": 15,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "deltaFromPinnedV92Bytes": 2261044,
+    "deltaFromPriorCandidateBytes": 0,
+    "installed": false
   }
 }

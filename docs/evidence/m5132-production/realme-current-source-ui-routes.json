@@ -1,0 +1,40 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 8279,
+  "candidateSha256": "8c878cddeb79d6f02689b81f15c3cd6b2ae5505ef85ed234256626a1d4ad73b4",
+  "priorApkSha256": "496c45d9a80c60463cbb4e618d93de440e87109bf9666c2656a6a37fb67ba6c1",
+  "facts": {
+    "checks": [
+      "favorite",
+      "quickViewportStableDuringPressure",
+      "deep",
+      "cartPhotoAndCheckout",
+      "staleQueryAndMissingPhotoCheckout",
+      "warehouseScroll",
+      "detailAndEditor",
+      "ownerSetting",
+      "manualBackupOptIn"
+    ],
+    "assets": 19,
+    "loader": {
+      "referenceReads": 16,
+      "decodes": 11,
+      "peakQueued": 7,
+      "queueLimit": 12,
+      "peakCachedBytes": 772800,
+      "peakVisibleBytes": 777600
+    },
+    "cameraAvailable": true,
+    "cameraPermission": false,
+    "cameraCount": 2
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

@@ -176,6 +176,7 @@ def verify_device(role, args, tools, activity, candidate_abis):
             else:
                 launch("initial")
             deadline = time.monotonic() + args.deadline_seconds
+            previous_logcat_failed = False
             while not args.install_only and time.monotonic() < deadline:
                 try:
                     state = subprocess.run([str(args.adb), "-s", serial, "shell", "pidof", FIXTURE],
@@ -202,6 +203,16 @@ def verify_device(role, args, tools, activity, candidate_abis):
                         report["logcatTimeouts"] = report.get("logcatTimeouts", 0) + 1
                         time.sleep(2)
                         continue
+                    except RuntimeError:
+                        # A single log dump can fail even though the fixture is
+                        # still running. Recheck the existing process once.
+                        if previous_logcat_failed:
+                            raise RuntimeError("Consecutive fixture logcat reads failed") from None
+                        previous_logcat_failed = True
+                        report["logcatReadRetries"] = report.get("logcatReadRetries", 0) + 1
+                        time.sleep(2)
+                        continue
+                    previous_logcat_failed = False
                     for line in log.splitlines():
                         if "listening on http" not in line:
                             captured[line] = None

@@ -1,0 +1,215 @@
+{
+  "device": "realme",
+  "conditions": {
+    "A": {
+      "runnerPass": true,
+      "methodology": 3,
+      "comparableWorkload": true,
+      "matched": true,
+      "apkSha256": "e25c5a832988934883970ae11fddf9d2e2ab8b93e60957bc9d8c794b9c5412a9",
+      "metrics": {
+        "quickUs": {
+          "samples": 30,
+          "medianUs": 940759.5,
+          "p95Us": 1468943
+        },
+        "deepUs": {
+          "samples": 30,
+          "medianUs": 1069218.0,
+          "p95Us": 2024586
+        },
+        "scanUs": {
+          "samples": 50,
+          "medianUs": 772555.0,
+          "p95Us": 895117
+        },
+        "commitUs": {
+          "samples": 50,
+          "medianUs": 344797.0,
+          "p95Us": 369249
+        }
+      },
+      "queryClasses": {
+        "exactAlias": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 904075.0,
+            "p95Us": 975218
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 1993585.0,
+            "p95Us": 2421904
+          }
+        },
+        "exactName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 920102.5,
+            "p95Us": 946431
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 848420.0,
+            "p95Us": 1320067
+          }
+        },
+        "partialName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 1421527.5,
+            "p95Us": 1471004
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 1026816.0,
+            "p95Us": 1077056
+          }
+        }
+      },
+      "thresholds": {
+        "quickUs": false,
+        "deepUs": false
+      },
+      "photoMetrics": {},
+      "photoThresholds": {},
+      "photoTimeouts": {},
+      "failure": null
+    },
+    "B": {
+      "runnerPass": false,
+      "methodology": null,
+      "comparableWorkload": false,
+      "matched": false,
+      "apkSha256": "fd18b60605e245c5bfe45c438db2233a9f71b2a44bd79f029ec0813dce25b609",
+      "metrics": {
+        "quickUs": {
+          "samples": 0
+        },
+        "deepUs": {
+          "samples": 0
+        },
+        "scanUs": {
+          "samples": 0
+        },
+        "commitUs": {
+          "samples": 0
+        }
+      },
+      "queryClasses": {},
+      "thresholds": {
+        "quickUs": false,
+        "deepUs": false
+      },
+      "photoMetrics": {},
+      "photoThresholds": {},
+      "photoTimeouts": {},
+      "failure": "RuntimeError('adb.exe exited 1')"
+    },
+    "D": {
+      "runnerPass": true,
+      "methodology": 3,
+      "comparableWorkload": true,
+      "matched": true,
+      "apkSha256": "495d7542795b58c7578d0f36896d3159c2f29248ea96b3172597814a7cdae371",
+      "metrics": {
+        "quickUs": {
+          "samples": 30,
+          "medianUs": 927110.0,
+          "p95Us": 1472481
+        },
+        "deepUs": {
+          "samples": 30,
+          "medianUs": 1049134.5,
+          "p95Us": 2434684
+        },
+        "scanUs": {
+          "samples": 50,
+          "medianUs": 780698.0,
+          "p95Us": 951079
+        },
+        "commitUs": {
+          "samples": 50,
+          "medianUs": 348628.5,
+          "p95Us": 413924
+        }
+      },
+      "queryClasses": {
+        "exactAlias": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 900627.5,
+            "p95Us": 929180
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 2006440.5,
+            "p95Us": 2451984
+          }
+        },
+        "exactName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 908260.0,
+            "p95Us": 1028017
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 824910.5,
+            "p95Us": 1296787
+          }
+        },
+        "partialName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 1430577.5,
+            "p95Us": 1522531
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 975148.0,
+            "p95Us": 1242999
+          }
+        }
+      },
+      "thresholds": {
+        "quickUs": false,
+        "deepUs": false
+      },
+      "photoMetrics": {
+        "coldUs": {
+          "samples": 24,
+          "medianUs": 1601919.0,
+          "p95Us": 1961393
+        },
+        "warmUs": {
+          "samples": 24,
+          "medianUs": 132576.0,
+          "p95Us": 140363
+        }
+      },
+      "photoThresholds": {
+        "coldUs": false,
+        "warmUs": true
+      },
+      "photoTimeouts": {
+        "cold": 0,
+        "warm": 0
+      },
+      "failure": null
+    }
+  },
+  "overheadVsCorrectedA": {
+    "D": {
+      "scanUs": {
+        "percent": 6.251920140048739,
+        "within10Percent": true
+      },
+      "commitUs": {
+        "percent": 12.098881784378568,
+        "within10Percent": false
+      }
+    }
+  },
+  "matchedNumericPass": false
+}

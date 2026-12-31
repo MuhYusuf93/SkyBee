@@ -21,8 +21,8 @@ master pada kedua mode, dengan arsip lebih dari 100 MiB. Transfer dan
 pemulihan kedua mode dari Poco F6 ke Realme C11 lulus. Restart staging dan
 promosi lulus pada ketiga perangkat. Overhead scan dan commit kandidat
 melewati batas pada run interleave lama di ketiga perangkat. Latensi Quick melewati batas pada
-DV8910 dan Realme C11, termasuk pada baseline V92. Gerbang perangkat,
-penyimpanan dan UI yang tersisa masih terbuka.
+DV8910 dan Realme C11, termasuk pada baseline V92. Bukti putaran awal dan
+pengujian perangkat berikutnya dipertahankan di laporan penerimaan.
 Pada kontrol foto aktif terpisah, overhead lulus di Poco F6 dan DV8910.
 Quick DV8910 tetap di 1.031,2 ms. Kontrol Realme terhambat timeout shell
 ADB sesudah run kandidat lengkap sudah selesai.
@@ -45,10 +45,15 @@ E07 Realme B berikutnya mencatat 43 sampel sebelum transport terputus.
 Pemeriksaan Realme setelah transport kembali cocok dengan UID dan APK
 fixture. Audit akhir B lama tetap belum terverifikasi. Pembanding Realme A terbaru telah
 lulus audit dan mencatat Quick 1.468,9 ms dan Deep 2.024,6 ms sebelum
-foto aktif. D sedang diukur.
-Poco F6 juga lulus rute foto native dan checkout saat penyusunan arsip
-sedang berlangsung. Pengujian aset host dan regresi pencarian Web terbaru
-lulus.
+foto aktif. Realme D lulus audit tetapi melampaui
+batas Quick, Deep, thumbnail dingin dan overhead submit. B pada revisi
+yang sama terputus sebelum pengukuran, dengan audit akhir APK, UID dan
+file fixture yang cocok. Shell kembali merespons dan APK cocok.
+Ketiga perangkat lulus checkout saat penyusunan arsip dan rute foto
+native. DV8910 juga lulus pesan pengganti saat kamera tidak tersedia.
+Satu putaran tambahan atas arahan Pemilik menguji batas token angka
+langsung. Ranking Quick/Deep identik pada uji SQL berpasangan di ketiga
+perangkat. Regresi host, Chromium dan build APK operasional lulus.
 Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Perbandingan
 fisik botol dan makanan ringan telah dilakukan pada 640/q75 dan 800/q79.
 Besaran 640/q75 sekitar 38% lebih kecil, dengan peningkatan ketajaman

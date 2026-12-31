@@ -383,7 +383,12 @@ void main() {
           matching: find.text(tr(context, 'editProduct')),
         );
         await tester.scrollUntilVisible(edit, 160, scrollable: detailScroll);
-        await tester.tap(edit);
+        await Scrollable.ensureVisible(tester.element(edit), alignment: 0.5);
+        await waitFor(
+          () => visible(edit),
+          'Edit action in the detail viewport',
+        );
+        await tester.tap(edit.hitTestable());
         await tester.pump();
         await waitFor(
           () => find
@@ -438,19 +443,28 @@ void main() {
           () => manual.evaluate().isNotEmpty,
           'Manual backup photo option',
         );
-        await tester.ensureVisible(manual.first);
+        await Scrollable.ensureVisible(
+          tester.element(manual.first),
+          alignment: 0.5,
+        );
         await tester.pump();
         expect(tester.widget<CheckboxListTile>(manual.first).value, isFalse);
         final toggle = find.descendant(
           of: manual.first,
           matching: find.byType(Checkbox),
         );
-        await tester.tap(toggle);
+        await waitFor(
+          () =>
+              visible(toggle) &&
+              tester.widget<CheckboxListTile>(manual.first).onChanged != null,
+          'Manual archive checkbox is ready after loading',
+        );
+        await tester.tap(toggle.hitTestable());
         await waitFor(
           () => tester.widget<CheckboxListTile>(manual.first).value == true,
           'Manual archive can include photos',
         );
-        await tester.tap(toggle);
+        await tester.tap(toggle.hitTestable());
         await waitFor(
           () => tester.widget<CheckboxListTile>(manual.first).value == false,
           'Manual archive can omit photos',

@@ -1,0 +1,41 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 10312,
+  "candidateSha256": "c38b51b7aaaf02a124d6ac20ff25c4d9f72305d2d192f14c67985d316ebf887d",
+  "priorApkSha256": "bf9e44f3fa39bbbae020bd31c09a71e153437cc7f39e3580b3275768ac4424e0",
+  "facts": {
+    "checks": [
+      "favorite",
+      "quickViewportStableDuringPressure",
+      "deep",
+      "cartPhotoAndCheckout",
+      "staleQueryAndMissingPhotoCheckout",
+      "warehouseScroll",
+      "detailAndEditor",
+      "ownerSetting",
+      "manualBackupOptIn",
+      "cameraUnavailableFallback"
+    ],
+    "assets": 19,
+    "loader": {
+      "referenceReads": 16,
+      "decodes": 11,
+      "peakQueued": 3,
+      "queueLimit": 12,
+      "peakCachedBytes": 849600,
+      "peakVisibleBytes": 537600
+    },
+    "cameraAvailable": false,
+    "cameraPermission": false,
+    "cameraCount": 0
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}
