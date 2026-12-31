@@ -36,8 +36,10 @@ V93 foto historis dan run gagal tetap tersedia.
 
 Poco F6 lulus uji kamera, pemilih dan mutu foto fisik. Ketiga perangkat
 lulus rute foto native dan cadangan >100 MiB dalam kedua mode pada
-kandidat historis. Pemasangan akhir masih menunggu audit checkpoint dan
-verifikasi `main`. Versi mandiri yang terpasang adalah `0.5.17+92 / V93`.
+kandidat historis. Poco F6 menerima pembaruan mandiri `0.5.17+93 / V94`
+secara in-place setelah penutupan di `main`. Checkpoint terenkripsi, startup
+Kasir, `quick_check`, foreign key dan kecocokan semua 264 tabel awal lulus.
+[Bukti pemasangan](evidence/m5132-lineage/poco-rollout.json).
 
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 

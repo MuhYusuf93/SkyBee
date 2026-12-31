@@ -76,4 +76,7 @@ belum tersedia. Kedua fixture selesai tanpa retry. Perubahan fixture
 memeriksa penolakan akses Pemilik bagi Gudang dan penolakan perubahan
 kebijakan PIN tanpa autentikasi baru. Formatter dan analisis terarah lulus.
 Build mandiri `+93` lulus pemeriksaan paket, sertifikat, tiga ABI dan
-alignment 16 KiB. Pemasangan mengikuti penutupan resmi dan audit terpisah.
+alignment 16 KiB. Poco F6 menerima satu update in-place setelah penutupan
+resmi dan checkpoint terenkripsi. Migrasi V93→V94 mempertahankan 264 tabel,
+kebijakan akses, tampilan dan UID, lalu startup Kasir serta audit integritas
+lulus. [Bukti rollout](evidence/m5132-lineage/poco-rollout.json).

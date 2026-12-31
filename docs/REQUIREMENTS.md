@@ -27,7 +27,7 @@ dan pemeriksaan perlindungan. Lokasi MEGA lama tetap terwakili.
 | E04–E06 | Migrasi, staging, pemulihan, OFF, kewenangan, UI adaptif, viewport dan batas memori. | Lulus. Tiga perangkat lulus fixture migrasi, pemulihan staging/promosi, rute foto, batas antrean dan checkout dengan placeholder. [Penerimaan](M5132_ACCEPTANCE.md). |
 | E07 | Ambang [bertingkat v1](PERFORMANCE_POLICY.md) untuk Quick, Deep dan thumbnail. Target overhead scan/commit ≤10%. Kenaikan absolut ≤50 ms saat target relatif terlampaui memerlukan persetujuan Pemilik. | Diterima berdasarkan bukti historis dengan batas cakupan dan toleransi yang disetujui. Belum ada benchmark V94. Bukti gagal dan run Realme yang terputus tetap tercatat. [Penerimaan](M5132_ACCEPTANCE.md). |
 | E08–E09 | Cadangan Aman/Sederhana portabel, kelengkapan foto, ruang penyimpanan, regresi dan perangkat. | Ketiga perangkat lulus arsip di atas 100 MiB pada kedua mode. Pemeriksaan perangkat tersisa dicatat pada [penerimaan](M5132_ACCEPTANCE.md). |
-| E10 | Dokumentasi dan pemasangan setelah penutupan. | Penutupan dan verifikasi artefak selesai. Hasil pemasangan dicatat terpisah. |
+| E10 | Dokumentasi dan pemasangan setelah penutupan. | Lulus. Versi `+93 / V94` terpasang in-place pada Poco F6, dengan checkpoint, startup dan preservasi 264 tabel terverifikasi. [Rollout](evidence/m5132-lineage/poco-rollout.json). |
 
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 

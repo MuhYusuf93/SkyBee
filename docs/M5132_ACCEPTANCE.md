@@ -16,7 +16,7 @@ peran. [Laporan rekonsiliasi dan hasil terbaru](M5132_SCHEMA_RECONCILIATION.md).
 | E07 | Diterima dengan bukti historis, toleransi overhead dan pengecualian cakupan eksplisit. Tidak ada benchmark V94. |
 | E08 | Lulus restore kecil native V94 di tiga perangkat. Bukti historis arsip >100 MiB kedua mode, portabilitas, korupsi, kode salah, ruang, rollback dan checkout selama backup diterima. Pemilik menerima cuplikan PSS restore dengan puncak tidak terukur. |
 | E09 | Regresi historis LAN/barcode/foto dan UI/UX digunakan kembali. Bukti rekonsiliasi menambah 42 uji host unik, Chromium V93→V94, dan APK biasa terverifikasi. Build fixture baru serta analisis terarah hanya menyentuh verifikasi. |
-| E10 | Lulus verifikasi artefak, dokumen dan penutupan. Rollout mandiri menunggu verifikasi `main` dan audit pemasangan. |
+| E10 | Lulus verifikasi artefak, penutupan di `main`, satu pembaruan mandiri in-place dan audit startup/preservasi. [Bukti rollout Poco](evidence/m5132-lineage/poco-rollout.json). |
 
 Realme C11 dan DV8910 masing-masing menjalankan satu kampanye fixture
 kecil tanpa retry. Waktu fixture 565,3 dan 422,3 detik, dengan gerbang
@@ -24,6 +24,24 @@ runner 17 menit setelah peluncuran untuk setiap perangkat. Poco menggunakan
 bukti rekonsiliasi yang sama. Ketiga perangkat menyelesaikan verifikasi
 migrasi dan restore wajib tanpa penundaan perangkat.
 [Bukti dan audit perangkat](M5132_SCHEMA_RECONCILIATION.md).
+
+## Rollout mandiri Poco F6
+
+Penutupan resmi diverifikasi pada `main`
+`b2b5c7374e49b5ba0fad2fa2b032d70ab8c93ce0` sebelum pemasangan. APK mandiri
+`0.5.17+93` memakai SHA-256
+`f52f46302ba7c62b2660980860bbb687f2ee2e2e9ac3201eff82ba61c44dbe23`.
+Identitas, sertifikat, UID 10384 dan 185 sidik jari file sebelum startup
+cocok. Checkpoint basis data terenkripsi dan material akses terproteksi
+Windows DPAPI diverifikasi sebelum pembaruan satu kali.
+
+Startup Kasir lulus. Migrasi V93 resmi → V94 mencocokkan seluruh data awal
+264 tabel, termasuk kebijakan akses tanpa PIN, kredensial dan identitas
+pemasangan. V94 membuka 265 tabel dengan indeks foto kosong dan integritas
+serta foreign key valid. Foto berawal Mati sesuai migrasi teruji. Preferensi
+tampilan dan 11 file paket operasional cocok. Checkpoint dan APK tetap lokal.
+[Bukti rollout](evidence/m5132-lineage/poco-rollout.json) ·
+[Identitas APK](evidence/m5132-lineage/builds.json).
 
 ## Penilaian akhir kinerja E07
 

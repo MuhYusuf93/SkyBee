@@ -6,15 +6,16 @@ manual dapat menyertakan foto. Migrasi dari V93 mempertahankan kebijakan
 akses pengelolaan per peran. Poco F6 lulus uji fisik kamera dan pemilih.
 E07 diterima berdasarkan bukti historis dan kebijakan bertingkat yang
 disetujui Pemilik. Finalisasi memakai nol putaran optimasi tambahan.
-Ketiga perangkat lulus verifikasi migrasi dan restore V94. Pemasangan
-mandiri menunggu audit rollout setelah penutupan resmi.
+Ketiga perangkat lulus verifikasi migrasi dan restore V94. SkyBee mandiri
+`+93 / V94` terpasang in-place di Poco F6 setelah penutupan. Startup Kasir,
+integritas dan kecocokan 264 tabel awal terverifikasi.
 [Rekonsiliasi V94](docs/M5132_SCHEMA_RECONCILIATION.md) ·
 [Laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
 
 **Akses pengelolaan per peran · `0.5.17+92 / V93`.** Pemilik dapat
 mengaktifkan akses rutin tanpa PIN atau sidik jari secara terpisah untuk
 Pemilik dan Gudang lokal. Perubahan pengaturan tetap meminta PIN Pemilik.
-Pembaruan SkyBee mandiri terpasang in-place pada Poco F6 setelah uji UI dan
+Pembaruan terdahulu `+92` terpasang in-place pada Poco F6 setelah uji UI dan
 restore. Startup Kasir serta kecocokan data 263 tabel sebelum migrasi lulus.
 [Cakupan dan verifikasi](docs/PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md).
 

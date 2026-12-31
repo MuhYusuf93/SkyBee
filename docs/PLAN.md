@@ -5,7 +5,8 @@
 Pertahankan skema produksi V93 untuk akses Pemilik/Gudang dan tambahkan
 foto pada rilis `0.5.17+93 / V94`. Migrasi dan restore terarah lulus pada
 Windows, Chromium, Poco F6, Realme C11 dan DV8910. E07 dinilai dari bukti historis
-menurut kebijakan bertingkat v1. Pemasangan mandiri mengikuti penutupan resmi.
+menurut kebijakan bertingkat v1. Pemasangan mandiri in-place pada Poco F6
+lulus setelah penutupan resmi.
 [Verifikasi dan ruang lingkup](M5132_SCHEMA_RECONCILIATION.md).
 
 ## Perbaikan akses pengelolaan tanpa PIN per peran
