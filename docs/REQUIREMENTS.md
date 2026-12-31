@@ -11,8 +11,8 @@ dan pemeriksaan perlindungan. Lokasi MEGA lama tetap terwakili.
 | --- | --- | --- |
 | E01 | APK integrasi terisolasi, identitas dan perlindungan paket. | [Penerimaan](M5132_ACCEPTANCE.md). |
 | E02–E03 | Kamera, AF, lampu, picker Android, orientasi dan mutu master. | AF otomatis, foto dengan lampu di tempat gelap, impor PNG setelah PIN dan simpan pengganti lulus di Poco F6. Perbandingan fisik botol dan makanan ringan lulus pada Poco F6. Bukti perangkat lain tetap mengikuti cakupan perangkat. |
-| E04–E06 | Migrasi, staging, pemulihan, OFF, kewenangan, UI adaptif, viewport dan batas memori. | [Penerimaan](M5132_ACCEPTANCE.md). |
-| E07 | Quick ≤1.000 ms, Deep ≤2.000 ms, thumbnail hangat ≤500 ms dan dingin ≤1.500 ms, overhead scan/commit ≤10%. | OPEN. Revisi terkini D Poco memenuhi batas numerik dan B melampaui batas scan. D Realme melampaui Quick/Deep, thumbnail dingin dan submit, sementara D DV8910 melampaui Quick/Deep dan thumbnail dingin. Bukti interleave dan putaran sebelumnya tetap tersedia. [Penerimaan](M5132_ACCEPTANCE.md). |
+| E04–E06 | Migrasi, staging, pemulihan, OFF, kewenangan, UI adaptif, viewport dan batas memori. | Lulus. Tiga perangkat lulus fixture migrasi, pemulihan staging/promosi, rute foto, batas antrean dan checkout dengan placeholder. [Penerimaan](M5132_ACCEPTANCE.md). |
+| E07 | Quick ≤1.000 ms, Deep ≤2.000 ms, thumbnail hangat ≤500 ms dan dingin ≤1.500 ms, overhead scan/commit ≤10%. | OPEN. Setelah satu putaran tambahan, D DV8910 lulus kedua batas thumbnail dan masih melampaui Quick/Deep. D Poco lulus batas absolut. Angka overhead dari putaran terdahulu dan bukti interleave tetap tersedia. Pengoptimalan dihentikan sesuai arahan Pemilik. [Penerimaan](M5132_ACCEPTANCE.md). |
 | E08–E09 | Cadangan Aman/Sederhana portabel, kelengkapan foto, ruang penyimpanan, regresi dan perangkat. | Ketiga perangkat lulus arsip di atas 100 MiB pada kedua mode. Pemeriksaan perangkat tersisa dicatat pada [penerimaan](M5132_ACCEPTANCE.md). |
 | E10 | Dokumentasi dan pemasangan setelah penutupan. | OPEN. |
 

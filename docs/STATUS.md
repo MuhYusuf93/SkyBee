@@ -54,6 +54,12 @@ native. DV8910 juga lulus pesan pengganti saat kamera tidak tersedia.
 Satu putaran tambahan atas arahan Pemilik menguji batas token angka
 langsung. Ranking Quick/Deep identik pada uji SQL berpasangan di ketiga
 perangkat. Regresi host, Chromium dan build APK operasional lulus.
+Retest DV8910 lulus kedua batas thumbnail, tetapi Quick 1.283,0 ms dan
+Deep 2.217,8 ms masih di atas target. Pengoptimalan dihentikan sesuai
+batas satu putaran dari Pemilik. Status milestone tetap OPEN.
+Retest Realme berhenti setelah tiga sampel karena shell ADB tidak merespons.
+Hasil rute native, uji SQL berpasangan dan checkout saat cadangan sebelumnya
+telah diaudit.
 Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Perbandingan
 fisik botol dan makanan ringan telah dilakukan pada 640/q75 dan 800/q79.
 Besaran 640/q75 sekitar 38% lebih kecil, dengan peningkatan ketajaman

@@ -287,9 +287,11 @@ memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
 
 - **M5.13.2 · OPEN.** Pemilik menyetujui produksi foto opsional Android sebelum
   M5.18, termasuk pembuatan dan pemulihan cadangan foto manual. Gerbang yang
-  masih terbuka meliputi ambang kinerja E07 dan sisa cakupan perangkat.
-  Perbandingan mutu fisik lulus pada Poco F6. Arsip besar kedua mode lulus
-  pada tiga perangkat.
+  masih terbuka meliputi ambang kinerja E07 dan bukti penerimaan yang
+  dirinci dalam laporan. Pemilik membatasi pengoptimalan pada satu putaran
+  tambahan dan meminta penghentian jika ambang tetap terlampaui.
+  Perbandingan mutu fisik lulus pada Poco F6. Arsip besar kedua mode serta
+  rute foto native lulus pada tiga perangkat.
   [Bukti dan gerbang M5.13.2](M5132_ACCEPTANCE.md).
 
 Kandidat pembahasan terpisah meliputi kebijakan retur global, batas atau

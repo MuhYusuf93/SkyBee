@@ -1,0 +1,118 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 8279,
+  "candidateSha256": "467e81abd03ddaad595b613a4e32c74105711215210788669d7dd59bd763fbe9",
+  "priorApkSha256": "8c878cddeb79d6f02689b81f15c3cd6b2ae5505ef85ed234256626a1d4ad73b4",
+  "pidReadTimeouts": 24,
+  "candidateExitReasonsBeforeCleanup": null,
+  "candidateAnrEventsBeforeCleanup": null,
+  "failure": "RuntimeError('adb.exe exited 1')",
+  "samples": [
+    {
+      "condition": "D",
+      "sample": 0,
+      "queryClass": "exactName",
+      "quickUs": 1029126,
+      "quickLeases": [
+        4,
+        973455,
+        49326,
+        949705
+      ],
+      "deepUs": 1022999,
+      "deepLeases": [
+        3,
+        764803,
+        32841,
+        1006239
+      ],
+      "scanUs": 422857,
+      "scanLeaseWaitUs": 254473,
+      "scanLeases": [
+        4,
+        242747,
+        11726,
+        709861
+      ],
+      "commitUs": 355421,
+      "commitLeaseHeldUs": 351539,
+      "commitLeases": [
+        1,
+        15,
+        2320,
+        351539
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 1,
+      "queryClass": "partialName",
+      "quickUs": 1458746,
+      "quickLeases": [
+        4,
+        978799,
+        34034,
+        1398164
+      ],
+      "deepUs": 1055126,
+      "deepLeases": [
+        2,
+        736608,
+        5467,
+        1060208
+      ],
+      "scanUs": 250993,
+      "scanLeaseWaitUs": 1164507,
+      "scanLeases": [
+        5,
+        1140621,
+        23886,
+        762737
+      ],
+      "commitUs": 363098,
+      "commitLeaseHeldUs": 357707,
+      "commitLeases": [
+        1,
+        17,
+        2672,
+        357707
+      ]
+    },
+    {
+      "condition": "D",
+      "sample": 2,
+      "queryClass": "exactAlias",
+      "quickUs": 909607,
+      "quickLeases": [
+        4,
+        862163,
+        57249,
+        821315
+      ],
+      "deepUs": 2150137,
+      "deepLeases": [
+        2,
+        2588,
+        41439,
+        2057654
+      ],
+      "scanUs": 738426,
+      "scanLeaseWaitUs": 592216,
+      "scanLeases": [
+        4,
+        552349,
+        39867,
+        679398
+      ],
+      "commitUs": 364280,
+      "commitLeaseHeldUs": 359711,
+      "commitLeases": [
+        1,
+        14,
+        2844,
+        359711
+      ]
+    }
+  ]
+}

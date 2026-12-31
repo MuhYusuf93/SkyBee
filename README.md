@@ -8,7 +8,8 @@ Penyempurnaan memakai pembanding kinerja A/B/D terisolasi dan perbaikan
 lease serta pemeriksaan token Pencarian Cepat. Ketiga perangkat lulus
 rute foto native dan Poco F6 lulus perbandingan mutu fisik. Pemeriksaan
 token angka mengurangi waktu SQL pada beberapa kueri dengan hasil urut
-yang sama. Ambang E07 dan bukti per putaran tersedia di laporan penerimaan.
+yang sama. Quick dan Deep DV8910 tetap melampaui ambang E07 setelah
+putaran terakhir. Penyetelan kinerja dihentikan sesuai arahan Pemilik.
 Pemasangan mandiri menunggu penutupan resmi.
 Status dan bukti kandidat
 tercatat di [laporan M5.13.2](docs/M5132_ACCEPTANCE.md).

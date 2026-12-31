@@ -777,6 +777,18 @@ putaran baru. Poco F6 mencatat p95 Quick 529,0 ms, Deep 431,6 ms, scan
 Keempat ambang absolut D lulus. Audit 176 file mandiri, enam file paket
 operasional, UID dan APK fixture lulus.
 [Raw Poco D](evidence/m5132-production/poco-benchmark-final-boundaries-d.json).
+DV8910 mencatat p95 Quick 1.283,0 ms, Deep 2.217,8 ms, scan 744,6 ms,
+dan submit 315,0 ms. Thumbnail dingin 1.203,8 ms dan hangat 145,1 ms.
+Kedua ambang thumbnail lulus. Quick dan Deep masih melampaui ambang.
+Audit fixture lulus. Proses Onvifer dan kebijakan daya tetap teramati.
+[Raw DV8910 D](evidence/m5132-production/dv-benchmark-final-boundaries-d.json).
+Realme menyiapkan 10.000 master dan memulai pengukuran. Runner menangkap
+tiga sampel transaksi dan pencarian, lalu shell ADB tidak merespons.
+Runner mencatat 24 timeout pembacaan PID dan tidak memperoleh hasil
+terminal maupun audit akhir. Tiga sampel parsial disimpan sebagai
+diagnostik dan tidak menghasilkan p95 penerimaan. D lengkap dari putaran
+sebelumnya masih merupakan pembandingan terakhir Realme yang diaudit.
+[Bukti interupsi Realme D](evidence/m5132-production/realme-benchmark-final-boundaries-d-interrupted.json).
 
 ### 9.4–9.5 · Integritas aset, tampilan dan regresi
 
@@ -900,8 +912,9 @@ tetap menghalangi penutupan resmi.
 
 ### 9.6 · Keputusan penutupan dan rilis
 
-Kandidat V93 tetap OPEN. E07 masih melampaui ambang pada ketiga matriks
-perangkat dan bukti perangkat yang belum lengkap tetap tercantum di gerbang
+Kandidat V93 tetap OPEN. DV8910 masih melampaui ambang Quick dan Deep
+setelah satu putaran tambahan. Pengejaran target dan perubahan kinerja
+dihentikan sesuai arahan Pemilik. Sisa bukti tercantum pada gerbang
 terkait. `main` berada pada `e597738b8e039cfa9a5125b0239135477f1049c1` saat
 verifikasi remote. Paket mandiri Poco F6 tetap pada `0.5.17+91`, UID
 10384. Audit terakhir membandingkan 176 file paket mandiri dan enam file
@@ -931,6 +944,10 @@ di atas. B memakai `KASIR_M5132_RETAINED_OFF=true`, D memakai
 marker `M5132_BENCH_RESULT` dan audit paket. Evaluasi laporan JSON dengan
 `tools/evaluate_m5132_benchmark.py --A <A.json> --B <B.json> --D <D.json>`.
 Skor numerik dipisahkan dari hasil runner dan checklist gerbang lain.
+Tambahkan `KASIR_M5132_STEADY_VIEWPORT=true` untuk metodologi ketiga.
+Retest D terakhir memakai flag ini dan tracer fase Quick dalam keadaan Mati.
+Jalankan evaluator dengan `--D` saja untuk menghitung ambang absolut dan
+jumlah sampel ketika tidak ada A/B dari revisi serta konfigurasi yang sama.
 `KASIR_M5132_OFF_ONLY=true` menjalankan kontrol kandidat Mati sendiri pada
 entry benchmark dengan jumlah SKU dan sampel yang sama.
 `KASIR_M5132_ACTIVE_ONLY=true` menjalankan kontrol kandidat dengan foto
