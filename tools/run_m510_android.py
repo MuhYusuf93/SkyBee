@@ -250,7 +250,7 @@ def verify_device(role, args, tools, activity, candidate_abis):
                         photos = re.findall(r"M5132_THUMBNAIL_SAMPLE (\{[^\n]+\})", transcript)
                         if photos:
                             report["thumbnailSamples"] = list(map(json.loads, photos))
-                        if report["facts"].get("methodology") == 2:
+                        if report["facts"].get("methodology") in (2, 3):
                             assert len(photos) == report["facts"]["thumbnailSamples"]
                         break
                 elif candidate_pid is not None and candidate_pid not in restart_pids:

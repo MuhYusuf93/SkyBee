@@ -40,7 +40,7 @@ def summarize(report, condition):
     transaction_count = len(rows)
     photo_count = facts.get("thumbnailSamples", 0)
     comparable = (
-        facts.get("methodology") == 2
+        facts.get("methodology") in (2, 3)
         and facts.get("catalogSize") == 10_000
         and facts.get("liveContexts") == 1
         and facts.get("samplesByCondition") == {condition: transaction_count}
@@ -64,6 +64,7 @@ def summarize(report, condition):
     )
     return {
         "runnerPass": report.get("pass", False),
+        "methodology": facts.get("methodology"),
         "comparableWorkload": comparable,
         "matched": comparable and complete_photos,
         "apkSha256": report.get("candidateSha256"),
@@ -98,7 +99,11 @@ def evaluate(sources):
     overhead = {}
     if "A" in conditions and conditions["A"]["comparableWorkload"]:
         for condition in ("B", "D"):
-            if condition not in conditions or not conditions[condition]["comparableWorkload"]:
+            if (
+                condition not in conditions
+                or not conditions[condition]["comparableWorkload"]
+                or conditions[condition]["methodology"] != conditions["A"]["methodology"]
+            ):
                 continue
             diffs = {}
             for field in TRANSACTION:
@@ -115,6 +120,7 @@ def evaluate(sources):
         "overheadVsCorrectedA": overhead,
         "matchedNumericPass": (
             set(conditions) == {"A", "B", "D"}
+            and set(overhead) == {"B", "D"}
             and all(row["runnerPass"] and row["matched"] for row in conditions.values())
             and all(all(conditions[condition]["thresholds"].values()) for condition in ("B", "D"))
             and all(conditions["D"]["photoThresholds"].values())
