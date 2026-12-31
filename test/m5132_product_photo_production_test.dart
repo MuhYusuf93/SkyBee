@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -8,7 +9,10 @@ import 'package:image/image.dart' as img;
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/features/archive/application/archive_purge_service.dart';
 import 'package:kasir_app/features/backup/application/photo_backup_payload.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/management/domain/management_role.dart';
 import 'package:kasir_app/features/product_photos/application/photo_encoding.dart';
 import 'package:kasir_app/features/product_photos/application/product_photo_files.dart';
@@ -23,12 +27,34 @@ void main() {
   sqfliteFfiInit();
   final key = List.filled(32, 'a1').join();
   var rejectDirectorySync = false;
+  Completer<void>? cleanupRejected, cleanupReleased;
 
   setUp(() {
     rejectDirectorySync = false;
+    cleanupRejected = null;
+    cleanupReleased = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(KasirPlatform.channel, (call) async {
           switch (call.method) {
+            case 'acquire':
+              expect(call.arguments, {'name': 'backup-work'});
+              return 'photo-write';
+            case 'tryAcquire':
+              expect(call.arguments, {'name': 'backup-work'});
+              if (cleanupRejected case final signal?) {
+                cleanupRejected = null;
+                signal.complete();
+                throw PlatformException(code: 'FIXTURE_CLEANUP_FAILED');
+              }
+              return 'photo-cleanup';
+            case 'release':
+              if ((call.arguments as Map)['token'] == 'photo-cleanup') {
+                if (cleanupReleased case final signal?) {
+                  cleanupReleased = null;
+                  signal.complete();
+                }
+              }
+              return null;
             case 'key':
               return key;
             case 'storeUiRead':
@@ -208,6 +234,145 @@ void main() {
         reopened.read(uncommitted),
         throwsA(isA<FileSystemException>()),
       );
+    },
+  );
+
+  test(
+    'replacement survives cleanup failure and archive keeps its master',
+    () async {
+      final area = await Directory.systemTemp.createTemp('m5132-lifecycle-');
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${area.path}/store.db',
+      );
+      final app = AppServices(db);
+      const platform = KasirPlatform();
+      final photos = ProductPhotoService(db, app.management, platform);
+      final purge = ArchivePurgeService(
+        db,
+        app.management,
+        afterProductPurge: photos.scheduleCleanup,
+      );
+      addTearDown(() async {
+        photos.dispose();
+        await db.close();
+        await area.delete(recursive: true);
+      });
+      await app.management.configure(
+        'Synthetic lifecycle store',
+        '4817',
+        '4817',
+      );
+      await app.management.unlock('4817');
+      await photos.setEnabled(true);
+
+      PreparedPhoto prepared(int red) => encodeProductPhoto(
+        img.encodePng(
+          img.Image(width: 160, height: 220)
+            ..clear(img.ColorRgb8(red, 120, 90)),
+        ),
+      );
+      final initial = prepared(30);
+      final replacement = prepared(210);
+      final input = ProductInput(
+        name: 'Synthetic foil package',
+        sellingPrice: Rupiah(4200),
+      );
+      final product = await photos.withEdit((
+        replacement: initial,
+        remove: false,
+      ), (commit) => app.inventory.create(input, commitPhoto: commit));
+      Future<ProductPhotoRef?> ref() => db.read((sql) async {
+        final rows = await sql.query(
+          productPhotoTable,
+          where: 'product_id=?',
+          whereArgs: [product.value],
+        );
+        return rows.isEmpty ? null : ProductPhotoRef.fromRow(rows.single);
+      });
+      Future<void> edit({PreparedPhoto? photo, bool remove = false}) async {
+        final detail = await app.inventory.detail(product);
+        await photos.withEdit(
+          (replacement: photo, remove: remove),
+          (commit) => app.inventory.edit(
+            product,
+            input,
+            detail.revision,
+            commitPhoto: commit,
+          ),
+        );
+      }
+
+      final prior = (await ref())!;
+      final rejected = cleanupRejected = Completer<void>();
+      await edit(photo: replacement);
+      final current = (await ref())!;
+      expect(current.asset, isNot(prior.asset));
+      await rejected.future.timeout(const Duration(seconds: 12));
+      expect(await photos.files.read(current), replacement.jpeg);
+      expect(await photos.files.read(prior), initial.jpeg);
+
+      final other = ProductPhotoFiles(
+        '${area.path}/other-workspace.db',
+        platform,
+      );
+      await expectLater(
+        other.read(current),
+        throwsA(isA<FileSystemException>()),
+      );
+      await photos.setEnabled(false);
+      expect((await ref())!.asset, current.asset);
+      await photos.setEnabled(true);
+      final archive = await app.inventory.archive(
+        product,
+        (await app.inventory.detail(product)).revision,
+      );
+      expect((await ref())!.asset, current.asset);
+      expect(await photos.files.read(current), replacement.jpeg);
+      await app.inventory.archive(
+        product,
+        archive.expectedRevision,
+        restore: true,
+      );
+      expect((await ref())!.asset, current.asset);
+
+      final file = File('${photos.files.root.path}/${current.name}.photo');
+      final corrupt = await file.readAsBytes();
+      corrupt[corrupt.length ~/ 2] ^= 1;
+      await file.writeAsBytes(corrupt, flush: true);
+      await expectLater(photos.files.read(current), throwsA(isA<Exception>()));
+      await photos.files.publish(current, replacement.jpeg);
+      expect(await photos.files.read(current), replacement.jpeg);
+
+      await edit(remove: true);
+      expect(await ref(), isNull);
+      await edit(photo: initial);
+      final purged = (await ref())!;
+      await app.inventory.archive(
+        product,
+        (await app.inventory.detail(product)).revision,
+      );
+      final plan = await purge.preview(ArchivePurgeKind.product, [product]);
+      await app.management.reauthenticate(
+        '4817',
+        ArchivePurgeService.ownerPurpose,
+      );
+      final released = cleanupReleased = Completer<void>();
+      expect(
+        await purge.purge(
+          plan,
+          app.management.claimFresh(ArchivePurgeService.ownerPurpose),
+        ),
+        1,
+      );
+      expect(await ref(), isNull);
+      await released.future.timeout(const Duration(seconds: 12));
+      for (final removed in [prior, current, purged]) {
+        await expectLater(
+          photos.files.read(removed),
+          throwsA(isA<FileSystemException>()),
+        );
+      }
     },
   );
 

@@ -322,6 +322,8 @@ final class ProductSearchService implements PagedProductSearch {
     bool includeTypos = true,
     bool indexedFirst = false,
     int typoLimit = 240,
+    bool continueOnIndexMiss = false,
+    bool Function()? isCurrent,
   }) async {
     validatePageSize(pageSize);
     final raw = text.trim();
@@ -337,6 +339,10 @@ final class ProductSearchService implements PagedProductSearch {
         windowThrough: 0,
       );
     }
+    void checkCurrent() {
+      if (isCurrent?.call() == false) throw const AppError('m3DraftChanged');
+    }
+
     final adaptive = order == ProductSearchOrder.adaptive;
     final typo = after?.includesTypos ?? includeTypos;
     final expansion = after?.typoLimit ?? typoLimit;
@@ -345,7 +351,9 @@ final class ProductSearchService implements PagedProductSearch {
       DatabaseExecutor dbTxn, {
       Transaction? legacyTxn,
     }) async {
-      final phase = indexedFirst
+      checkCurrent();
+      var indexed = indexedFirst;
+      var phase = indexed
           ? 'quick.index'
           : (typo ? 'quick.typo' : 'quick.full');
       if (CashierSearchTrace.enabled) CashierSearchTrace.mark('$phase.lease');
@@ -398,27 +406,40 @@ final class ProductSearchService implements PagedProductSearch {
           testStage: testStage,
         );
       }
-      final query = pagedProductSearchQuery(
-        raw,
-        day,
-        order,
-        after,
-        pageSize,
-        reserveStock: database.schemaVersion >= 47,
-        filter: filter,
-        typo: typo,
-        indexedFirst: indexedFirst,
-        typoLimit: expansion,
-        structuredSize: database.schemaVersion >= 56,
-        groupMetadata: database.schemaVersion >= 58,
-        groupAliases: database.schemaVersion >= 60,
-        includeUnits: database.schemaVersion >= 68,
-      );
-      if (CashierSearchTrace.enabled) {
+      Future<List<Map<String, Object?>>> rankedRows() async {
+        checkCurrent();
+        final query = pagedProductSearchQuery(
+          raw,
+          day,
+          order,
+          after,
+          pageSize,
+          reserveStock: database.schemaVersion >= 47,
+          filter: filter,
+          typo: typo,
+          indexedFirst: indexed,
+          typoLimit: expansion,
+          structuredSize: database.schemaVersion >= 56,
+          groupMetadata: database.schemaVersion >= 58,
+          groupAliases: database.schemaVersion >= 60,
+          includeUnits: database.schemaVersion >= 68,
+        );
         CashierSearchTrace.mark('$phase.sql.start');
+        final rows = await dbTxn.rawQuery(query.sql, query.arguments);
+        CashierSearchTrace.mark('$phase.sql.end');
+        return rows;
       }
-      final rows = await dbTxn.rawQuery(query.sql, query.arguments);
-      if (CashierSearchTrace.enabled) CashierSearchTrace.mark('$phase.sql.end');
+
+      var rows = await rankedRows();
+      if (adaptive && indexed && continueOnIndexMiss && rows.isEmpty) {
+        // An empty preview has nothing to publish. Reuse its validated scope
+        // and lease for authoritative ranking instead of queuing a second read.
+        indexed = false;
+        phase = typo ? 'quick.typo' : 'quick.full';
+        CashierSearchTrace.mark('$phase.reuse');
+        rows = await rankedRows();
+      }
+      checkCurrent();
       final results = await store.publicProductPage(
         dbTxn,
         rows
@@ -440,6 +461,7 @@ final class ProductSearchService implements PagedProductSearch {
       final last = rows.take(pageSize).lastOrNull;
       return ProductSearchPage(
         items: results,
+        isIndexedPreview: adaptive && indexed,
         similarIds: {
           if (adaptive)
             for (final row in rows.take(pageSize))

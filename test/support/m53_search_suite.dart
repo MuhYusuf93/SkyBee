@@ -32,14 +32,17 @@ void m53SearchSuite(DatabaseFactory factory) {
   late ProductSearchService search;
   late DateTime now;
   var serial = 0;
+  var leaseCount = 0;
   Matcher stale() =>
       isA<AppError>().having((e) => e.message, 'key', 'm3DraftChanged');
   List<String> ids(ProductSearchPage page) =>
       page.items.map((p) => p.id.value).toList();
   setUp(() async {
+    leaseCount = 0;
     directory = await Directory.systemTemp.createTemp('kasir_m53_search_');
     db = DatabaseCoordinator(
       factory: factory,
+      onLeaseBreakdown: (_) => leaseCount++,
       databasePath:
           '${directory.path}/m5_regression_${DateTime.now().microsecondsSinceEpoch}_${serial++}.db',
     );
@@ -115,6 +118,65 @@ void m53SearchSuite(DatabaseFactory factory) {
       'reason': 'PUBLIC SEARCH FIXTURE',
     }),
     inventoryChanged: true,
+  );
+
+  test(
+    'adaptive preview miss ranks in one lease and keeps its cursor',
+    () async {
+      await product(1, 'Orbit Citrus Sparkling Drink');
+      await product(2, 'Citrus Orbit Sparkling Beverage');
+      await product(3, 'Orbit Citrus Sparkling Water', stock: 0);
+      const query = 'Orbit Citrus Sparkling';
+      const order = ProductSearchOrder.adaptive;
+      final full = await search.page(
+        query,
+        order: order,
+        pageSize: 1,
+        includeTypos: false,
+      );
+      final before = leaseCount;
+      final miss = await search.page(
+        query,
+        order: order,
+        pageSize: 1,
+        indexedFirst: true,
+        includeTypos: false,
+        continueOnIndexMiss: true,
+      );
+      expect(leaseCount - before, 1);
+      expect(miss.isIndexedPreview, isFalse);
+      expect(ids(miss), ids(full));
+      expect(miss.nextCursor?.id, full.nextCursor?.id);
+      final next = await search.page(
+        query,
+        order: order,
+        after: miss.nextCursor,
+      );
+      expect(ids(next), [fixtureId(1), fixtureId(3)]);
+
+      final exact = await search.page(
+        'Orbit Citrus Sparkling Drink',
+        order: order,
+        indexedFirst: true,
+        includeTypos: false,
+        continueOnIndexMiss: true,
+      );
+      expect(exact.isIndexedPreview, isTrue);
+      expect(ids(exact), [fixtureId(1)]);
+      final after = leaseCount;
+      await expectLater(
+        search.page(
+          query,
+          order: order,
+          indexedFirst: true,
+          includeTypos: false,
+          continueOnIndexMiss: true,
+          isCurrent: () => false,
+        ),
+        throwsA(stale()),
+      );
+      expect(leaseCount - after, 1);
+    },
   );
 
   test(
