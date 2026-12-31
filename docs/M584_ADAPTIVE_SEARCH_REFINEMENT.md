@@ -54,8 +54,8 @@ statistik tidak disalin ke DTO saran. Penggunaan final menunggu bukti.
 | Perangkat | APK awal dan percobaan pertama | Benchmark sebanding | Status penerimaan |
 | --- | --- | --- | --- |
 | Poco F6 | Baseline pertama gagal sebelum ukur karena seed stok sintetis. UID dan sidik jari awal cocok, termasuk 6 file operasional dan 180 file mandiri. | Baseline dan kandidat awal selesai, 360 sampel masing-masing. Putaran 1 (72 sampel), putaran 2 dan 3 (masing-masing 360), serta probe rute akhir lulus sebagai eksekusi fixture. | OPEN |
-| Realme C11 | Kegagalan seed yang sama; UID dan 8.290 fingerprint fixture cocok. Paket operasional dan mandiri absen. | Baseline terputus setelah 89 sampel pada 500 SKU. Transport menolak respons shell dan audit run itu belum lengkap. ADB pulih, APK awal terverifikasi, dan baseline ulang berjalan sampai 10.002 SKU. | BERJALAN |
-| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | `192.168.0.102:5555` terotorisasi saat pemeriksaan awal. Penarikan APK awal habis waktu sebelum instalasi. | Setelah reboot oleh Pemilik, ADB kembali merespons dan launcher CCTV aktif. Satu force-stop viewer lulus sesuai izin. ADB kembali timeout pada audit `run-as … ls` sebelum pemasangan baseline. Perintah membuka viewer habis waktu; Pemilik diminta membuka Onvier lokal. | BLOCKED |
+| Realme C11 | Kegagalan seed yang sama; UID dan 8.290 fingerprint fixture cocok. Paket operasional dan mandiri absen. | Baseline terputus setelah 89 sampel pada 500 SKU. Transport menolak respons shell dan audit run itu belum lengkap. ADB pulih dan baseline ulang selesai 360 sampel tanpa timeout. Audit fixture, UID dan APK awal lulus. Kandidat putaran 3 berjalan. | BERJALAN |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | `192.168.0.102:5555` terotorisasi saat pemeriksaan awal. Penarikan APK awal habis waktu sebelum instalasi. | Setelah reboot oleh Pemilik, ADB kembali merespons dan launcher CCTV aktif. Satu force-stop viewer lulus sesuai izin. ADB kembali timeout pada audit `run-as … ls` sebelum pemasangan baseline. Perintah membuka viewer habis waktu. Pada reboot kedua oleh Pemilik, uptime 37,46 detik dicatat, Onvier dihentikan segera, audit data fixture lulus dan pengukuran baseline berjalan. | BERJALAN |
 
 Build melalui `tools/test_android.ps1 -PrepareOnly` dan runner ADB dengan
 pemeriksaan signer, package, SHA-256, UID dan sidik jari. Paket dan data
@@ -150,6 +150,7 @@ alias 3,41/3,48 ms. Probe ini tidak menggantikan pengukuran UI Android.
 [Putaran 1](evidence/m584/poco-round1.json) ·
 [Putaran 2](evidence/m584/poco-round2.json) ·
 [Realme terputus](evidence/m584/realme-baseline-interrupted.json) ·
+[Baseline Realme lengkap](evidence/m584/realme-baseline.json) ·
 [Audit DV8910 dan CCTV](evidence/m584/dv-cctv-audit.json) ·
 [Kromium](evidence/m584/chromium.json) ·
 [Identitas APK](evidence/m584/builds.json).
@@ -252,10 +253,19 @@ menggantikan pengukuran kandidat.
 | Tap kamera fisik, skenario refresh berat dan penyelesaian facet | NOT RUN dalam fixture benchmark utama. | NOT RUN dalam fixture benchmark utama. | NOT RUN. |
 | Rollout mandiri | BLOCKED karena milestone OPEN. | Tidak berlaku. | Tidak berlaku. |
 
-Gerbang perangkat wajib tetap berlaku. Setelah reboot yang dikerjakan
+Gerbang perangkat wajib tetap berlaku. Baseline ulang Realme
+menghasilkan Quick `xabun` p95 6.053,6 ms pada 10.002 SKU
+(median 6.015,5 ms) serta Deep `xabun` 4.790,7 ms p95. Kedua angka
+melampaui kebijakan bertingkat. Angka dasar ini dipisahkan dari
+hasil kandidat putaran 3 yang masih berjalan.
+
+ Setelah reboot yang dikerjakan
 Pemilik, DV8910 sempat merespons normal dan menampilkan viewer CCTV
 sebagai aktivitas yang dilanjutkan. Satu force-stop berhasil. Pemeriksaan
 direktori data fixture yang sudah ada mengalami timeout sebelum
 pemasangan. Percobaan membuka kembali Onvier juga timeout. Keadaan feed
 tidak dapat diverifikasi melalui ADB dan Pemilik diminta membuka viewer
-secara lokal. [Audit CCTV](evidence/m584/dv-cctv-audit.json).
+secara lokal. Pemilik kemudian meminta agar Onvier tidak perlu dibuka
+selama pengujian dan mengizinkan force-stop langsung setelah reboot
+kedua. Uptime 37,46 detik dan penghentian terverifikasi; fixture baseline
+mencapai eksekusi uji. [Audit CCTV awal](evidence/m584/dv-cctv-audit.json).
