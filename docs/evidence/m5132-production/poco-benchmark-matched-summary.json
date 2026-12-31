@@ -1,0 +1,267 @@
+{
+  "device": "poco",
+  "conditions": {
+    "A": {
+      "runnerPass": true,
+      "comparableWorkload": true,
+      "matched": true,
+      "apkSha256": "4ca98ddd5adeb536c749dbad7c1ffbf902716355f8874e7de15055f51d031b34",
+      "metrics": {
+        "quickUs": {
+          "samples": 30,
+          "medianUs": 345965.0,
+          "p95Us": 487736
+        },
+        "deepUs": {
+          "samples": 30,
+          "medianUs": 615448.5,
+          "p95Us": 846616
+        },
+        "scanUs": {
+          "samples": 50,
+          "medianUs": 162696.0,
+          "p95Us": 248197
+        },
+        "commitUs": {
+          "samples": 50,
+          "medianUs": 153319.0,
+          "p95Us": 177346
+        }
+      },
+      "queryClasses": {
+        "exactAlias": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 343350.5,
+            "p95Us": 353112
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 820892.0,
+            "p95Us": 868370
+          }
+        },
+        "exactName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 334628.0,
+            "p95Us": 347629
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 615448.5,
+            "p95Us": 638745
+          }
+        },
+        "partialName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 479247.0,
+            "p95Us": 489202
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 237735.0,
+            "p95Us": 257949
+          }
+        }
+      },
+      "thresholds": {
+        "quickUs": true,
+        "deepUs": true
+      },
+      "photoMetrics": {},
+      "photoThresholds": {},
+      "photoTimeouts": {},
+      "failure": null
+    },
+    "B": {
+      "runnerPass": true,
+      "comparableWorkload": true,
+      "matched": true,
+      "apkSha256": "29ee0d328d1d9a23c3c69f44566cdac950f521a26072f1ac54bdfcf22d3cb70a",
+      "metrics": {
+        "quickUs": {
+          "samples": 30,
+          "medianUs": 349547.5,
+          "p95Us": 502826
+        },
+        "deepUs": {
+          "samples": 30,
+          "medianUs": 615583.5,
+          "p95Us": 847368
+        },
+        "scanUs": {
+          "samples": 50,
+          "medianUs": 146914.5,
+          "p95Us": 254148
+        },
+        "commitUs": {
+          "samples": 50,
+          "medianUs": 154293.0,
+          "p95Us": 165297
+        }
+      },
+      "queryClasses": {
+        "exactAlias": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 337578.0,
+            "p95Us": 352520
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 819919.5,
+            "p95Us": 871628
+          }
+        },
+        "exactName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 335133.0,
+            "p95Us": 379331
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 615583.5,
+            "p95Us": 657164
+          }
+        },
+        "partialName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 484024.0,
+            "p95Us": 508620
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 230497.0,
+            "p95Us": 256064
+          }
+        }
+      },
+      "thresholds": {
+        "quickUs": true,
+        "deepUs": true
+      },
+      "photoMetrics": {},
+      "photoThresholds": {},
+      "photoTimeouts": {},
+      "failure": null
+    },
+    "D": {
+      "runnerPass": true,
+      "comparableWorkload": true,
+      "matched": true,
+      "apkSha256": "31064ea8c3ec96547e36df174c7a5ce27e7128b2f11b7fc5f2d826eb4bb2dae3",
+      "metrics": {
+        "quickUs": {
+          "samples": 30,
+          "medianUs": 348492.0,
+          "p95Us": 463120
+        },
+        "deepUs": {
+          "samples": 30,
+          "medianUs": 452266.5,
+          "p95Us": 657799
+        },
+        "scanUs": {
+          "samples": 50,
+          "medianUs": 136175.5,
+          "p95Us": 239641
+        },
+        "commitUs": {
+          "samples": 50,
+          "medianUs": 140455.0,
+          "p95Us": 165777
+        }
+      },
+      "queryClasses": {
+        "exactAlias": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 345868.0,
+            "p95Us": 350423
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 585143.5,
+            "p95Us": 787913
+          }
+        },
+        "exactName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 347618.0,
+            "p95Us": 380643
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 452266.5,
+            "p95Us": 617547
+          }
+        },
+        "partialName": {
+          "quickUs": {
+            "samples": 10,
+            "medianUs": 447973.0,
+            "p95Us": 479759
+          },
+          "deepUs": {
+            "samples": 10,
+            "medianUs": 192783.5,
+            "p95Us": 240696
+          }
+        }
+      },
+      "thresholds": {
+        "quickUs": true,
+        "deepUs": true
+      },
+      "photoMetrics": {
+        "coldUs": {
+          "samples": 24,
+          "medianUs": 477074.5,
+          "p95Us": 505638
+        },
+        "warmUs": {
+          "samples": 24,
+          "medianUs": 117198.0,
+          "p95Us": 128301
+        }
+      },
+      "photoThresholds": {
+        "coldUs": true,
+        "warmUs": true
+      },
+      "photoTimeouts": {
+        "cold": 0,
+        "warm": 0
+      },
+      "failure": null
+    }
+  },
+  "overheadVsCorrectedA": {
+    "B": {
+      "scanUs": {
+        "percent": 2.3976921558278352,
+        "within10Percent": true
+      },
+      "commitUs": {
+        "percent": -6.794063581924603,
+        "within10Percent": true
+      }
+    },
+    "D": {
+      "scanUs": {
+        "percent": -3.4472616510272114,
+        "within10Percent": true
+      },
+      "commitUs": {
+        "percent": -6.523406222863781,
+        "within10Percent": true
+      }
+    }
+  },
+  "matchedNumericPass": true
+}

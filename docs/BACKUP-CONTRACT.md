@@ -9,7 +9,11 @@ anggota `photos.bin` dan seluruh versi dari indeks SQLCipher. Status excluded
 memulihkan barang dan fakta bisnis serta menghapus referensi eksternal dari
 database staging. Pratinjau pemulihan menampilkan apakah foto disertakan. Pemulihan V92 dan lebih lama bermigrasi dengan indeks kosong.
 
-Master diproses di luar lease database. Saat akan mengganti toko aktif dengan
+Master diproses di luar lease database. Checkout sesudah ekspor snapshot
+tetap dapat commit pada toko aktif dan hasilnya masuk cadangan berikutnya.
+Cadangan manual memeriksa kembali otorisasi sebelum publikasi arsip. Bila
+sesi berakhir sebelum pemeriksaan tersebut, arsip parsial dibuang.
+Saat akan mengganti toko aktif dengan
 foto, layanan menghasilkan salinan pengaman yang mencakup foto. Snapshot
 pengaman bisnis biasa tetap dibuat dalam lease promosi untuk menangkap commit
 terakhir. Master tujuan diverifikasi dan dibuat persisten sebelum DB baru dapat

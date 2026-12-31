@@ -20,7 +20,7 @@ pengganti lulus di Poco F6. Poco F6 dan DV8910 juga lulus backup dan restore
 206 master pada kedua mode, dengan arsip lebih dari 100 MiB. Transfer dan
 pemulihan kedua mode dari Poco F6 ke Realme C11 lulus. Restart staging dan
 promosi lulus pada ketiga perangkat. Overhead scan dan commit kandidat
-melewati batas pada ketiga perangkat. Latensi Quick melewati batas pada
+melewati batas pada run interleave lama di ketiga perangkat. Latensi Quick melewati batas pada
 DV8910 dan Realme C11, termasuk pada baseline V92. Gerbang perangkat,
 penyimpanan dan UI yang tersisa masih terbuka.
 Pada kontrol foto aktif terpisah, overhead lulus di Poco F6 dan DV8910.
@@ -28,12 +28,18 @@ Quick DV8910 tetap di 1.031,2 ms. Kontrol Realme terhambat timeout shell
 ADB sesudah run kandidat lengkap sudah selesai.
 Penyempurnaan E07 memisahkan setiap kondisi dalam satu proses fixture dan
 menggunakan perbaikan lease yang sama pada pembanding V92 dan kandidat V93.
-Poco F6 menyelesaikan kontrol D dengan p95 Quick 463,1 ms dan Deep 657,8 ms.
-DV8910 terhambat timeout ADB sebelum pemasangan fixture pembanding. Shell
+Poco F6 lulus seluruh ambang numerik pada pembandingan terisolasi
+D/B/A. P95 Quick D 463,1 ms dan Deep D 657,8 ms; scan dan submit
+masing-masing −3,4% dan −6,5% terhadap A yang dikoreksi.
+DV8910 pulih setelah timeout ADB. Pembanding A yang dikoreksi masih
+melewati batas Quick dan Deep. Shell
 Realme C11 sempat pulih dan UID serta file fixture lolos audit; percobaan
 arsip besar pertama mencapai tahap backup sebelum otorisasi kedaluwarsa.
-Pengujian aset host dan regresi pencarian Web terbaru lulus.
-Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Pemeriksaan
+Poco F6 juga lulus rute foto native dan checkout saat penyusunan arsip
+sedang berlangsung. Pengujian aset host dan regresi pencarian Web terbaru
+lulus.
+Pemilik membatasi bantuan langsung uji fisik pada Poco F6 dan meminta
+status tetap OPEN selama uji kualitas tambahan menunggu ketersediaannya. Pemeriksaan
 mandiri tetap mencakup ketiga perangkat. Pembatalan pemilih lulus di Poco F6.
 Paket mandiri +91 tetap menjadi pemasangan terakhir
 yang terverifikasi. Bukti eksperimen V71 dipertahankan sebagai rujukan historis.

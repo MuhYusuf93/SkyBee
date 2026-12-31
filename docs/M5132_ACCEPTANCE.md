@@ -474,7 +474,11 @@ Eksperimen SQL host terpisah membuang join ulang tabel produk dari query
 ranking penuh. Hasil lima bentuk kueri cocok pada fixture 10.000 SKU, dengan
 median contoh parsial 19,51 → 18,57 ms dan kueri luas 19,37 → 14,63 ms.
 Percobaan lokal ini belum mempunyai pembandingan perangkat untuk seluruh
-jalur ranking. SQL produksi pada putaran ini tetap sama.
+jalur ranking. Eksperimen kedua menghitung keanggotaan alias sekali per
+kueri. Hasil cocok pada enam bentuk kueri Quick/Deep. Median Quick parsial
+membaik, namun dua bentuk Deep melambat di fixture host, termasuk alias
+tepat. Kedua eksperimen tetap diagnostik. SQL produksi pada putaran ini
+tetap sama.
 Nama fase tetap tidak berisi data toko. Array lease mendokumentasikan
 jumlah, jumlah waktu antre proses, antre gate, dan waktu di dalam lease
 dalam mikrodetik. Angka agregat tersebut dapat mencakup pekerjaan tumpang
@@ -502,8 +506,16 @@ Poco B dengan master tetap ada mencatat Quick 502,8 ms, Deep 847,4 ms, scan
 menandai fallback memakai kembali lease. Median SQL ranking parsial adalah
 142,3 ms pada B dan 104,1 ms pada D. Pengamatan ini terpisah dari nilai p95
 dan tidak menunjukkan sebab dari selisih B/D. [Raw Poco B](evidence/m5132-production/poco-benchmark-matched-b.json).
-Target relatif tetap memerlukan pembanding yang sepadan sampai seluruh data
-tersedia.
+Poco A yang dikoreksi mencatat 487,7 ms Quick, 846,6 ms Deep, 248,2 ms
+scan dan 177,3 ms submit. D terhadap A turun 3,4% pada scan dan 6,5% pada
+submit. B terhadap A naik 2,4% pada scan dan turun 6,8% pada submit.
+Poco lulus seluruh ambang numerik pada pembandingan D/B/A ini. Peringkat
+di dalam kelas dan median/p95 seluruh sampel dilaporkan terpisah.
+Temperatur awal D/B/A masing-masing 36,6/39,6/40,5 °C; perbedaan antarproses
+tetap tercatat sebagai keterbatasan pembandingan.
+[Raw Poco A](evidence/m5132-production/poco-benchmark-matched-a.json) ·
+[Rekap Poco A/B/D](evidence/m5132-production/poco-benchmark-matched-summary.json).
+Status E07 keseluruhan tetap OPEN hingga perangkat lain terverifikasi.
 
 ### 9.3 · Perangkat
 
@@ -523,7 +535,14 @@ Onvifer teramati. Transfer APK fixture awal berhenti setelah timeout ADB.
 Percobaan terarah dengan salinan awal terverifikasi lokal mencapai timeout
 verifikasi identitas shell sebelum pemasangan. Pengujian tidak mengubah
 pengaturan daya dan tidak menjalankan tindakan terhadap Onvifer.
-[Bukti hambatan](evidence/m5132-production/dv-refinement-adb-interruption.json).
+[Percobaan awal](evidence/m5132-production/dv-refinement-adb-interruption.json).
+Shell kembali menjawab pada fase uji berikutnya. Dengan salinan APK awal
+terverifikasi, DV8910 menyelesaikan A, tepat 50 scan/submit dan 30 Quick/Deep.
+P95 Quick 1.047,8 ms, Deep 3.035,1 ms, scan 866,9 ms dan submit 329,2 ms.
+Pada Deep, p95 kelas alias tepat adalah 3.105,6 ms. Beban kueri baru lebih
+beragam daripada baseline awal. Pada pengukuran A ini, kedua batas pencarian
+terlampaui sebelum penambahan foto. Proses Onvifer masih teramati dan
+mStayOn tetap false setelah run. [Raw DV8910 A](evidence/m5132-production/dv-benchmark-matched-a.json).
 
 ### 9.4–9.5 · Integritas aset, tampilan dan regresi
 
@@ -535,7 +554,12 @@ pelepasan foto, purge barang dengan otorisasi Pemilik, dan cleanup akhir.
 Rangkaian host terkait foto, barcode, arsip, checkout dan LAN lulus 54 uji,
 dengan uji payload besar opt-in menggunakan bukti sebelumnya. Regresi
 LAN memeriksa hasil pencarian, filter, data publik, pairing dan retry
-posting. Build Web rilis dan fixture Chromium lulus. Uji Chromium menambah
+posting. Pada Poco F6, checkout melalui layanan selesai dalam 258 ms
+saat penyusunan arsip foto sedang berlangsung. Stok toko aktif berkurang
+dari 25 menjadi 24 dan snapshot tetap memulihkan stok 25. Migrasi, dua
+mode penyertaan, kelengkapan, kesalahan kode, pemotongan dan data paket
+terlindungi lulus pada fixture yang sama.
+[Audit checkout dan backup](evidence/m5132-production/poco-refinement-backup-checkout.json). Build Web rilis dan fixture Chromium lulus. Uji Chromium menambah
 perbandingan hasil parsial antara fallback dalam satu lease dan ranking penuh
 setelah pemulihan workspace. Rute foto tetap tidak tersedia di Web.
 [Bukti Chromium](evidence/m5132-production/web-refinement-regression.json).
@@ -544,21 +568,35 @@ terdahulu dan 2.261.044 B lebih besar dari V92 yang memakai koreksi pencarian
 identik. Verifikasi paket dan sertifikat cocok pada keduanya, dengan 15
 pustaka native dalam tiga ABI, ELF serta alignment ZIP 16 KiB. Selisih native
 terkompresi adalah 720.896 B untuk arm64-v8a, 884.736 B untuk armeabi-v7a dan
-655.360 B untuk x86_64. Keduanya di-build lokal tanpa pemasangan.
+655.360 B untuk x86_64. Keduanya di-build lokal tanpa pemasangan. Pemeriksaan ulang pada revisi
+instrumen fixture menghasilkan ukuran rilis yang sama dengan SHA-256
+`cf5719fe3eac88d7b0d0d2762b66138532201f5803bdfe54d8ded623c94582a1`.
 [Bukti rilis](evidence/m5132-production/android-refinement-release.json).
 
 Dua puluh kombinasi palet, mode dan ID/EN pada 320 dp serta skala 2×
 menunjukkan foto sintetis yang benar-benar didekode, ukuran slot stabil dari
-placeholder, semantik, aksi dan target sentuh. Bukti aktual host
+placeholder, semantik, kontras teks, aksi dan target sentuh. Bukti aktual host
 [terang](evidence/m5132-production/host-photo-loaded-light-id.png) dan
 [gelap](evidence/m5132-production/host-photo-loaded-dark-id.png).
 Kasus viewport lanskap tetap memeriksa pelepasan offscreen, jeda checkout
-dan pressure. Bukti fisik kamera dan pemilih Poco sebelumnya tetap berlaku
+dan pressure. Percobaan rute native awal memperlihatkan batas viewport nyata,
+pemulihan struk asinkron, dan lebih dari satu scrollable pada detail.
+Fixture kemudian menilai baris yang memang terlihat, menekan tombol
+penjualan baru di struk, dan memilih scrollable rincian yang benar.
+[Bukti percobaan awal](evidence/m5132-production/poco-refinement-ui-initial-attempts.json).
+Pada Poco F6, fixture rute lulus Favorit, Quick, Deep, keranjang, checkout
+dengan foto dan tanpa foto, gulir Gudang, rincian, editor, sakelar Pemilik
+dan opsi penyertaan manual. Pencarian terbaru menggantikan dua kueri yang
+berurutan. Foto Gudang OFF memunculkan teks tanpa pembacaan referensi loader.
+Puncak cache terdekode 1.387.200 B, handle tampilan 777.600 B dan antrean
+4 dari batas 18. Probe melihat dua kamera dan izin fixture telah tersedia.
+Probe tidak mengukur hasil kamera fisik. Paket terlindungi lolos pemeriksaan.
+[Bukti rute Poco](evidence/m5132-production/poco-refinement-ui-routes.json). Bukti fisik kamera dan pemilih Poco sebelumnya tetap berlaku
 karena kedua jalur tidak berubah. Profil foto tetap 640/q75 dan 160/q75.
 Foto toko representatif tambahan dan jalur perangkat yang belum terverifikasi
-masih dicatat sebagai cakupan terbuka. Pemilik sedang tidak tersedia untuk
-pengambilan tambahan dan akan memberi kabar saat tersedia. Uji otomatis
-dapat diteruskan.
+masih dicatat sebagai cakupan terbuka. Pemilik sedang tidak tersedia untuk pengambilan
+tambahan dan akan memberi kabar saat tersedia. Pemilik menetapkan milestone
+tetap OPEN selama uji langsung tersebut tertunda. Uji otomatis diteruskan.
 
 ## Reproduksi
 

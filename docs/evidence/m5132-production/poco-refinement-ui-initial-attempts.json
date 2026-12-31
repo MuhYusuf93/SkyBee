@@ -1,0 +1,156 @@
+[
+  {
+    "device": "poco",
+    "pass": false,
+    "beforeFileCount": 3483,
+    "candidateSha256": "27e3e7c656183a89ec7b23d6000a49a42079dd1b54969f799fc004f14902174e",
+    "priorApkSha256": "4ca98ddd5adeb536c749dbad7c1ffbf902716355f8874e7de15055f51d031b34",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {
+      "com.example.kasir_app": {
+        "files": 6,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      },
+      "com.example.kasir_app.skybee": {
+        "files": 176,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      }
+    },
+    "protectedIdentitiesUnchanged": true,
+    "failure": "AssertionError('Android fixture assertion failed')",
+    "completedFixtureStages": [],
+    "failedAssertion": "Quick viewport decodes multiple images"
+  },
+  {
+    "device": "poco",
+    "pass": false,
+    "beforeFileCount": 3491,
+    "candidateSha256": "de234b5036f9c458a1dc1b06ab11c4c13ec743a48f362d6f0bc068d2f1e2f22c",
+    "priorApkSha256": "56654183604f99c559a3f949e5e378923a8fe6d419e88f6a7258e65bb9a325fa",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {
+      "com.example.kasir_app": {
+        "files": 6,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      },
+      "com.example.kasir_app.skybee": {
+        "files": 176,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      }
+    },
+    "protectedIdentitiesUnchanged": true,
+    "failure": "AssertionError('Android fixture assertion failed')",
+    "completedFixtureStages": [
+      "favorite",
+      "quickViewportStableDuringPressure",
+      "deep",
+      "cartPhotoAndCheckout"
+    ],
+    "failedAssertion": "Missing photo stays sellable"
+  },
+  {
+    "device": "poco",
+    "pass": false,
+    "beforeFileCount": 3491,
+    "candidateSha256": "36865670d834016539bb26089befd6418fd5b1ad3a588c6175d01afd1b9c5346",
+    "priorApkSha256": "de234b5036f9c458a1dc1b06ab11c4c13ec743a48f362d6f0bc068d2f1e2f22c",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {
+      "com.example.kasir_app": {
+        "files": 6,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      },
+      "com.example.kasir_app.skybee": {
+        "files": 176,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      }
+    },
+    "protectedIdentitiesUnchanged": true,
+    "failure": "AssertionError('Android fixture assertion failed')",
+    "completedFixtureStages": [
+      "favorite",
+      "quickViewportStableDuringPressure",
+      "deep",
+      "cartPhotoAndCheckout"
+    ],
+    "failedAssertion": "Latest query wins before receipt recovery settled"
+  },
+  {
+    "device": "poco",
+    "pass": false,
+    "beforeFileCount": 3491,
+    "candidateSha256": "c103f7b30f413ef418caa195cbba899707cdd9c24ef30dcab125eb7fb8f56478",
+    "priorApkSha256": "36865670d834016539bb26089befd6418fd5b1ad3a588c6175d01afd1b9c5346",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {
+      "com.example.kasir_app": {
+        "files": 6,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      },
+      "com.example.kasir_app.skybee": {
+        "files": 176,
+        "match": true,
+        "changes": {},
+        "pidsBefore": [],
+        "pidsAfter": []
+      }
+    },
+    "protectedIdentitiesUnchanged": true,
+    "failure": "AssertionError('Android fixture assertion failed')",
+    "completedFixtureStages": [
+      "favorite",
+      "quickViewportStableDuringPressure",
+      "deep",
+      "cartPhotoAndCheckout",
+      "staleQueryAndMissingPhotoCheckout",
+      "warehouseScroll"
+    ],
+    "failedAssertion": "Detail scroll finder matched multiple scrollables"
+  },
+  {
+    "stage": "fixtureBuild",
+    "installed": false,
+    "issue": "Checkbox value is nullable"
+  }
+]

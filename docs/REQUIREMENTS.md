@@ -12,7 +12,7 @@ dan pemeriksaan perlindungan. Lokasi MEGA lama tetap terwakili.
 | E01 | APK integrasi terisolasi, identitas dan perlindungan paket. | [Penerimaan](M5132_ACCEPTANCE.md). |
 | E02–E03 | Kamera, AF, lampu, picker Android, orientasi dan mutu master. | AF otomatis, foto dengan lampu di tempat gelap, impor PNG setelah PIN dan simpan pengganti lulus di Poco F6. Uji fisik tersisa tetap wajib. |
 | E04–E06 | Migrasi, staging, pemulihan, OFF, kewenangan, UI adaptif, viewport dan batas memori. | [Penerimaan](M5132_ACCEPTANCE.md). |
-| E07 | Quick ≤1.000 ms, Deep ≤2.000 ms, thumbnail hangat ≤500 ms dan dingin ≤1.500 ms, overhead scan/commit ≤10%. | OPEN. Bukti interleave dan V92 asli tetap tersedia. Pembandingan baru memakai satu konteks per kondisi dan perbaikan lease yang sama. Poco D baru memenuhi batas pencarian dan thumbnail. DV8910 terhambat ADB sebelum fixture baru. [Penerimaan](M5132_ACCEPTANCE.md). |
+| E07 | Quick ≤1.000 ms, Deep ≤2.000 ms, thumbnail hangat ≤500 ms dan dingin ≤1.500 ms, overhead scan/commit ≤10%. | OPEN. Bukti interleave dan V92 asli tetap tersedia. Pembandingan baru memakai satu konteks per kondisi dan perbaikan lease yang sama. Poco lulus seluruh ambang numerik pada pembandingan D/B/A terbaru. DV8910 pulih dan A yang dikoreksi masih melampaui ambang Quick/Deep. [Penerimaan](M5132_ACCEPTANCE.md). |
 | E08–E09 | Cadangan Aman/Sederhana portabel, kelengkapan foto, ruang penyimpanan, regresi dan perangkat. | [Penerimaan](M5132_ACCEPTANCE.md). |
 | E10 | Dokumentasi dan pemasangan setelah penutupan. | OPEN. |
 

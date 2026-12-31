@@ -25,6 +25,10 @@ tujuan tanpa re-encode. Database lama dan referensinya tetap berlaku hingga
 jurnal promosi menyatakan commit. File yang tertinggal setelah proses berhenti
 dapat direkonsiliasi dari referensi DB aktif. Penandaan excluded dan arsip
 historis memungkinkan pemulihan data bisnis meskipun tidak membawa foto.
+Snapshot mencakup fakta hingga ekspor yang sama dengan pemeriksaan fingerprint.
+Checkout sesudah ekspor memakai database aktif. Arsip dengan foto dinyatakan
+lengkap hanya sesudah autentikasi baca balik dan pemeriksaan otorisasi manual.
+Lihat hasil uji perangkat dan waktu pemulihan pada [penerimaan M5.13.2](M5132_ACCEPTANCE.md).
 
 ## Kompatibilitas pengembalian V71
 
