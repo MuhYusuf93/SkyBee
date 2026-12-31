@@ -63,6 +63,22 @@ final class ProductPhotoLoader with WidgetsBindingObserver {
   }
 
   static const _fixture = bool.fromEnvironment('KASIR_INTEGRATION_TEST');
+  int _fixtureReads = 0, _fixtureDecodes = 0;
+  int _fixturePeakQueue = 0, _fixturePeakCache = 0, _fixturePeakVisible = 0;
+
+  /// Synthetic measurements record allocations and queries without product IDs.
+  Map<String, int> fixtureUsage() {
+    if (!_fixture) throw StateError('Isolated photo benchmark required');
+    return {
+      'referenceReads': _fixtureReads,
+      'decodes': _fixtureDecodes,
+      'peakQueued': _fixturePeakQueue,
+      'queueLimit': _queueLimit,
+      'peakCachedBytes': _fixturePeakCache,
+      'peakVisibleBytes': _fixturePeakVisible,
+    };
+  }
+
   Duration _fixtureDelay = Duration.zero;
   bool _fixtureTextSearch = false;
   bool get fixtureTextSearch => _fixture && _fixtureTextSearch;
@@ -102,6 +118,9 @@ final class ProductPhotoLoader with WidgetsBindingObserver {
           : _waiting[key];
       if (queued == null && _waiting.length >= _queueLimit) return _retry;
       final request = queued ?? (_waiting[key] = _Request());
+      if (_fixture && _waiting.length > _fixturePeakQueue) {
+        _fixturePeakQueue = _waiting.length;
+      }
       request.watchers.add(current);
       _pump();
       if (!await request.result.future ||
@@ -117,6 +136,9 @@ final class ProductPhotoLoader with WidgetsBindingObserver {
     final cost = _size(image);
     if (_visibleBytes + cost > visibleBudget) return _retry;
     _visibleBytes += cost;
+    if (_fixture && _visibleBytes > _fixturePeakVisible) {
+      _fixturePeakVisible = _visibleBytes;
+    }
     return (
       image: PhotoImage(image.clone(), () => _visibleBytes -= cost),
       retry: false,
@@ -152,14 +174,15 @@ final class ProductPhotoLoader with WidgetsBindingObserver {
     ui.Image? decoded;
     try {
       if (!current()) return;
-      final rows = await photos.database.tryIdle(
-        (db) => db.query(
+      final rows = await photos.database.tryIdle((db) {
+        if (_fixture) _fixtureReads++;
+        return db.query(
           productPhotoTable,
           where: 'product_id=?',
           whereArgs: [key.$1],
           limit: 1,
-        ),
-      );
+        );
+      });
       if (rows == null || !current()) return;
       if (rows.isNotEmpty) {
         if (_fixture && _fixtureDelay != Duration.zero) {
@@ -191,6 +214,7 @@ final class ProductPhotoLoader with WidgetsBindingObserver {
         try {
           if (!current()) return;
           decoded = (await codec.getNextFrame()).image;
+          if (_fixture) _fixtureDecodes++;
         } finally {
           codec.dispose();
         }
@@ -208,6 +232,9 @@ final class ProductPhotoLoader with WidgetsBindingObserver {
         _cacheBytes += _size(decoded);
         while (_cacheBytes > decodedCacheBudget || _cache.length > 160) {
           _drop(_cache.keys.first);
+        }
+        if (_fixture && _cacheBytes > _fixturePeakCache) {
+          _fixturePeakCache = _cacheBytes;
         }
       } else {
         decoded?.dispose();

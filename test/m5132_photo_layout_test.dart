@@ -196,6 +196,7 @@ void main() {
                 tester,
                 meetsGuideline(labeledTapTargetGuideline),
               );
+              await expectLater(tester, meetsGuideline(textContrastGuideline));
               await tester.tap(find.text(name));
               expect(taps, 1);
               if (_capture &&

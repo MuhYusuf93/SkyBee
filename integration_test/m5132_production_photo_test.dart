@@ -20,6 +20,7 @@ import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite/sqflite.dart';
 
 const _pin = '8341';
+const _concurrentCheckout = bool.fromEnvironment('KASIR_M5132_BACKUP_CHECKOUT');
 const _large = bool.fromEnvironment('KASIR_M5132_LARGE_BACKUP');
 const _recovery = String.fromEnvironment('KASIR_M5132_PHOTO_RECOVERY');
 const _handoff = String.fromEnvironment('KASIR_M5132_PHOTO_HANDOFF');
@@ -292,6 +293,25 @@ Future<void> main() async {
       source.management,
       platform: source.backupPlatform,
       testStage: (stage) async {
+        if (_concurrentCheckout &&
+            stage == 'archivePackingStart' &&
+            !times.containsKey('concurrentCheckoutMs')) {
+          // No source SQL lease should be held while assembling the archive.
+          Future<void> sell() async {
+            var cart = await source.cart.open();
+            cart = await source.cart.add(cart.id, legacy);
+            await source.checkout.submit(
+              cart.id,
+              cart.revision,
+              const CheckoutInput(),
+            );
+            await source.cart.next(cart.id);
+          }
+
+          final start = Stopwatch()..start();
+          await sell().timeout(const Duration(seconds: 15));
+          times['concurrentCheckoutMs'] = start.elapsedMilliseconds;
+        }
         if (stage == 'archiveSelfCheckStart' ||
             stage == 'archiveSelfCheckComplete') {
           await recordFree(stage);
@@ -302,6 +322,16 @@ Future<void> main() async {
     final tSafe = Stopwatch()..start();
     final safe = await measured.create(includePhotos: true);
     times['safeBackupMs'] = tSafe.elapsedMilliseconds;
+    if (_concurrentCheckout) {
+      _verify(
+        times.containsKey('concurrentCheckoutMs'),
+        'Archive stage hook missing',
+      );
+      _verify(
+        (await source.inventory.detail(legacy)).quantity == 24,
+        'Concurrent sale should affect the live store',
+      );
+    }
     if (_large) await source.management.unlock(_pin);
     await source.backups.selectMode(BackupMode.simple, acknowledged: true);
     final tSimple = Stopwatch()..start();
@@ -428,6 +458,13 @@ Future<void> main() async {
         );
       }
       await destination.management.unlock(_pin);
+      if (_concurrentCheckout && index == 2) {
+        _verify(
+          (await destination.inventory.detail(legacy)).quantity == 25,
+          'Concurrent sale leaked into the completed snapshot',
+        );
+        checks.add('concurrentCheckoutPreservesFrozenSnapshot');
+      }
       var cart = await destination.cart.open();
       cart = await destination.cart.add(cart.id, product);
       await destination.checkout.submit(
