@@ -37,6 +37,7 @@ const _mainName = 'Orbit Citrus Sparkling Drink';
 const _barcode = '00513201';
 const _capture = bool.fromEnvironment('KASIR_M5132_BENCH_CAPTURE');
 const _matched = bool.fromEnvironment('KASIR_M5132_MATCHED');
+const _steady = bool.fromEnvironment('KASIR_M5132_STEADY_VIEWPORT');
 const _photoSamples = int.fromEnvironment(
   'KASIR_M5132_THUMBNAIL_SAMPLES',
   defaultValue: 24,
@@ -76,6 +77,8 @@ void runM5132Benchmark({
         expect(_photoSamples, inInclusiveRange(1, _searchSamples));
         expect(!activeOnly || !retainedOffOnly, isTrue);
       }
+      if (_steady && !_matched)
+        throw StateError('Steady matched fixture required');
       final root = await Directory(
         await getDatabasesPath(),
       ).createTemp('m5132_perf_');
@@ -211,7 +214,7 @@ void runM5132Benchmark({
         Future<void> round(String mode, int sample) async {
           final app = cases[mode]!;
           if (!_matched && setMode != null) await setMode(app, mode);
-          await resetScreen(app);
+          if (!_steady || sample == -1) await resetScreen(app);
           final measureSearch = sample >= 0 && sample < _searchSamples;
           final searchProduct = _matched && measureSearch
               ? EntityId(ids[sample + 1])
@@ -340,9 +343,17 @@ void runM5132Benchmark({
           );
           if (_matched) addLeaseStats(result, 'commit', timings);
           expect(sale.total.amountMinor, draft.total.amountMinor);
-          final next = await app.cart.next(draft.id);
-          expect(next.lines, isEmpty);
-          await tester.pumpWidget(const SizedBox.shrink());
+          if (_steady) {
+            // The service commit was measured above. Keep the same mounted
+            // cashier and give its provider the next draft before scanning again.
+            final cart = tester.element(cashierInput).read<CartProvider>();
+            expect(await cart.next(), isTrue);
+            expect(cart.snapshot!.lines, isEmpty);
+          } else {
+            final next = await app.cart.next(draft.id);
+            expect(next.lines, isEmpty);
+            await tester.pumpWidget(const SizedBox.shrink());
+          }
           await tester.pump();
           if (sample >= 0) {
             rows.update(mode, (count) => count + 1, ifAbsent: () => 1);
@@ -380,6 +391,10 @@ void runM5132Benchmark({
           for (final label in ['A', 'B', 'C', 'D', 'D-delayed', 'E'])
             if (cases.containsKey(label)) label,
         ];
+        if (_steady) {
+          debugPrint('M5132_BENCH_STAGE settle');
+          await Future<void>.delayed(const Duration(seconds: 30));
+        }
         debugPrint('M5132_BENCH_STAGE measure');
         final countersBefore = await _processCounters();
         final initial = await _availableDataBytes(root);
@@ -435,9 +450,9 @@ void runM5132Benchmark({
             'samples': recorded,
             'catalogSize': ids.length,
             'samplesByCondition': rows,
-            if (_matched) ...{'methodology': 2, 'liveContexts': 1, 'retainedOff': retainedOffOnly, 'searchSamplesPerCondition': _searchSamples, 'thumbnailSamples': modes.single == 'D' ? _photoSamples : 0},
-            'frameCount': frames.length,
-            'framesOver32ms': frames.where((frame) => frame.totalSpan.inMilliseconds > 32).length,
+            if (_matched) ...{'methodology': _steady ? 3 : 2, 'liveContexts': 1, 'retainedOff': retainedOffOnly, 'searchSamplesPerCondition': _searchSamples, 'thumbnailSamples': modes.single == 'D' ? _photoSamples : 0},
+            'frameCount': frameCount,
+            'framesOver32ms': framesOver32ms,
             'rssBytes': ProcessInfo.currentRss,
             'peakRssBytes': ProcessInfo.maxRss,
             'countersBefore': countersBefore,
