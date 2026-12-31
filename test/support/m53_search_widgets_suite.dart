@@ -59,7 +59,8 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
     var cart = await app.cart.open();
     cart = await app.cart.add(cart.id, EntityId(fixtureId(2)));
     await app.checkout.submit(cart.id, cart.revision, const CheckoutInput());
-    await app.cart.next(cart.id);
+    final next = await app.cart.next(cart.id);
+    await app.search.favoriteSelection(next.id);
   });
   Future<void> drain(WidgetTester tester, bool Function() ready) async {
     final watch = Stopwatch()..start();
@@ -229,7 +230,7 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
             reason:
                 'Public synthetic query=${provider.query}; version=${provider.inputVersion}',
           );
-          expectSync(provider.results.first.id.value, fixtureId(1));
+          expectSync(provider.results.first.id.value, fixtureId(2));
           expectSync(provider.results.length, 16);
           for (final width in [1000.0, 320.0]) {
             tester.view.physicalSize = Size(width, 700);

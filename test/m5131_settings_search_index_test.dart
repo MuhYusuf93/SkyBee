@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasir_app/core/domain/qwerty_correction.dart';
 import 'package:kasir_app/features/settings/application/settings_search_history.dart';
 import 'package:kasir_app/features/settings/application/settings_search_index.dart';
 import 'package:kasir_app/features/settings/domain/settings_registry.dart';
@@ -63,7 +64,7 @@ void main() {
       'retore': 'backup.restore',
       'backpu': 'backup.android',
       'pemabayaran': 'payments.methods',
-      'loyalti': 'customers.loyalty',
+      'loyaltu': 'customers.loyalty',
       'biometirk': 'security.biometric',
       'MDR': 'payments.methods.mdr',
       'admin fee': 'payments.admin',
@@ -256,16 +257,81 @@ void main() {
     },
   );
 
-  test(
-    'bounded edit distance handles insertion, deletion, replacement and adjacent swaps',
-    () {
-      expect(boundedSettingsDistance('restore', 'retore', 1), 1);
-      expect(boundedSettingsDistance('restore', 'resttore', 1), 1);
-      expect(boundedSettingsDistance('restore', 'restorc', 1), 1);
-      expect(boundedSettingsDistance('restore', 'restroe', 1), 1);
-      expect(boundedSettingsDistance('restpre', 'resotre', 1), greaterThan(1));
-    },
-  );
+  test('QWERTY geometry is symmetric across all 676 pairs', () {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+    const keyboard = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    const offsets = [0.0, 0.25, 0.75];
+    for (final a in alphabet.split('')) {
+      final aRow = keyboard.indexWhere((row) => row.contains(a));
+      final aX = keyboard[aRow].indexOf(a) + offsets[aRow];
+      for (final b in alphabet.split('')) {
+        final bRow = keyboard.indexWhere((row) => row.contains(b));
+        final bX = keyboard[bRow].indexOf(b) + offsets[bRow];
+        final expected = switch ((aRow - bRow).abs()) {
+          0 => (aX - bX).abs() == 1,
+          1 => (aX - bX).abs() <= 1.25,
+          _ => false,
+        };
+        expect(qwertyNeighbors(a).contains(b), expected, reason: '$a/$b');
+        expect(isKeyboardCorrection('s${a}bun', 's${b}bun'), expected);
+      }
+    }
+    expect(
+      qwertyNeighbors('s').split(''),
+      unorderedEquals('awdxzeq'.split('')),
+    );
+    expect(qwertyNeighbors('q').split(''), unorderedEquals('was'.split('')));
+    expect(qwertyNeighbors('p').split(''), unorderedEquals('ol'.split('')));
+    expect(qwertyNeighbors('3'), isEmpty);
+    expect(qwertyNeighbors('é'), isEmpty);
+  });
+
+  test('settings one edit across real labels and aliases', () {
+    for (final query in ['retore', 'resttore', 'restorr', 'restroe']) {
+      expect(isKeyboardCorrection(query, 'restore'), isTrue, reason: query);
+      expect(search(query), contains('backup.restore'), reason: query);
+    }
+    for (final query in [
+      'restorc',
+      'restprez',
+      'restroe retore',
+      'restroe restroe',
+    ]) {
+      expect(search(query), isNot(contains('backup.restore')), reason: query);
+    }
+    expect(search('loyalti'), isNot(contains('customers.loyalty')));
+    expect(search('font szie'), contains('devices.font'));
+    expect(search('fpnt szie'), isNot(contains('devices.font')));
+    expect(search('pfh'), isNot(contains('app.danger')));
+    expect(search('resrt toko'), isNot(contains('app.danger')));
+    expect(isKeyboardCorrection('a11bc', 'a1bc'), isFalse);
+  });
+
+  test('settings length bounds and long terms allow one edit', () {
+    final original = settingsById['backup.restore']!;
+    for (final length in [4, 7, 8, 32, 33]) {
+      final target = 's${'l' * (length - 1)}';
+      final fixture = SettingsSearchIndex([
+        SettingEntry(
+          original.id,
+          original.group,
+          original.target,
+          original.label,
+          [...original.aliases, target],
+        ),
+      ]);
+      expect(
+        fixture.search('w${target.substring(1)}', (_) => true),
+        hasLength(length <= 32 ? 1 : 0),
+        reason: '$length',
+      );
+      expect(
+        fixture.search('w${target.substring(1, length - 1)}k', (_) => true),
+        isEmpty,
+        reason: 'two edits at $length',
+      );
+    }
+  });
 
   test('history validates size, privacy, ordering and corrupted values', () {
     final values = SettingsSearchHistory.decode(

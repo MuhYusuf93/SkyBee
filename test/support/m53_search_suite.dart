@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
@@ -256,6 +257,366 @@ void m53SearchSuite(DatabaseFactory factory) {
     },
   );
 
+  test('M584 bounded QWERTY matching preserves normal routes', () async {
+    await product(1, 'Sabun');
+    await product(2, 'Sabun Mandi');
+    await product(3, 'Sabun Mandi Batang');
+    await product(4, 'Kopi', barcode: '008117');
+    await product(5, 'Aqua 600 ml');
+    await product(6, 'Aqua 1000 ml');
+    await product(7, 'Alfafalfalfalfalfa');
+    await product(8, 'Alfafa Roti');
+    await product(9, 'Sabun Hias');
+    const order = ProductSearchOrder.adaptive;
+    Future<ProductSearchPage> quick(String q, {int budget = 240}) =>
+        search.page(q, order: order, typoLimit: budget);
+    for (final q in ['Sabun', 'sabu', 'bun']) {
+      expect(ids(await quick(q)), contains(fixtureId(1)), reason: q);
+      expect((await quick(q)).similarIds, isEmpty, reason: q);
+    }
+    for (final q in [
+      'Aabun',
+      'Wabun',
+      'Dabun',
+      'Xabun',
+      'Zabun',
+      'Eabun',
+      'Qabun',
+      'Sbaun',
+      'Sabbun',
+      'Sabn',
+    ]) {
+      final page = await quick(q);
+      expect(ids(page), contains(fixtureId(1)), reason: q);
+      expect(page.similarIds, contains(EntityId(fixtureId(1))), reason: q);
+    }
+    for (final q in [
+      'Jabun',
+      'Mabun',
+      'Xabn',
+      'Xqbun',
+      'Sábun',
+      'xabun xabun',
+      'xabun9',
+      'xabun mandl',
+    ]) {
+      expect(ids(await quick(q)), isNot(contains(fixtureId(1))), reason: q);
+      expect(ids(await quick(q)), isNot(contains(fixtureId(2))), reason: q);
+    }
+    expect(ids(await quick('sa')), contains(fixtureId(1)));
+    expect(ids(await quick('s')), contains(fixtureId(1)));
+    expect(ids(await quick('sá')), isNot(contains(fixtureId(1))));
+    expect(ids(await quick('xabun mandi')), contains(fixtureId(2)));
+    expect(ids(await quick('sabun sabun mandi')), contains(fixtureId(2)));
+    expect(ids(await quick('xabun nandi')), isNot(contains(fixtureId(2))));
+    expect(ids(await quick('xabun mandi', budget: 0)), isEmpty);
+    expect(ids(await quick('sm')), contains(fixtureId(2)));
+    expect(ids(await quick('smb')), contains(fixtureId(3)));
+    expect(ids(await quick('saman')), contains(fixtureId(2)));
+    expect(ids(await quick(' KPOI ')), contains(fixtureId(4)));
+    expect(ids(await quick('Kpi')), isNot(contains(fixtureId(4))));
+    expect(ids(await quick('aqau 600ml')), [fixtureId(5)]);
+    await expectLater(search.scan('008118'), throwsA(isA<AppError>()));
+    final short = await quick('ALfafa');
+    expect(ids(short), contains(fixtureId(8)));
+    for (final length in [8, 9, 18, 19]) {
+      final word = 's${'p' * (length - 2)}k';
+      await product(30 + length, word);
+      expect(
+        ids(await quick('w${word.substring(1)}')),
+        length == 19
+            ? isNot(contains(fixtureId(30 + length)))
+            : contains(fixtureId(30 + length)),
+        reason: 'typo length $length',
+      );
+    }
+    await db.transaction(
+      (sql) => sql.insert('product_aliases', {
+        'product_id': fixtureId(9),
+        'normalized_alias': 'jabun',
+      }),
+    );
+    final alias = await quick('Jabun');
+    expect(ids(alias), [fixtureId(9)]);
+    expect(alias.similarIds, isEmpty);
+    final deep = await search.deepPage(DeepSearchRequest(query: 'Xabun Mandi'));
+    expect(deep.items.map((item) => item.id.value), contains(fixtureId(2)));
+    final rejected = await search.deepPage(
+      DeepSearchRequest(query: 'Xabun Nandi'),
+    );
+    expect(rejected.items, isEmpty);
+  });
+
+  test(
+    'M584 Quick/Deep rank before LIMIT and pin the cache revision',
+    () async {
+      const order = ProductSearchOrder.adaptive;
+      await product(1, 'Sabun');
+      await product(2, 'Minyak Sania');
+      await product(3, 'Soda', stock: 0);
+      await product(4, 'Beras', barcode: 's');
+      await product(5, 'Sirup');
+      await product(6, 'Tas Biasa');
+      await fact(1, 2, 4);
+      await fact(2, 2, 3);
+      await fact(3, 3, 99);
+      await fact(4, 3, 99);
+      await fact(5, 3, 99);
+      await fact(6, 5, 20);
+      await fact(7, 1, 250, at: now.subtract(const Duration(days: 31)));
+      final request = DeepSearchRequest(query: 's');
+      Future<ProductSearchPage> quick({
+        ProductSearchCursor? after,
+        int size = 1,
+      }) => search.page(
+        's',
+        order: order,
+        pageSize: size,
+        after: after,
+        indexedFirst: true,
+        includeTypos: false,
+      );
+      final empty = await quick();
+      expect(ids(empty), [fixtureId(4)]);
+      expect(empty.isIndexedPreview, isFalse);
+      expect(empty.nextCursor?.cacheRevision, 0);
+      final emptyDeep = await search.deepPage(request, pageSize: 1);
+      expect(emptyDeep.nextCursor?.cacheRevision, 0);
+      await search.refreshPopularityWhenIdle();
+      await expectLater(quick(after: empty.nextCursor), throwsA(stale()));
+      await expectLater(
+        search.deepPage(request, after: emptyDeep.nextCursor),
+        throwsA(stale()),
+      );
+      final query = pagedProductSearchQuery(
+        's',
+        store.clock.today('Asia/Jakarta').iso,
+        order,
+        null,
+        1,
+        reserveStock: true,
+        groupMetadata: true,
+        groupAliases: true,
+        includeUnits: true,
+        rankByPopularity: true,
+      );
+      final plan = await db.read(
+        (sql) =>
+            sql.rawQuery('EXPLAIN QUERY PLAN ${query.sql}', query.arguments),
+      );
+      expect(
+        plan.any(
+          (step) =>
+              ('${step['detail']}').contains('cashier_product_popularity_1'),
+        ),
+        isTrue,
+        reason: 'JOIN by the product ID index',
+      );
+      expect(query.sql, isNot(contains('sale_transaction_items')));
+      final all = <String>[];
+      ProductSearchCursor? qCursor;
+      do {
+        final page = await quick(after: qCursor);
+        all.addAll(ids(page));
+        qCursor = page.nextCursor;
+      } while (qCursor != null);
+      expect(all, [4, 2, 5, 1, 3].map(fixtureId));
+      final deepAll = <String>[];
+      DeepCashierCursor? dCursor;
+      do {
+        final page = await search.deepPage(
+          request,
+          pageSize: 1,
+          after: dCursor,
+        );
+        deepAll.addAll(page.items.map((item) => item.id.value));
+        dCursor = page.nextCursor;
+      } while (dCursor != null);
+      expect(deepAll, all);
+      expect(ids(await search.page('sa', order: order)).first, fixtureId(1));
+      expect(ids(await search.page(' S ', order: order, pageSize: 1)), [
+        fixtureId(2),
+      ]);
+      final snapshot = await quick();
+      final deepSnapshot = await search.deepPage(request, pageSize: 1);
+      now = now.add(const Duration(seconds: 61));
+      await expectLater(quick(after: snapshot.nextCursor), throwsA(stale()));
+      await expectLater(
+        search.deepPage(request, after: deepSnapshot.nextCursor),
+        throwsA(stale()),
+      );
+      expect(ids(await quick(size: 5)), [4, 1, 5, 2, 3].map(fixtureId));
+      final group = EntityId(fixtureId(200));
+      await db.transaction((sql) async {
+        await sql.insert('product_groups', {
+          'id': group.value,
+          'name': 'Pilihan',
+        });
+        for (final id in [1, 2, 3]) {
+          await sql.update(
+            'products',
+            {
+              'product_group_id': group.value,
+              'product_group_distinction': 'Pilihan $id',
+              'product_group_distinction_key': 'pilihan $id',
+            },
+            where: 'id=?',
+            whereArgs: [fixtureId(id)],
+          );
+        }
+      });
+      await search.refreshPopularityWhenIdle();
+      final scoped = await search.deepPage(
+        DeepSearchRequest(query: 's', groupId: group, rankingHint: 'sabun'),
+      );
+      expect(
+        scoped.items.map((item) => item.id.value),
+        [2, 1, 3].map(fixtureId),
+      );
+      now = now.add(const Duration(seconds: 61));
+      await reverse(1);
+      await reverse(2);
+      await search.refreshPopularityWhenIdle();
+      expect(ids(await quick(size: 5)), [4, 5, 1, 2, 3].map(fixtureId));
+    },
+  );
+
+  test('M584 reversed pairs cannot crowd short typo candidates', () async {
+    for (var i = 1; i <= 12; i++) {
+      await product(i, 'Beras Display $i');
+      await product(i + 20, 'Gula Display $i');
+    }
+    await product(50, 'Sabun');
+    const order = ProductSearchOrder.adaptive;
+    for (final typo in ['dabun', 'sabn']) {
+      expect(ids(await search.page(typo, order: order, typoLimit: 1)), [
+        fixtureId(50),
+      ]);
+    }
+    await product(51, 'Kopi');
+    expect(ids(await search.page('kpoi', order: order)), [fixtureId(51)]);
+  });
+
+  test(
+    'M584 Quick fallback verifies one bounded page in the same lease',
+    () async {
+      await product(1, 'Sabun Batang');
+      await product(2, 'Sabun Mandi');
+      const order = ProductSearchOrder.adaptive;
+      final before = leaseCount;
+      final first = await search.page(
+        'xabun',
+        order: order,
+        includeTypos: false,
+        indexedFirst: true,
+        continueOnIndexMiss: true,
+        fallbackToTypos: true,
+        pageSize: 1,
+      );
+      expect(leaseCount - before, 1);
+      expect(first.isIndexedPreview, isFalse);
+      expect(ids(first), [fixtureId(1)]);
+      expect(first.similarIds, {EntityId(fixtureId(1))});
+      expect(first.nextCursor?.includesTypos, isTrue);
+      expect(
+        ids(await search.page('xabun', order: order, after: first.nextCursor)),
+        [fixtureId(2)],
+      );
+      await product(3, 'Xabun Produk Baru');
+      final exact = await search.page(
+        'xabun',
+        order: order,
+        includeTypos: false,
+        fallbackToTypos: true,
+      );
+      expect(ids(exact), [fixtureId(3)]);
+      expect(exact.similarIds, isEmpty);
+    },
+  );
+
+  test('M584 idle cache failure preserves read-only fallback', () async {
+    const order = ProductSearchOrder.adaptive;
+    await product(1, 'Sabun');
+    await product(2, 'Minyak Sania');
+    await fact(1, 2, 20);
+    var attempts = 0;
+    final paused = Completer<void>();
+    final entered = Completer<void>();
+    final failed = ProductSearchService(
+      db,
+      store,
+      testStage: (stage) async {
+        if (stage == 'popularity-cleared') {
+          attempts++;
+          if (attempts == 1) {
+            entered.complete();
+            await paused.future;
+            throw StateError('synthetic cache refresh failure');
+          }
+        }
+      },
+    );
+    final idle = failed.refreshPopularityWhenIdle();
+    await entered.future;
+    final foreground = failed.page('s', order: order);
+    await failed.refreshPopularityWhenIdle();
+    paused.complete();
+    await idle;
+    expect(ids(await foreground), [1, 2].map(fixtureId));
+    await failed.refreshPopularityWhenIdle();
+    expect(attempts, 1);
+    now = now.add(const Duration(seconds: 60));
+    await failed.refreshPopularityWhenIdle();
+    expect(attempts, 2);
+    expect(ids(await failed.page('s', order: order)), [2, 1].map(fixtureId));
+  });
+
+  test('M584 warehouse suggestions preserve manual catalog sort', () async {
+    final app = AppServices(db, clock: store.clock);
+    await app.management.configure('Synthetic Warehouse', '8417', '8417');
+    await app.management.unlock('8417');
+    await product(1, 'Sabun');
+    await product(2, 'Minyak Sania');
+    await product(3, 'Susu');
+    await fact(1, 3, 10);
+    await fact(2, 3, 3);
+    await app.search.refreshPopularityWhenIdle();
+    final scope = WarehouseFilter(
+      namePrefix: 's',
+      sort: WarehouseSort.name,
+      descending: false,
+    );
+    final suggestions = await app.inventory.warehousePage(
+      scope,
+      null,
+      adaptiveSearch: true,
+      suggestions: true,
+      rankLiveSuggestions: true,
+      pageSize: 1,
+    );
+    expect(suggestions.items.single.id.value, fixtureId(3));
+    expect(
+      suggestions.items.single.row,
+      isNot(contains('popularity_receipts')),
+    );
+    final list = await app.inventory.warehousePage(
+      scope,
+      null,
+      adaptiveSearch: true,
+    );
+    expect(list.items.map((item) => item.id.value), [2, 1, 3].map(fixtureId));
+    final unrelated = await app.inventory.warehousePage(
+      scope,
+      null,
+      adaptiveSearch: true,
+      suggestions: true,
+    );
+    expect(
+      unrelated.items.map((item) => item.id.value),
+      [1, 3, 2].map(fixtureId),
+    );
+  });
+
   test(
     'numeric tokens preserve punctuation, alias and typo ordering',
     () async {
@@ -376,6 +737,20 @@ void m53SearchSuite(DatabaseFactory factory) {
 
       Future<List<Map<String, Object?>>> aliases() =>
           db.read((sql) => sql.query('product_aliases'));
+      for (final rejected in ['jeminerale', 'leminral leminral']) {
+        for (var i = 0; i < 4; i++) {
+          now = now.add(const Duration(seconds: 3));
+          await learner.afterAdd(
+            rejected,
+            item,
+            generation: db.generation,
+            interaction: Object(),
+            acceptedSuggestion: true,
+          );
+        }
+        expect(learner.suggested(rejected, item), isFalse);
+      }
+      expect(await aliases(), isEmpty);
       await select(Object(), accepted: false);
       now = now.add(const Duration(seconds: 3));
       await select(Object(), accepted: false);

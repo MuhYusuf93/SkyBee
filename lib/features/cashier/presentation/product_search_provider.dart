@@ -144,6 +144,8 @@ final class ProductSearchProvider extends ChangeNotifier {
               indexedFirst: true,
               includeTypos: false,
               continueOnIndexMiss: true,
+              fallbackToTypos: true,
+              typoLimit: typoLimit,
               isCurrent: active,
             );
             CashierSearchTrace.mark('quick.index.end');
@@ -165,20 +167,12 @@ final class ProductSearchProvider extends ChangeNotifier {
               order: activeOrder,
               filter: activeFilter,
               includeTypos: false,
-              isCurrent: active,
-            );
-          }
-          CashierSearchTrace.mark('quick.full.end');
-          if (!isCurrent() || !current()) return;
-          if (page.items.isEmpty && text.trim().isNotEmpty) {
-            page = await paged.page(
-              text,
-              order: activeOrder,
-              filter: activeFilter,
+              fallbackToTypos: true,
               typoLimit: typoLimit,
               isCurrent: active,
             );
           }
+          CashierSearchTrace.mark('quick.full.end');
         } else if (paged is PagedProductSearch) {
           page = await paged.page(
             text,

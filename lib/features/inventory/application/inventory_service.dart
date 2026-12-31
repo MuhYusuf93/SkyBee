@@ -2311,6 +2311,7 @@ final class InventoryService {
     int pageSize = 50,
     bool adaptiveSearch = false,
     bool suggestions = false,
+    bool rankLiveSuggestions = false,
     int? typoLimit,
   }) => _read(
     (db) => db.transaction((dbTxn) async {
@@ -2357,6 +2358,17 @@ final class InventoryService {
         }
         cacheRevision = window['cache_revision'] as int;
       }
+      final popularSuggestions =
+          suggestions &&
+          adaptiveSearch &&
+          rankLiveSuggestions &&
+          ProductPopularityStore.ranksManualQuery(filter.rawQuery) &&
+          await ProductPopularityStore.readRevision(
+                dbTxn,
+                access.clock.milliseconds,
+                context['sale_epoch'] as int,
+              ) !=
+              0;
       final query = warehouseQuery(
         filter,
         after,
@@ -2366,6 +2378,7 @@ final class InventoryService {
         reserveStock: database.schemaVersion >= 47,
         adaptiveSearch: adaptiveSearch,
         suggestions: suggestions,
+        popularSuggestions: popularSuggestions,
         structuredSize: database.schemaVersion >= 56,
         groupMetadata: database.schemaVersion >= 58,
         groupAliases: database.schemaVersion >= 60,

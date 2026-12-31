@@ -26,6 +26,7 @@ SqlQuery warehouseQuery(
   bool reserveStock = false,
   bool adaptiveSearch = false,
   bool suggestions = false,
+  bool popularSuggestions = false,
   bool structuredSize = true,
   bool groupMetadata = false,
   bool groupAliases = false,
@@ -145,8 +146,12 @@ SqlQuery warehouseQuery(
     values.addAll([...after.sortValues, after.id.value]);
   }
   if (!selectionOnly) values.add(pageSize + 1);
+  final suggestionRanking = popularSuggestions
+      ? '''CASE WHEN search_relevance=0 THEN 0 ELSE 1 END,
+        COALESCE(stats.receipts,0) DESC,COALESCE(stats.net_quantity,0) DESC,'''
+      : '';
   final sort = suggestions
-      ? 'search_relevance,normalized_name COLLATE BINARY,id COLLATE BINARY'
+      ? '${suggestionRanking}search_relevance,p.normalized_name COLLATE BINARY,p.id COLLATE BINARY'
       : priority
       ? 'warehouse_rank ASC,created_at DESC,id COLLATE BINARY DESC'
       : columns.map((column) => '$column $direction').join(',');
@@ -166,7 +171,9 @@ SqlQuery warehouseQuery(
       ${stockRules.isEmpty ? '' : 'WHERE ${stockRules.join(' AND ')}'})
     ${shortlist == null ? '' : ', search_typos AS(${shortlist.sql})'}
     ${score == null ? '' : ', matches AS (SELECT p.*,${score.sql} AS search_relevance FROM eligible p)'}
-    SELECT * FROM ${score == null ? 'eligible' : 'matches'} ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
+    SELECT p.* FROM ${score == null ? 'eligible' : 'matches'} p
+    ${popularSuggestions ? 'LEFT JOIN cashier_product_popularity stats ON stats.product_id=p.id' : ''}
+    ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
     ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''', values);
 }
 

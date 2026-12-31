@@ -1,4 +1,5 @@
 import '../../core/domain/product_label_code.dart';
+import '../../core/domain/qwerty_correction.dart';
 import '../../core/domain/value_types.dart';
 import '../../core/domain/unit_search_terms.dart';
 import '../database/product_selection_schema.dart';
@@ -7,6 +8,7 @@ import 'query_support.dart';
 final _words = RegExp(r'[\p{L}\p{N}]+', unicode: true);
 final _digits = RegExp(r'\d');
 final _onlyDigits = RegExp(r'^\d+$');
+final _typoWord = RegExp(r'^[a-z]{4,18}$');
 final _substringTerm = RegExp(r'^[a-z]{3,}$');
 const _wordSeparators = ['/', '(', ')', '_', '+', '.', ',', '-'];
 final _numberUnit = RegExp(
@@ -44,13 +46,37 @@ final class AdaptiveProductQuery {
 
   RegExpMatch? get _measure => _numberUnit.firstMatch(phrase);
 
-  List<String> get _tokens {
+  Iterable<String> get _occurrences {
     final measure = _measure;
     final words = measure == null
         ? phrase
         : phrase.replaceRange(measure.start, measure.end, ' ');
-    return _words.allMatches(words).map((match) => match[0]!).toSet().toList();
+    return _words.allMatches(words).map((match) => match[0]!);
   }
+
+  List<String> get _tokens => _occurrences.toSet().toList();
+
+  // Normal matching still deduplicates terms. Correcting a repeated spelling
+  // would require an edit at each occurrence, which exceeds one query edit.
+  Set<String> get _correctable {
+    final candidates = <String>{};
+    final seen = <String>{};
+    for (final word in _occurrences) {
+      if (!seen.add(word)) {
+        candidates.remove(word);
+      } else if (_typoWord.hasMatch(word)) {
+        candidates.add(word);
+      }
+    }
+    return candidates;
+  }
+
+  /// Checks the typo budget before the caller runs a fallback SQL stage.
+  bool get mayCorrect =>
+      raw.length <= 200 &&
+      ProductLabelCode.productId(raw) == null &&
+      _tokens.length <= 3 &&
+      _correctable.isNotEmpty;
 
   /// Pick a bounded set within the caller's hard-filtered scope before edit
   /// verification. Exact, prefix and other strong tiers remain complete.
@@ -61,7 +87,7 @@ final class AdaptiveProductQuery {
       return null;
     }
     final tokens = _tokens;
-    final expandable = tokens.where(_mayCorrect).toList();
+    final expandable = _correctable;
     if (tokens.length > 3 || expandable.isEmpty) return null;
     SqlQuery anchors(String field) => _combine('AND', [
       for (final token in expandable) _anchorMatch(field, token),
@@ -212,7 +238,10 @@ final class AdaptiveProductQuery {
       final expanded = _unitMatch(context, structuredSize: structuredSize);
       if (expanded != null) tiers.add((expanded, 5));
     }
-    if (typo && terms.length <= 3 && terms.any(_mayCorrect)) {
+    final corrections = typo && terms.length <= 3
+        ? _correctable
+        : const <String>{};
+    if (corrections.isNotEmpty) {
       tiers.add((
         _combine('AND', [
           ?typoScope,
@@ -222,7 +251,7 @@ final class AdaptiveProductQuery {
             'p.normalized_name',
             alias,
             structuredSize: structuredSize,
-            typo: true,
+            corrections: corrections,
           ),
         ]),
         8,
@@ -312,44 +341,52 @@ final class AdaptiveProductQuery {
     String nameColumn,
     SqlQuery Function(SqlQuery) alias, {
     required bool structuredSize,
-    bool typo = false,
+    Set<String> corrections = const {},
   }) {
+    final typo = corrections.isNotEmpty;
     final directTerms =
         measure == null && !typo && terms.every(_substringTerm.hasMatch);
     SqlQuery inField(String column, {bool normalized = false}) {
       if (terms.isEmpty) return const SqlQuery('1', []);
       final field = normalized ? column : _field(column);
-      final tokens = _combine('AND', [
-        for (final token in terms)
-          if (_digits.hasMatch(token))
-            _numericToken(column, token, normalized: normalized)
-          else if (directTerms ||
-              (terms.length > 1 &&
-                  token.length >= 3 &&
-                  (!typo || !_mayCorrect(token))))
-            SqlQuery('$column GLOB ?', ['*$token*'])
-          else
-            _token(field, token, typo: typo),
-      ]);
+      SqlQuery direct(String token) {
+        if (_digits.hasMatch(token)) {
+          return _numericToken(column, token, normalized: normalized);
+        }
+        if (directTerms || (terms.length > 1 && token.length >= 3)) {
+          return SqlQuery('$column GLOB ?', ['*$token*']);
+        }
+        return _token(field, token);
+      }
+
+      final normal = {for (final token in terms) token: direct(token)};
+      if (typo && terms.length > 1) {
+        // One branch spends the full correction budget on one occurrence.
+        // Every other token must match normally in the same searchable field.
+        return _combine('OR', [
+          for (final corrected in corrections)
+            _combine('AND', [
+              for (final token in terms)
+                if (token != corrected) normal[token]!,
+              _wordCorrection(field, corrected),
+            ]),
+        ]);
+      }
+      final tokens = _combine('AND', normal.values.toList());
       if (terms.length != 1 || _digits.hasMatch(terms.single)) {
         if (directTerms || normalized) return tokens;
-        // Replacing separators with spaces cannot create a literal token.
-        // Skip field normalization on rows missing a required exact token.
-        // A fuzzy token may still match after an edit and cannot be a guard.
-        final requiredTerms = terms.where(
-          (term) => !typo || !_mayCorrect(term),
-        );
-        if (requiredTerms.isEmpty) return tokens;
-        final guard = requiredTerms
-            .map((_) => 'instr($column,?)>0')
-            .join(' AND ');
+        // Skip normalization on rows without a required literal token.
+        final guard = terms.map((_) => 'instr($column,?)>0').join(' AND ');
         return SqlQuery('CASE WHEN $guard THEN ${tokens.sql} ELSE 0 END', [
-          ...requiredTerms,
+          ...terms,
           ...tokens.arguments,
         ]);
       }
       final token = terms.single;
       final compact = "replace($field,' ','')";
+      final compactCorrection = typo
+          ? _fuzzy(compact, token, _edits(token).map((edit) => '$edit*'))
+          : const SqlQuery('0', []);
       final alternatives = _combine('OR', [
         if (!directTerms) tokens,
         if (token.length >= 3) SqlQuery('$compact GLOB ?', ['$token*']),
@@ -359,8 +396,17 @@ final class AdaptiveProductQuery {
           ]),
         if (token.length >= 5 && token.length <= 8)
           _abbreviation(field, token.substring(0, 2), token.substring(2)),
-        if (typo && _mayCorrect(token))
-          _fuzzy(compact, token, _edits(token).map((pattern) => '$pattern*')),
+        if (typo) ...[
+          _wordCorrection(field, token),
+          // Compact prefixes may span words, as in "leminral" for
+          // "Le Minerale". A single word must pass the complete word check
+          // above so an untyped suffix cannot hide a second correction.
+          SqlQuery(
+            'CASE WHEN instr($field,\' \') BETWEEN 1 AND ? '
+            'THEN ${compactCorrection.sql} ELSE 0 END',
+            [token.length - 2, ...compactCorrection.arguments],
+          ),
+        ],
       ]);
       if (!directTerms) return alternatives;
       // Replacing punctuation can split words and compacting can join them.
@@ -499,19 +545,11 @@ String _field(String column) {
   return column;
 }
 
-bool _mayCorrect(String token) =>
-    token.length >= 4 &&
-    token.length <= 18 &&
-    RegExp(r'^[a-z]+$').hasMatch(token);
+SqlQuery _token(String field, String token) =>
+    _glob("' '||$field||' '", ['* $token*', if (token.length >= 3) '*$token*']);
 
-SqlQuery _token(String field, String token, {required bool typo}) {
-  final padded = "' '||$field||' '";
-  return _combine('OR', [
-    _glob(padded, ['* $token*', if (token.length >= 3) '*$token*']),
-    if (typo && _mayCorrect(token))
-      _fuzzy(padded, token, _edits(token).map((edit) => '* $edit *')),
-  ]);
-}
+SqlQuery _wordCorrection(String field, String token) =>
+    _fuzzy("' '||$field||' '", token, _edits(token).map((edit) => '* $edit *'));
 
 /// Match numeric word boundaries directly. Normalizing each candidate first
 /// runs the same replacements for every accepted spelling of the number.
@@ -529,9 +567,7 @@ SqlQuery _numericToken(
   ]);
 }
 
-/// Three disjoint anchors give one surviving pair after a one-edit change.
-/// For short terms include the reversed pair for the transposition case.
-/// CASE avoids wildcard verification on unrelated names.
+/// Keep wildcard verification behind an anchor shared with the shortlist.
 SqlQuery _fuzzy(String field, String token, Iterable<String> patterns) {
   final verify = _glob(field, patterns.toSet());
   final gate = _anchorMatch(field, token);
@@ -541,15 +577,18 @@ SqlQuery _fuzzy(String field, String token, Iterable<String> patterns) {
   ]);
 }
 
+/// An edit leaves a forward pair except when a four-letter word swaps its
+/// middle characters. Reversing other pairs admits unrelated rows that can
+/// fill the bounded shortlist before the intended SKU.
 SqlQuery _anchorMatch(String field, String token) {
   final anchors = {
     if (token.length >= 6)
       for (final start in [0, 2, 4]) token.substring(start, start + 2)
-    else
-      for (var index = 0; index < token.length - 1; index++) ...[
+    else ...[
+      for (var index = 0; index < token.length - 1; index++)
         token.substring(index, index + 2),
-        token[index + 1] + token[index],
-      ],
+      if (token.length == 4) token[2] + token[1],
+    ],
   };
   return SqlQuery(
     "(${anchors.map((_) => 'instr($field,?)>0').join(' OR ')})",
@@ -562,7 +601,7 @@ SqlQuery _anchorMatch(String field, String token) {
 Iterable<String> _edits(String token) sync* {
   for (var i = 0; i < token.length; i++) {
     final before = token.substring(0, i), after = token.substring(i + 1);
-    yield '$before[a-z]$after';
+    yield '$before[${qwertyNeighbors(token[i])}]$after';
     yield '$before$after';
     yield '$before[a-z]${token.substring(i)}';
     if (i + 1 < token.length && token[i] != token[i + 1]) {

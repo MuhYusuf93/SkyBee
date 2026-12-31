@@ -1,10 +1,30 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../core/domain/value_types.dart';
+
 /// A complete rolling window is aggregated in SQLite. Quantity and visit count
 /// never come from the visible suggestion page or from a Dart history scan.
 final class ProductPopularityStore {
   static const windowMilliseconds = 30 * 24 * 60 * 60 * 1000;
   static const ttlMilliseconds = 60 * 1000;
+  static final _singleLetter = RegExp(r'^[a-z]$');
+
+  static bool ranksManualQuery(String text) =>
+      _singleLetter.hasMatch(normalizeName(text));
+
+  /// Only a complete window for this store's current sale epoch is usable.
+  /// Zero also binds cursors created while the cache was empty or expired.
+  static Future<int> readRevision(
+    DatabaseExecutor db,
+    int now,
+    int saleEpoch,
+  ) async {
+    final snapshot = await window(db);
+    return fresh(snapshot, now, saleEpoch)
+        ? snapshot['cache_revision'] as int
+        : 0;
+  }
+
   static const aggregateSql = '''SELECT i.product_id,
     COUNT(DISTINCT s.id) AS receipts,SUM(i.quantity) AS net_quantity
     FROM sale_transactions s JOIN sale_transaction_items i ON i.sale_transaction_id=s.id

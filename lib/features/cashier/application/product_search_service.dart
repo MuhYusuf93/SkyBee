@@ -15,6 +15,7 @@ import 'product_popularity_store.dart';
 import 'product_search_queries.dart';
 import 'search_alias_learning.dart';
 import '../../../data/repositories/product_code_resolver.dart';
+import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../core/domain/product_label_code.dart';
 import '../../catalog/domain/product_selection_filter.dart';
 import '../../../data/repositories/product_selection_queries.dart';
@@ -288,6 +289,52 @@ final class ProductSearchService implements PagedProductSearch {
         return (items: items, hasRankedHistory: hasRankedHistory);
       });
 
+  ({int at, int generation})? _lastPopularityAttempt;
+
+  /// Run at a cashier lifecycle idle tick. The coordinator reserves no place
+  /// behind busy foreground work, and one attempt per interval bounds retries.
+  /// A failed rebuild rolls back and manual ranking can continue without it.
+  Future<void> refreshPopularityWhenIdle() async {
+    final schema = database.schemaVersion;
+    if (schema < 23) return;
+    final now = store.clock.milliseconds;
+    final generation = database.generation;
+    final last = _lastPopularityAttempt;
+    if (last != null &&
+        last.generation == generation &&
+        now >= last.at &&
+        now - last.at < ProductPopularityStore.ttlMilliseconds) {
+      return;
+    }
+    try {
+      await database.tryIdle((db) async {
+        _lastPopularityAttempt = (at: now, generation: generation);
+        await db.transaction((dbTxn) async {
+          final proof = await CashierLockService.beginOn(
+            dbTxn,
+            store.cashierAccess,
+          );
+          final saleEpoch =
+              (await ProductPopularityStore.versions(dbTxn))['sale_epoch']
+                  as int;
+          final window = await ProductPopularityStore.window(dbTxn);
+          if (!ProductPopularityStore.fresh(window, now, saleEpoch)) {
+            await ProductPopularityStore.rebuild(
+              dbTxn,
+              now,
+              saleEpoch,
+              schema: schema,
+              testStage: testStage,
+            );
+          }
+          await CashierLockService.endOn(dbTxn, proof);
+        });
+      });
+    } on Object {
+      // The cache is optional. The next idle interval may try again.
+    }
+  }
+
   Future<List<CashierProduct>> _legacySuggest(String text) async {
     final query = normalizeName(text);
     if (query.isEmpty) return const [];
@@ -323,6 +370,7 @@ final class ProductSearchService implements PagedProductSearch {
     bool indexedFirst = false,
     int typoLimit = 240,
     bool continueOnIndexMiss = false,
+    bool fallbackToTypos = false,
     bool Function()? isCurrent,
   }) async {
     validatePageSize(pageSize);
@@ -344,6 +392,8 @@ final class ProductSearchService implements PagedProductSearch {
     }
 
     final adaptive = order == ProductSearchOrder.adaptive;
+    final singleLetter =
+        adaptive && ProductPopularityStore.ranksManualQuery(raw);
     final typo = after?.includesTypos ?? includeTypos;
     final expansion = after?.typoLimit ?? typoLimit;
     if (!adaptive) await checkFts5();
@@ -352,7 +402,10 @@ final class ProductSearchService implements PagedProductSearch {
       Transaction? legacyTxn,
     }) async {
       checkCurrent();
-      var indexed = indexedFirst;
+      // The indexed preview excludes later words. It cannot prove the final
+      // top-K once popularity can outrank a name prefix.
+      var indexed = indexedFirst && !singleLetter;
+      var includesTypos = typo;
       var phase = indexed
           ? 'quick.index'
           : (typo ? 'quick.typo' : 'quick.full');
@@ -370,6 +423,10 @@ final class ProductSearchService implements PagedProductSearch {
           day = store.clock.today(settings['time_zone'] as String).iso;
       final now = store.clock.milliseconds;
       final frequent = order == ProductSearchOrder.frequent;
+      final saleEpoch = versions['sale_epoch'] as int;
+      final manualRevision = singleLetter
+          ? await ProductPopularityStore.readRevision(dbTxn, now, saleEpoch)
+          : 0;
       var window = adaptive
           ? <String, Object?>{'window_from': 0, 'window_through': 0}
           : await ProductPopularityStore.window(dbTxn);
@@ -382,31 +439,30 @@ final class ProductSearchService implements PagedProductSearch {
               after.catalogueEpoch != versions['catalogue_epoch'] ||
               after.storeDay != day ||
               after.timeZone != zone ||
+              (singleLetter && after.cacheRevision != manualRevision) ||
               (frequent &&
                   (after.cacheRevision != window['cache_revision'] ||
                       !ProductPopularityStore.fresh(
                         window,
                         now,
-                        versions['sale_epoch'] as int,
+                        saleEpoch,
                       ))))) {
         throw const AppError('m3DraftChanged');
       }
       if (legacyTxn != null &&
           frequent &&
-          !ProductPopularityStore.fresh(
-            window,
-            now,
-            versions['sale_epoch'] as int,
-          )) {
+          !ProductPopularityStore.fresh(window, now, saleEpoch)) {
         window = await ProductPopularityStore.rebuild(
           legacyTxn,
           now,
-          versions['sale_epoch'] as int,
+          saleEpoch,
           schema: database.schemaVersion,
           testStage: testStage,
         );
       }
-      Future<List<Map<String, Object?>>> rankedRows() async {
+      Future<List<Map<String, Object?>>> rankedRows({
+        bool shortlistOnly = false,
+      }) async {
         checkCurrent();
         final query = pagedProductSearchQuery(
           raw,
@@ -416,8 +472,10 @@ final class ProductSearchService implements PagedProductSearch {
           pageSize,
           reserveStock: database.schemaVersion >= 47,
           filter: filter,
-          typo: typo,
+          typo: includesTypos,
+          shortlistOnly: shortlistOnly,
           indexedFirst: indexed,
+          rankByPopularity: manualRevision != 0,
           typoLimit: expansion,
           structuredSize: database.schemaVersion >= 56,
           groupMetadata: database.schemaVersion >= 58,
@@ -438,6 +496,19 @@ final class ProductSearchService implements PagedProductSearch {
         phase = typo ? 'quick.typo' : 'quick.full';
         CashierSearchTrace.mark('$phase.reuse');
         rows = await rankedRows();
+      }
+      if (adaptive &&
+          !indexed &&
+          rows.isEmpty &&
+          after == null &&
+          fallbackToTypos &&
+          !includesTypos &&
+          AdaptiveProductQuery(raw).mayCorrect) {
+        // Every strong tier already returned zero in this lease. Verify
+        // only bounded candidates without scanning the same catalogue twice.
+        includesTypos = true;
+        phase = 'quick.typo';
+        rows = await rankedRows(shortlistOnly: true);
       }
       checkCurrent();
       final results = await store.publicProductPage(
@@ -474,12 +545,14 @@ final class ProductSearchService implements PagedProductSearch {
                 query: raw,
                 filter: filter,
                 filterEpoch: filterEpoch,
-                includesTypos: typo,
+                includesTypos: includesTypos,
                 typoLimit: expansion,
                 order: order,
                 generation: database.generation,
                 catalogueEpoch: versions['catalogue_epoch'] as int,
-                cacheRevision: frequent ? window['cache_revision'] as int : 0,
+                cacheRevision: frequent
+                    ? window['cache_revision'] as int
+                    : manualRevision,
                 storeDay: day,
                 timeZone: zone,
                 codeTier: last['code_tier'] as int,

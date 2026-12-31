@@ -25,6 +25,9 @@ typedef DeepCashierCursor = ({
   int filter,
   String day,
   int eligibility,
+  int cacheRevision,
+  int receipts,
+  int quantity,
   int rank,
   int hint,
   String name,
@@ -293,12 +296,21 @@ extension DeepCashierSearch on ProductSearchService {
     final settings = await store.settings(db);
     final zone = settings['time_zone'] as String;
     final day = store.clock.today(zone).iso;
+    final cacheRevision = ProductPopularityStore.ranksManualQuery(request.query)
+        ? await ProductPopularityStore.readRevision(
+            db,
+            store.clock.milliseconds,
+            versions['sale_epoch'] as int,
+          )
+        : 0;
+    final popular = cacheRevision != 0;
     if (after != null &&
         (after.request != scope ||
             after.generation != generation ||
             after.catalogue != catalogue ||
             after.filter != filter ||
             after.day != day ||
+            after.cacheRevision != cacheRevision ||
             after.authorization != authorization)) {
       throw const AppError('m3DraftChanged');
     }
@@ -307,8 +319,16 @@ extension DeepCashierSearch on ProductSearchService {
       groupAliases: database.schemaVersion >= 60,
       unitContext: database.schemaVersion >= 68 ? UnitSearchContext.sale : null,
     );
-    const order =
-        'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
+    final orders = [
+      'eligible',
+      if (popular) ...['code_tier', '-receipts', '-net_quantity'],
+      'deep_relevance',
+      'hint',
+      'normalized_name COLLATE BINARY',
+      'id COLLATE BINARY',
+    ];
+    final order = orders.join(',');
+    final bounds = List.filled(orders.length, '?').join(',');
     Future<List<Map<String, Object?>>> readPage(SqlQuery matches) async {
       requireCurrent?.call();
       CashierSearchTrace.mark('deep.sql.start');
@@ -319,10 +339,14 @@ extension DeepCashierSearch on ProductSearchService {
             COALESCE(p.deep_hint,999) AS hint,
             CASE WHEN ${saleableProductPredicate(database.schemaVersion >= 47)}
               THEN 0 ELSE 1 END AS eligible
+            ${popular ? """, CASE WHEN p.deep_relevance=0 THEN 0 ELSE 1 END AS code_tier,
+            COALESCE(stats.receipts,0) AS receipts,
+            COALESCE(stats.net_quantity,0) AS net_quantity""" : ''}
           FROM deep_matches p
+          ${popular ? 'LEFT JOIN cashier_product_popularity stats ON stats.product_id=p.id' : ''}
         )
         SELECT * FROM deep_ordered
-        ${after == null ? '' : 'WHERE ($order)>(?,?,?,?,?)'}
+        ${after == null ? '' : 'WHERE ($order)>($bounds)'}
         ORDER BY $order LIMIT ?
       ''',
         [
@@ -331,6 +355,11 @@ extension DeepCashierSearch on ProductSearchService {
           day,
           if (after != null) ...[
             after.eligibility,
+            if (popular) ...[
+              after.rank == 0 ? 0 : 1,
+              -after.receipts,
+              -after.quantity,
+            ],
             after.rank,
             after.hint,
             after.name,
@@ -343,7 +372,7 @@ extension DeepCashierSearch on ProductSearchService {
       return rows;
     }
 
-    final indexed = query.indexedStrongMatches();
+    final indexed = popular ? null : query.indexedStrongMatches();
     final strong = indexed == null || staged != null
         ? null
         : await readPage(indexed);
@@ -383,6 +412,9 @@ extension DeepCashierSearch on ProductSearchService {
               filter: filter,
               day: day,
               eligibility: last['eligible'] as int,
+              cacheRevision: cacheRevision,
+              receipts: last['receipts'] as int? ?? 0,
+              quantity: last['net_quantity'] as int? ?? 0,
               rank: last['deep_relevance'] as int,
               hint: last['hint'] as int,
               name: last['normalized_name'] as String,

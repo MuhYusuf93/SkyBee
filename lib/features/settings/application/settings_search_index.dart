@@ -1,3 +1,4 @@
+import '../../../core/domain/qwerty_correction.dart';
 import '../../../l10n/app_localizations_en.dart';
 import '../../../l10n/app_localizations_id.dart';
 import '../../../l10n/localization.dart';
@@ -5,6 +6,7 @@ import '../domain/settings_registry.dart';
 
 const settingsQueryLimit = 80;
 const settingsResultLimit = 12;
+final _typoWord = RegExp(r'^[a-z]{3,32}$');
 final _spacesAndPunctuation = RegExp(r'[^a-z0-9]+');
 const _accents = {
   'à': 'a',
@@ -133,7 +135,8 @@ final class SettingsSearchIndex {
   ) {
     if (input.length > settingsQueryLimit) return const [];
     final query = normalizeSettingsQuery(input);
-    final tokens = query.split(' ').toSet().toList();
+    final occurrences = query.split(' ');
+    final tokens = occurrences.toSet().toList();
     if (query.isEmpty || tokens.length > 7) return const [];
     final exact = _exact[query];
     bool allowed(int id) =>
@@ -153,10 +156,18 @@ final class SettingsSearchIndex {
     }
 
     if (direct.length < 3) {
-      final fuzzy = _combine(tokens, [
-        for (final (i, token) in tokens.indexed)
-          {..._fuzzy(token, allowed), ...matches[i]},
-      ]);
+      final counts = <String, int>{};
+      for (final token in occurrences) {
+        counts.update(token, (count) => count + 1, ifAbsent: () => 1);
+      }
+      final fuzzy = _combine(
+        tokens,
+        matches,
+        corrections: [
+          for (final token in tokens)
+            if (counts[token] == 1) _fuzzy(token, allowed) else const {},
+        ],
+      );
       for (final MapEntry(key: id, value: score) in fuzzy.entries) {
         direct.putIfAbsent(id, () => 1000 + score ~/ 4);
       }
@@ -192,12 +203,26 @@ final class SettingsSearchIndex {
     return scores;
   }
 
-  Map<int, int> _combine(List<String> tokens, List<Map<int, int>> matches) {
+  Map<int, int> _combine(
+    List<String> tokens,
+    List<Map<int, int>> matches, {
+    List<Map<int, int>>? corrections,
+  }) {
     final combined = <int, int>{};
-    for (final id in {for (final match in matches) ...match.keys}) {
+    final candidates = {
+      for (final match in matches) ...match.keys,
+      if (corrections != null)
+        for (final match in corrections) ...match.keys,
+    };
+    for (final id in candidates) {
       var sum = 0;
+      var usedCorrection = false;
       for (final (i, token) in tokens.indexed) {
-        final score = matches[i][id] ?? _context[token]?[id];
+        var score = matches[i][id] ?? _context[token]?[id];
+        if (score == null && !usedCorrection) {
+          score = corrections?[i][id];
+          usedCorrection = score != null;
+        }
         if (score == null) {
           sum = 0;
           break;
@@ -211,10 +236,9 @@ final class SettingsSearchIndex {
 
   Map<int, int> _fuzzy(String token, bool Function(int) allowed) {
     final size = token.length;
-    if (size < 3 || size > 32 || !RegExp(r'^[a-z]+$').hasMatch(token)) {
+    if (!_typoWord.hasMatch(token)) {
       return const {};
     }
-    final limit = size < 8 ? 1 : 2;
     if (size == 3) {
       // The only three-character correction is an unambiguous adjacent swap.
       final swapped = {
@@ -229,49 +253,14 @@ final class SettingsSearchIndex {
     }
     final scores = <int, int>{};
     var checked = 0;
-    for (var length = size - limit; length <= size + limit; length++) {
+    for (var length = size - 1; length <= size + 1; length++) {
       for (final word in _lengths[length] ?? const <String>[]) {
         if (++checked > 520) return scores;
-        final edits = boundedSettingsDistance(token, word, limit);
-        if (edits > 0 && edits <= limit) {
-          _merge(scores, _words[word], 500 + edits * 95, allowed);
+        if (isKeyboardCorrection(token, word)) {
+          _merge(scores, _words[word], 595, allowed);
         }
       }
     }
     return scores;
   }
-}
-
-/// Bounded optimal-string-alignment distance includes adjacent transposition.
-int boundedSettingsDistance(String left, String right, int limit) {
-  if ((left.length - right.length).abs() > limit) return limit + 1;
-  var older = List<int>.filled(right.length + 1, 0);
-  var previous = List<int>.generate(right.length + 1, (index) => index);
-  var current = List<int>.filled(right.length + 1, 0);
-  for (var i = 1; i <= left.length; i++) {
-    current[0] = i;
-    var rowMinimum = i;
-    final letter = left.codeUnitAt(i - 1);
-    for (var j = 1; j <= right.length; j++) {
-      final other = right.codeUnitAt(j - 1);
-      var best = previous[j - 1] + (letter == other ? 0 : 1);
-      if (previous[j] + 1 < best) best = previous[j] + 1;
-      if (current[j - 1] + 1 < best) best = current[j - 1] + 1;
-      if (i > 1 &&
-          j > 1 &&
-          letter == right.codeUnitAt(j - 2) &&
-          left.codeUnitAt(i - 2) == other &&
-          older[j - 2] + 1 < best) {
-        best = older[j - 2] + 1;
-      }
-      current[j] = best;
-      if (best < rowMinimum) rowMinimum = best;
-    }
-    if (rowMinimum > limit) return limit + 1;
-    final row = older;
-    older = previous;
-    previous = current;
-    current = row;
-  }
-  return previous.last;
 }

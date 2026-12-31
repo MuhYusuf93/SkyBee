@@ -156,7 +156,7 @@ class _CashierBodyState extends State<_CashierBody>
     WidgetsBinding.instance.addObserver(this);
     _priceRefresh = Timer.periodic(
       const Duration(seconds: 30),
-      (_) => _refreshPricing(),
+      (_) => unawaited(_refreshPricing(warmSearch: true)),
     );
     unawaited(_preferences());
   }
@@ -165,17 +165,24 @@ class _CashierBodyState extends State<_CashierBody>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       context.read<ProductSearchProvider>().refresh();
-      _refreshPricing();
+      unawaited(_refreshPricing());
     }
   }
 
-  void _refreshPricing() {
+  Future<void> _refreshPricing({bool warmSearch = false}) async {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final cart = context.read<CartProvider>();
     if (!cart.busy &&
         cart.snapshot?.adaptive == true &&
         cart.snapshot?.completedId == null) {
-      unawaited(cart.refresh());
+      await cart.refresh();
+    }
+    if (warmSearch &&
+        mounted &&
+        (ModalRoute.of(context)?.isCurrent ?? false) &&
+        !cart.busy &&
+        !context.read<ProductSearchProvider>().schedule.busy) {
+      await context.read<AppServices>().search.refreshPopularityWhenIdle();
     }
   }
 

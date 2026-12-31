@@ -97,6 +97,7 @@ final class InventoryProvider extends ChangeNotifier {
           pageSize: 12,
           adaptiveSearch: true,
           suggestions: true,
+          rankLiveSuggestions: true,
           typoLimit: typoLimit,
         );
         if (!isCurrent()) return;

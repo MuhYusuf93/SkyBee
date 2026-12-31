@@ -203,6 +203,10 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
       return;
     } on Object catch (error) {
       if (_isCurrent(version)) {
+        if (append && error is AppError && error.message == 'm3DraftChanged') {
+          _reload(keepResults: true);
+          return;
+        }
         setState(() {
           busy = false;
           failure = safeError(error);
