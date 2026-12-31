@@ -8,6 +8,7 @@ final _words = RegExp(r'[\p{L}\p{N}]+', unicode: true);
 final _digits = RegExp(r'\d');
 final _onlyDigits = RegExp(r'^\d+$');
 final _substringTerm = RegExp(r'^[a-z]{3,}$');
+const _wordSeparators = ['/', '(', ')', '_', '+', '.', ',', '-'];
 final _numberUnit = RegExp(
   r'(^|[^\p{L}\p{N}])(\d{1,8}(?:[.,]\d{1,3})?)\s*(ons|kg|mg|ml|g|l)(?=$|[^\p{L}\p{N}])',
   unicode: true,
@@ -320,7 +321,12 @@ final class AdaptiveProductQuery {
       final field = normalized ? column : _field(column);
       final tokens = _combine('AND', [
         for (final token in terms)
-          if (directTerms)
+          if (_digits.hasMatch(token))
+            _numericToken(column, token, normalized: normalized)
+          else if (directTerms ||
+              (terms.length > 1 &&
+                  token.length >= 3 &&
+                  (!typo || !_mayCorrect(token))))
             SqlQuery('$column GLOB ?', ['*$token*'])
           else
             _token(field, token, typo: typo),
@@ -487,7 +493,7 @@ String? _formatAmount(int magnitude, int scale) {
 }
 
 String _field(String column) {
-  for (final separator in ['-', '/', '(', ')', '_', '+', '.', ',']) {
+  for (final separator in _wordSeparators) {
     column = "replace($column,'$separator',' ')";
   }
   return column;
@@ -500,17 +506,26 @@ bool _mayCorrect(String token) =>
 
 SqlQuery _token(String field, String token, {required bool typo}) {
   final padded = "' '||$field||' '";
-  if (_digits.hasMatch(token)) {
-    return _glob(padded, [
-      '* $token *',
-      if (_onlyDigits.hasMatch(token))
-        for (final unit in _unitScale.keys) '* $token$unit *',
-    ]);
-  }
   return _combine('OR', [
     _glob(padded, ['* $token*', if (token.length >= 3) '*$token*']),
     if (typo && _mayCorrect(token))
       _fuzzy(padded, token, _edits(token).map((edit) => '* $edit *')),
+  ]);
+}
+
+/// Match numeric word boundaries directly. Normalizing each candidate first
+/// runs the same replacements for every accepted spelling of the number.
+SqlQuery _numericToken(
+  String column,
+  String token, {
+  required bool normalized,
+}) {
+  // Keep the hyphen last so SQLite treats it as a literal class member.
+  final boundary = normalized ? ' ' : '[ ${_wordSeparators.join()}]';
+  return _glob("' '||$column||' '", [
+    '*$boundary$token$boundary*',
+    if (_onlyDigits.hasMatch(token))
+      for (final unit in _unitScale.keys) '*$boundary$token$unit$boundary*',
   ]);
 }
 

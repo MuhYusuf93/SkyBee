@@ -264,6 +264,10 @@ void m53SearchSuite(DatabaseFactory factory) {
       await product(2, 'Citrus-Granola / Pack (12)');
       await product(3, 'Original private label');
       await product(4, 'Citrus Granola Pack 120');
+      await product(5, 'Sabun/12ml-cerah');
+      await product(6, 'Sabun+12,cerah');
+      await product(7, 'Sabun#12#cerah');
+      await product(8, 'Sabun/12mlx-cerah');
       await db.transaction(
         (sql) => sql.insert('product_aliases', {
           'product_id': fixtureId(3),
@@ -288,6 +292,12 @@ void m53SearchSuite(DatabaseFactory factory) {
         DeepSearchRequest(query: 'Market Select 12'),
       );
       expect(deep.items.map((item) => item.id.value), [fixtureId(3)]);
+      final numeric = await search.page(
+        'sabun 12',
+        order: order,
+        includeTypos: false,
+      );
+      expect(ids(numeric), unorderedEquals([fixtureId(5), fixtureId(6)]));
       expect((await search.scan('000018')).id.value, fixtureId(1));
     },
   );
