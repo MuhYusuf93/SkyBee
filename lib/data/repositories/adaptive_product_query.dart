@@ -325,7 +325,23 @@ final class AdaptiveProductQuery {
           else
             _token(field, token, typo: typo),
       ]);
-      if (terms.length != 1 || _digits.hasMatch(terms.single)) return tokens;
+      if (terms.length != 1 || _digits.hasMatch(terms.single)) {
+        if (directTerms || normalized) return tokens;
+        // Replacing separators with spaces cannot create a literal token.
+        // Skip field normalization on rows missing a required exact token.
+        // A fuzzy token may still match after an edit and cannot be a guard.
+        final requiredTerms = terms.where(
+          (term) => !typo || !_mayCorrect(term),
+        );
+        if (requiredTerms.isEmpty) return tokens;
+        final guard = requiredTerms
+            .map((_) => 'instr($column,?)>0')
+            .join(' AND ');
+        return SqlQuery('CASE WHEN $guard THEN ${tokens.sql} ELSE 0 END', [
+          ...requiredTerms,
+          ...tokens.arguments,
+        ]);
+      }
       final token = terms.single;
       final compact = "replace($field,' ','')";
       final alternatives = _combine('OR', [

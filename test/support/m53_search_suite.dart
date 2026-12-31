@@ -257,6 +257,42 @@ void m53SearchSuite(DatabaseFactory factory) {
   );
 
   test(
+    'numeric tokens preserve punctuation, alias and typo ordering',
+    () async {
+      const order = ProductSearchOrder.adaptive;
+      await product(1, 'Orbit Citrus Granola Pack 12', barcode: '000018');
+      await product(2, 'Citrus-Granola / Pack (12)');
+      await product(3, 'Original private label');
+      await product(4, 'Citrus Granola Pack 120');
+      await db.transaction(
+        (sql) => sql.insert('product_aliases', {
+          'product_id': fixtureId(3),
+          'normalized_alias': 'market-select (12)',
+        }),
+      );
+      final partial = await search.page(
+        'Citrus Granola 12',
+        order: order,
+        includeTypos: false,
+      );
+      expect(ids(partial), [fixtureId(2), fixtureId(1)]);
+      final alias = await search.page(
+        'Market Select 12',
+        order: order,
+        includeTypos: false,
+      );
+      expect(ids(alias), [fixtureId(3)]);
+      final typo = await search.page('granloa 12', order: order);
+      expect(ids(typo).toSet(), {fixtureId(1), fixtureId(2)});
+      final deep = await search.deepPage(
+        DeepSearchRequest(query: 'Market Select 12'),
+      );
+      expect(deep.items.map((item) => item.id.value), [fixtureId(3)]);
+      expect((await search.scan('000018')).id.value, fixtureId(1));
+    },
+  );
+
+  test(
     'M58 warehouse routes apply relevance or warehouse sort and scope',
     () async {
       final app = AppServices(db);
