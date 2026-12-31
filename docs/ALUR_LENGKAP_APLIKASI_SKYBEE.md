@@ -422,6 +422,7 @@ penambahan atau penolakan. Aksi membuka Global atau Scoped tetap eksplisit.
 ~~~mermaid
 flowchart TD
   A[Ketik di Kasir atau Gudang] --> Q[Quick dan saran]
+  Q -->|Satu huruf dan cache sah| R1[Peringkat penjualan dan tie-breaker]
   A -->|Kode persis dari HID atau kamera| X[Resolusi kode pada route aktif]
   Q -->|Fokus Kasir kembali| V[Baca saran dengan kueri dan filter Kasir]
   V --> Q
@@ -441,7 +442,11 @@ flowchart TD
 
 - **Sumber kecocokan.** Nama SKU/kelompok, alias, potongan dan urutan kata,
   serta atribut ukuran yang setara (misalnya 600 ml dan 0,6 l). Penanganan
-  typo dibatasi daftar kandidat. **Apakah maksud Anda** dan **Kata yang
+  typo dibatasi daftar kandidat dan satu operasi per kueri. Token nama
+  ASCII 4–18 huruf dapat memakai satu substitusi tetangga QWERTY, satu
+  pertukaran bersebelahan atau selisih satu huruf. Dua ejaan yang sama-sama
+  perlu koreksi tetap memerlukan dua edit, termasuk pengulangan token.
+  **Apakah maksud Anda** dan **Kata yang
   mirip** menjelaskan saran; dua pilihan berhasil pada saran yang memenuhi
   syarat dalam interaksi terpisah bisa mempelajari satu alias. Konflik kode,
   alias, atau SKU alternatif aktif menghalangi pembelajaran; alias kelompok
@@ -466,7 +471,12 @@ flowchart TD
   Klien LAN memakai katalog, kode dan scope resmi host sesuai kemampuan
   yang dinegosiasikan. Lihat [LAN-03–05](#alur-lan).
 - **Urutan dan status.** Kode persis bisa tetap ditampilkan saat barang tidak
-  tersedia. Hasil biasa Kasir memprioritaskan kelayakan lalu relevansi. Label
+  tersedia. Kasir Quick dan Deep mengutamakan jumlah struk lalu jumlah
+  unit bersih untuk satu huruf manual jika cache 30 hari sah, di dalam
+  prioritas kode dan kelayakan yang berlaku. Saran Quick Gudang lokal
+  dapat memakai urutan tersebut pada kandidat yang cocok. Saat cache
+  kosong atau kedaluwarsa, ranking normal berlaku. Input dua huruf atau
+  lebih tetap memakai urutan biasa. Label
   ketersediaan bersama menerangkan stok fisik/bebas, batch dan reservasi yang
   relevan. Keranjang dan checkout memeriksa jual dengan fakta resmi melalui
   `CashierProduct.canSell()` dan validasi service. Gudang menawarkan **Urut
@@ -492,7 +502,8 @@ flowchart TD
   ketika halaman awal sudah bisa dipakai. Saat refresh stok hasil yang masih
   sesuai dapat dipertahankan sambil dibaca ulang. Respons query/filter/izin/
   generasi lama tidak menggantikan hasil aktif. Konflik cursor meminta muat
-  ulang. Pada LAN, daftar dasar dan persis bergantung host; hasil lama saat
+  ulang. Perubahan revisi cache dapat memulai lagi halaman satu huruf.
+  Pada LAN, daftar dasar dan persis bergantung host; hasil lama saat
   putus ditandai usang, dan commit penerimaan tetap di host.
 
 #### Kontrak waktu dan beban pencarian
@@ -1975,6 +1986,9 @@ sama. Hasil membuka editor atau kontrol yang berlaku dan Back kembali
 ke posisi hasil. Saat fokus dengan input kosong, tiga riwayat lokal
 terbaru tersedia. Pilih entri untuk mengisi pencarian dan melihat hasil
 yang sesuai. Hapus riwayat mengosongkan preferensi tersebut.
+Koreksi Pengaturan toko memakai satu edit QWERTY per kueri pada token
+ASCII 4–32 huruf. Untuk tiga huruf hanya pertukaran bersebelahan yang
+tidak ambigu berlaku. Entri sensitif tetap memerlukan kecocokan persis.
 Pencarian tidak membuka picker atau mengeksekusi tindakan sensitif.
 [Hierarki lengkap](M5131_ACCEPTANCE.md#fase-a--hierarki-dan-sumber-konfigurasi).
 
@@ -2703,6 +2717,8 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/loyalty/presentation/member_loyalty_screen.dart`](../lib/features/loyalty/presentation/member_loyalty_screen.dart) | [MEM-02](#alur-member) | Mode kategori, saldo, riwayat dan adjustment |
 | [`lib/features/cashier/presentation/checkout_screen.dart`](../lib/features/cashier/presentation/checkout_screen.dart) | [PAY-01–03](#alur-bayar) / [PAY-05](#alur-bayar) | `CheckoutScreen`, `_CheckoutForm`, `CheckoutPendingStatus`, `reviewCheckoutPrices` |
 | [`lib/features/cashier/presentation/checkout_provider.dart`](../lib/features/cashier/presentation/checkout_provider.dart) | [PAY-01–03](#alur-bayar) / [PAY-05](#alur-bayar) | Editor pembayaran dan pemeriksaan hasil pada draf asal |
+| [`lib/data/repositories/adaptive_product_query.dart`](../lib/data/repositories/adaptive_product_query.dart) | [SRCH-01–03](#alur-pencarian) | Matcher katalog, shortlist dan tier koreksi QWERTY |
+| [`lib/features/cashier/application/product_popularity_store.dart`](../lib/features/cashier/application/product_popularity_store.dart) | [KAS-03](#alur-kasir) / [SRCH-01–03](#alur-pencarian) | Statistik bersih jendela 30 hari, cache dan revisi ranking |
 | [`lib/features/cashier/presentation/deep_cashier_search_screen.dart`](../lib/features/cashier/presentation/deep_cashier_search_screen.dart) | [SRCH-02–03](#alur-pencarian) | `DeepCashierSearchScreen` |
 | [`lib/features/cashier/presentation/quick_cash_settings_screen.dart`](../lib/features/cashier/presentation/quick_cash_settings_screen.dart) | [CFG-03](#alur-pengaturan) | `QuickCashSettingsScreen` |
 | [`lib/features/cashier/presentation/receipt_view.dart`](../lib/features/cashier/presentation/receipt_view.dart) | [PAY-03](#alur-bayar) | `ReceiptView` |
@@ -2810,6 +2826,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/settings/presentation/low_price_settings_screen.dart`](../lib/features/settings/presentation/low_price_settings_screen.dart) | [CFG-02](#alur-pengaturan) | `LowPriceSettingsScreen` |
 | [`lib/features/settings/presentation/operational_feedback_screen.dart`](../lib/features/settings/presentation/operational_feedback_screen.dart) | [DISP-03](#alur-pengaturan) | `OperationalFeedbackScreen` |
 | [`lib/features/settings/presentation/qris_settings_screen.dart`](../lib/features/settings/presentation/qris_settings_screen.dart) | [CFG-03](#alur-pengaturan) | `QrisSettingsScreen` |
+| [`lib/features/settings/application/settings_search_index.dart`](../lib/features/settings/application/settings_search_index.dart) | [CFG-01](#alur-pengaturan) | Indeks bilingual, akses per entri dan batas satu koreksi |
 | [`lib/features/settings/presentation/settings_quick_search.dart`](../lib/features/settings/presentation/settings_quick_search.dart) | [CFG-01](#alur-pengaturan) | Pencarian Cepat dan riwayat |
 | [`lib/features/settings/presentation/settings_language_screen.dart`](../lib/features/settings/presentation/settings_language_screen.dart) | [CFG-01](#alur-pengaturan) | Akses Bahasa aplikasi |
 | [`lib/features/settings/presentation/settings_focus.dart`](../lib/features/settings/presentation/settings_focus.dart) | [CFG-01](#alur-pengaturan) | Anchor editor hasil pencarian |
@@ -2992,6 +3009,7 @@ Riwayat penerimaan dipertahankan pada laporan tiap milestone.
 
 | Bukti yang dirujuk | Batas interpretasi |
 | --- | --- |
+| [M5.8.4](M584_ADAPTIVE_SEARCH_REFINEMENT.md) | Koreksi QWERTY, satu edit total, ranking satu huruf dan revisi cache. |
 | [M5.8](M58_FINAL_ACCEPTANCE.md) dan [M5.8.1](M581_VARIANTS.md) | Cakupan kandidat, kelompok, pencarian, peringkat dan pagination. Bagian checkpoint lama pada laporan bersifat historis. |
 | [M5.9](M59_FINAL_REPORT.md) | Transfer katalog, pemilih Android, struk digital dan hasil Web. |
 | [M5.10](M510_FINAL_REPORT.md) | Mesin harga dan alokasi historis. |

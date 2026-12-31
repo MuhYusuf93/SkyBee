@@ -1,0 +1,146 @@
+[
+  {
+    "file": "baseline-profile.apk",
+    "sha256": "f959e16457cb05f3e7e290f007d2c666a1da9112a2639ceebf7fc631981c8d85",
+    "bytes": 227753812,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 93,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "74dead2c4ab62bd29ff2607e89b6ea96d47bb03a",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "initial-profile.apk",
+    "sha256": "2f8e44069f7663cc9fd49f79ec4e67486ceb0493c647143a59cec9bf4547db23",
+    "bytes": 227786580,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": null,
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "round1-profile.apk",
+    "sha256": "2f3e0598a7f4815c6430d614f8b5cc37eefd4c66368e2b2d4248500163f861da",
+    "bytes": 227786580,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": null,
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "round2-profile.apk",
+    "sha256": "8a88685f086eb2d908dde3e9d121ebdfa521cb39fc87f6bdf74aa4671046acc8",
+    "bytes": 227786580,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "3fe24844f7fec5176d7dc20a3b78a96acbd073a8",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "routes-profile.apk",
+    "sha256": "131f1bcd664543122fc3f69c737dfc1c1b0b844f73a9fd94d6bf0bcaf2e9b028",
+    "bytes": 227786580,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "3fe24844f7fec5176d7dc20a3b78a96acbd073a8",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "round3-profile.apk",
+    "sha256": "0d0b6ea9930dbe303cd9063cb719122c618d99f2a4e2aa38eeb35f784837fae2",
+    "bytes": 227786580,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "b1ad05e6d57807dfa1237901c5aba012662e0968",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "routes-v2-profile.apk",
+    "sha256": "accfeda96ff8de928c86c6694e290b8932d5351326cdb72193617ffa4aa00455",
+    "bytes": 227786580,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "b1ad05e6d57807dfa1237901c5aba012662e0968",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "ordinary-release.apk",
+    "sha256": "e0de292fd1043aecd0dfc8be048dfb0b1b834c0f4683518c6f570dbc51d21650",
+    "bytes": 124857784,
+    "package": "com.example.kasir_app",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "3fe24844f7fec5176d7dc20a3b78a96acbd073a8",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  {
+    "file": "ordinary-round3-release.apk",
+    "sha256": "6f96dfe6749a6a9604fc7f01b7ac5561bb9ad56b0d7576a6205a90efd5bbe05b",
+    "bytes": 124857784,
+    "package": "com.example.kasir_app",
+    "versionCode": 94,
+    "versionName": "0.5.17",
+    "schema": 94,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "b1ad05e6d57807dfa1237901c5aba012662e0968",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  }
+]

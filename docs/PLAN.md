@@ -1,5 +1,19 @@
 # Rencana milestone
 
+## M5.8.4 · Adaptive Search Refinement · OPEN
+
+1. Ukur baseline rilis V94 dan gunakan fixture yang sama pada tiga perangkat.
+2. Uji substitusi QWERTY dan satu edit total. Verifikasi jalur normal,
+   pembelajaran alias, filter, satuan, scope, peran dan resolver persis.
+3. Bandingkan ranking satu huruf sebelum LIMIT, cache dan cursor. Pertahankan
+   sort eksplisit Gudang dan kontrak LAN/Web.
+4. Terapkan gerbang bertingkat, maksimum tiga putaran optimasi gabungan,
+   dan penerimaan otomatis serta visual berdasarkan dampak. Lakukan satu
+   pembaruan mandiri Poco F6 setelah status CLOSED.
+
+M5.18 ditunda sampai M5.8.4 selesai dan dapat diaudit.
+[Matriks dan hasil](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
+
 ## Rekonsiliasi skema M5.13.2 · CLOSED
 
 Pertahankan skema produksi V93 untuk akses Pemilik/Gudang dan tambahkan

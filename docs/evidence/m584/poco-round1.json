@@ -1,0 +1,589 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3589,
+  "candidateSha256": "2f3e0598a7f4815c6430d614f8b5cc37eefd4c66368e2b2d4248500163f861da",
+  "priorApkSha256": "2f8e44069f7663cc9fd49f79ec4e67486ceb0493c647143a59cec9bf4547db23",
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "TotalTime": 1021,
+      "WaitTime": 1035,
+      "LaunchState": "COLD"
+    }
+  ],
+  "facts": {
+    "samples": 72,
+    "tiers": [
+      500,
+      10002
+    ]
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 180,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "corpus": [
+    {
+      "size": 500,
+      "schema": 94,
+      "empty": [
+        "Sabun",
+        "Sereal Display 101",
+        "Sereal Display 111",
+        "Sereal Display 131",
+        "Sereal Display 141"
+      ],
+      "warm": [
+        "Minyak Sania",
+        "Sabun",
+        "Sereal Display 101",
+        "Sereal Display 111",
+        "Sereal Display 131"
+      ],
+      "deep": [
+        "Minyak Sania",
+        "Sabun",
+        "Sereal Display 101",
+        "Sereal Display 111",
+        "Sereal Display 131"
+      ],
+      "positives": {
+        "sabun": 1,
+        "sabu": 1,
+        "bun": 1,
+        "aabun": 1,
+        "wabun": 1,
+        "dabun": 1,
+        "xabun": 1,
+        "zabun": 1,
+        "eabun": 1,
+        "qabun": 1,
+        "sbaun": 1,
+        "sabbun": 1,
+        "sabn": 1
+      },
+      "negatives": {
+        "jabun": 0,
+        "mabun": 0,
+        "xabn": 0,
+        "xqbun": 0
+      }
+    },
+    {
+      "size": 10002,
+      "schema": 94,
+      "empty": [
+        "Sabun",
+        "Sereal Display 10001",
+        "Sereal Display 101",
+        "Sereal Display 1011",
+        "Sereal Display 1021"
+      ],
+      "warm": [
+        "Minyak Sania",
+        "Sabun",
+        "Sereal Display 10001",
+        "Sereal Display 101",
+        "Sereal Display 1011"
+      ],
+      "deep": [
+        "Minyak Sania",
+        "Sabun",
+        "Sereal Display 10001",
+        "Sereal Display 101",
+        "Sereal Display 1011"
+      ],
+      "positives": {
+        "sabun": 1,
+        "sabu": 1,
+        "bun": 1,
+        "aabun": 1,
+        "wabun": 1,
+        "dabun": 1,
+        "xabun": 1,
+        "zabun": 1,
+        "eabun": 1,
+        "qabun": 1,
+        "sbaun": 1,
+        "sabbun": 1,
+        "sabn": 1
+      },
+      "negatives": {
+        "jabun": 0,
+        "mabun": 0,
+        "xabn": 0,
+        "xqbun": 0
+      }
+    }
+  ],
+  "integrity": [
+    {
+      "size": 500,
+      "frames": 2036,
+      "framesOver32ms": 11,
+      "peakRssBytes": 389148672
+    },
+    {
+      "size": 10002,
+      "frames": 2428,
+      "framesOver32ms": 1,
+      "peakRssBytes": 393596928
+    }
+  ],
+  "summary": [
+    {
+      "size": 500,
+      "query": "operations",
+      "scan": {
+        "n": 6,
+        "medianUs": 126371.5,
+        "p95Us": 132431,
+        "maxUs": 132431
+      },
+      "scanTimeouts": 0,
+      "scanHeld": {
+        "n": 6,
+        "medianUs": 83437.0,
+        "p95Us": 98299,
+        "maxUs": 98299
+      },
+      "commit": {
+        "n": 6,
+        "medianUs": 139327.0,
+        "p95Us": 162961,
+        "maxUs": 162961
+      },
+      "commitTimeouts": 0,
+      "commitHeld": {
+        "n": 6,
+        "medianUs": 137416.0,
+        "p95Us": 160967,
+        "maxUs": 160967
+      }
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "quick": {
+        "n": 6,
+        "medianUs": 457357.5,
+        "p95Us": 521589,
+        "maxUs": 521589
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 127882.5,
+        "p95Us": 141282,
+        "maxUs": 141282
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 124315.5,
+        "p95Us": 176162,
+        "maxUs": 176162
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 47273.0,
+        "p95Us": 60551,
+        "maxUs": 60551
+      }
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "quick": {
+        "n": 6,
+        "medianUs": 385801.0,
+        "p95Us": 415844,
+        "maxUs": 415844
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 83249.5,
+        "p95Us": 127068,
+        "maxUs": 127068
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 101208.0,
+        "p95Us": 141126,
+        "maxUs": 141126
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 107383.0,
+        "p95Us": 154068,
+        "maxUs": 154068
+      }
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "quick": {
+        "n": 6,
+        "medianUs": 399512.5,
+        "p95Us": 415133,
+        "maxUs": 415133
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 236365.5,
+        "p95Us": 270019,
+        "maxUs": 270019
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 189225.5,
+        "p95Us": 206916,
+        "maxUs": 206916
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 159735.5,
+        "p95Us": 225945,
+        "maxUs": 225945
+      }
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "quick": {
+        "n": 6,
+        "medianUs": 641416.5,
+        "p95Us": 668283,
+        "maxUs": 668283
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 324804.0,
+        "p95Us": 434946,
+        "maxUs": 434946
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 169063.5,
+        "p95Us": 178887,
+        "maxUs": 178887
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 100830.0,
+        "p95Us": 106588,
+        "maxUs": 106588
+      }
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "quick": {
+        "n": 6,
+        "medianUs": 417079.0,
+        "p95Us": 471098,
+        "maxUs": 471098
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 113703.0,
+        "p95Us": 130940,
+        "maxUs": 130940
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 102008.5,
+        "p95Us": 113712,
+        "maxUs": 113712
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 38049.5,
+        "p95Us": 49404,
+        "maxUs": 49404
+      }
+    },
+    {
+      "size": 10002,
+      "query": "operations",
+      "scan": {
+        "n": 6,
+        "medianUs": 119960.0,
+        "p95Us": 129705,
+        "maxUs": 129705
+      },
+      "scanTimeouts": 0,
+      "scanHeld": {
+        "n": 6,
+        "medianUs": 86287.5,
+        "p95Us": 133830,
+        "maxUs": 133830
+      },
+      "commit": {
+        "n": 6,
+        "medianUs": 133304.0,
+        "p95Us": 150339,
+        "maxUs": 150339
+      },
+      "commitTimeouts": 0,
+      "commitHeld": {
+        "n": 6,
+        "medianUs": 130591.0,
+        "p95Us": 146402,
+        "maxUs": 146402
+      }
+    },
+    {
+      "size": 10002,
+      "query": "s",
+      "quick": {
+        "n": 6,
+        "medianUs": 514376.0,
+        "p95Us": 532012,
+        "maxUs": 532012
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 270907.5,
+        "p95Us": 289023,
+        "maxUs": 289023
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 225174.5,
+        "p95Us": 256132,
+        "maxUs": 256132
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 136376.0,
+        "p95Us": 145656,
+        "maxUs": 145656
+      }
+    },
+    {
+      "size": 10002,
+      "query": "sa",
+      "quick": {
+        "n": 6,
+        "medianUs": 414299.5,
+        "p95Us": 431309,
+        "maxUs": 431309
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 180656.0,
+        "p95Us": 196595,
+        "maxUs": 196595
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 254142.5,
+        "p95Us": 269439,
+        "maxUs": 269439
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 271059.5,
+        "p95Us": 283030,
+        "maxUs": 283030
+      }
+    },
+    {
+      "size": 10002,
+      "query": "sabun",
+      "quick": {
+        "n": 6,
+        "medianUs": 420218.5,
+        "p95Us": 434606,
+        "maxUs": 434606
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 271729.5,
+        "p95Us": 336836,
+        "maxUs": 336836
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 510614.0,
+        "p95Us": 559768,
+        "maxUs": 559768
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 538209.5,
+        "p95Us": 568663,
+        "maxUs": 568663
+      }
+    },
+    {
+      "size": 10002,
+      "query": "xabun",
+      "quick": {
+        "n": 6,
+        "medianUs": 1242325.0,
+        "p95Us": 1254130,
+        "maxUs": 1254130
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 1021487.0,
+        "p95Us": 1051082,
+        "maxUs": 1051082
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 518848.0,
+        "p95Us": 545618,
+        "maxUs": 545618
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 449131.0,
+        "p95Us": 462299,
+        "maxUs": 462299
+      }
+    },
+    {
+      "size": 10002,
+      "query": "z",
+      "quick": {
+        "n": 6,
+        "medianUs": 499232.5,
+        "p95Us": 519234,
+        "maxUs": 519234
+      },
+      "quickTimeouts": 0,
+      "quickHeld": {
+        "n": 6,
+        "medianUs": 251237.0,
+        "p95Us": 281661,
+        "maxUs": 281661
+      },
+      "deep": {
+        "n": 6,
+        "medianUs": 165077.5,
+        "p95Us": 223567,
+        "maxUs": 223567
+      },
+      "deepTimeouts": 0,
+      "deepHeld": {
+        "n": 6,
+        "medianUs": 113762.0,
+        "p95Us": 213363,
+        "maxUs": 213363
+      }
+    }
+  ],
+  "samples": [
+    {"size":500,"query":"s","sample":0,"quickUs":443748,"quickLeases":[3,53507,30575,127552],"deepUs":168607,"deepLeases":[1,314,11015,60551]},
+    {"size":500,"query":"z","sample":0,"quickUs":389235,"quickLeases":[3,25454,10188,121738],"deepUs":68607,"deepLeases":[1,139,13908,22156]},
+    {"size":500,"query":"sa","sample":0,"quickUs":300673,"quickLeases":[5,47576,20396,73614],"deepUs":97547,"deepLeases":[2,137,6247,88227]},
+    {"size":500,"query":"xabun","sample":0,"quickUs":530109,"quickLeases":[4,27835,16008,290267],"deepUs":177397,"deepLeases":[1,11,7680,106588]},
+    {"size":500,"query":"sabun","sample":0,"quickUs":332259,"quickLeases":[6,93669,10996,270019],"deepUs":160815,"deepLeases":[1,17,7822,97449]},
+    {"size":500,"query":"operations","sample":0,"scanUs":114151,"scanLeases":[2,29,12720,72648],"commitUs":151293,"commitLeases":[1,5,799,148199]},
+    {"size":500,"query":"s","sample":1,"quickUs":412068,"quickLeases":[3,50860,25733,128213],"deepUs":105340,"deepLeases":[1,215,17513,35197]},
+    {"size":500,"query":"z","sample":1,"quickUs":405680,"quickLeases":[3,17686,9038,130940],"deepUs":81745,"deepLeases":[1,130,5245,45037]},
+    {"size":500,"query":"sa","sample":1,"quickUs":326174,"quickLeases":[3,30587,16821,84677],"deepUs":141126,"deepLeases":[3,119435,3703,154068]},
+    {"size":500,"query":"xabun","sample":1,"quickUs":668283,"quickLeases":[4,20203,27225,434946],"deepUs":171999,"deepLeases":[1,9,25484,97029]},
+    {"size":500,"query":"sabun","sample":1,"quickUs":361710,"quickLeases":[5,72289,7858,243071],"deepUs":206916,"deepLeases":[2,48248,3007,225945]},
+    {"size":500,"query":"operations","sample":1,"scanUs":105467,"scanLeases":[2,32,5522,84678],"commitUs":162961,"commitLeases":[1,5,874,160967]},
+    {"size":500,"query":"s","sample":2,"quickUs":472288,"quickLeases":[3,37106,24411,108862],"deepUs":115260,"deepLeases":[1,214,7979,42537]},
+    {"size":500,"query":"z","sample":2,"quickUs":437153,"quickLeases":[4,83890,27583,107190],"deepUs":104333,"deepLeases":[1,234,19322,29579]},
+    {"size":500,"query":"sa","sample":2,"quickUs":407260,"quickLeases":[5,41627,20253,127068],"deepUs":104596,"deepLeases":[2,139,14922,100250]},
+    {"size":500,"query":"xabun","sample":2,"quickUs":625762,"quickLeases":[5,38326,17465,326978],"deepUs":178887,"deepLeases":[1,14,7981,102973]},
+    {"size":500,"query":"sabun","sample":2,"quickUs":397379,"quickLeases":[5,111174,9895,223044],"deepUs":180281,"deepLeases":[2,21,8973,157423]},
+    {"size":500,"query":"operations","sample":2,"scanUs":129474,"scanLeases":[2,64,4963,93344],"commitUs":120414,"commitLeases":[1,6,1202,117492]},
+    {"size":500,"query":"s","sample":3,"quickUs":452344,"quickLeases":[3,44841,16317,133059],"deepUs":133371,"deepLeases":[1,157,25229,52009]},
+    {"size":500,"query":"z","sample":3,"quickUs":471098,"quickLeases":[3,15535,10808,120216],"deepUs":99977,"deepLeases":[1,113,14814,49404]},
+    {"size":500,"query":"sa","sample":3,"quickUs":414759,"quickLeases":[4,33097,20187,102819],"deepUs":97820,"deepLeases":[2,4884,4437,114516]},
+    {"size":500,"query":"xabun","sample":3,"quickUs":665579,"quickLeases":[5,47483,23670,322630],"deepUs":155969,"deepLeases":[1,12,6615,100475]},
+    {"size":500,"query":"sabun","sample":3,"quickUs":401646,"quickLeases":[5,34950,12940,229660],"deepUs":198170,"deepLeases":[2,43369,2592,213934]},
+    {"size":500,"query":"operations","sample":3,"scanUs":132431,"scanLeases":[2,77,16401,80554],"commitUs":128148,"commitLeases":[1,6,1209,125782]},
+    {"size":500,"query":"s","sample":4,"quickUs":521589,"quickLeases":[3,40485,25299,141282],"deepUs":176162,"deepLeases":[1,237,48513,36029]},
+    {"size":500,"query":"z","sample":4,"quickUs":396069,"quickLeases":[3,48948,26043,53310],"deepUs":113712,"deepLeases":[1,220,9279,49404]},
+    {"size":500,"query":"sa","sample":4,"quickUs":415844,"quickLeases":[4,38301,17926,81822],"deepUs":106644,"deepLeases":[2,10433,15093,120751]},
+    {"size":500,"query":"xabun","sample":4,"quickUs":657071,"quickLeases":[4,13999,9428,340149],"deepUs":166128,"deepLeases":[1,13,7533,101185]},
+    {"size":500,"query":"sabun","sample":4,"quickUs":415133,"quickLeases":[5,41217,21832,214470],"deepUs":175246,"deepLeases":[2,19,13276,162048]},
+    {"size":500,"query":"operations","sample":4,"scanUs":123269,"scanLeases":[2,68,6505,98299],"commitUs":143458,"commitLeases":[1,4,938,141238]},
+    {"size":500,"query":"s","sample":5,"quickUs":462371,"quickLeases":[3,62135,13091,122175],"deepUs":105370,"deepLeases":[1,117,5726,54658]},
+    {"size":500,"query":"z","sample":5,"quickUs":428478,"quickLeases":[3,30758,12807,102973],"deepUs":104040,"deepLeases":[1,159,25347,31062]},
+    {"size":500,"query":"sa","sample":5,"quickUs":364342,"quickLeases":[5,26692,17348,75053],"deepUs":85692,"deepLeases":[2,232,8297,60389]},
+    {"size":500,"query":"xabun","sample":5,"quickUs":553210,"quickLeases":[5,23156,13046,234362],"deepUs":165059,"deepLeases":[1,13,8069,92630]},
+    {"size":500,"query":"sabun","sample":5,"quickUs":405066,"quickLeases":[6,117673,16335,249770],"deepUs":206588,"deepLeases":[1,15,9285,110730]},
+    {"size":500,"query":"operations","sample":5,"scanUs":131885,"scanLeases":[2,68,5137,82196],"commitUs":135196,"commitLeases":[1,8,914,133594]},
+    {"size":10002,"query":"s","sample":0,"quickUs":517641,"quickLeases":[3,127281,8798,261472],"deepUs":248898,"deepLeases":[1,250,11287,135607]},
+    {"size":10002,"query":"z","sample":0,"quickUs":482488,"quickLeases":[4,89084,17660,236266],"deepUs":223567,"deepLeases":[2,82624,7618,165290]},
+    {"size":10002,"query":"sa","sample":0,"quickUs":409284,"quickLeases":[4,98457,15151,183664],"deepUs":257341,"deepLeases":[2,89395,2356,283030]},
+    {"size":10002,"query":"xabun","sample":0,"quickUs":1254130,"quickLeases":[5,78768,16374,1035074],"deepUs":512259,"deepLeases":[1,22,7971,445440]},
+    {"size":10002,"query":"sabun","sample":0,"quickUs":424809,"quickLeases":[6,201787,26498,280271],"deepUs":502035,"deepLeases":[2,29988,1366,509837]},
+    {"size":10002,"query":"operations","sample":0,"scanUs":91958,"scanLeases":[2,2817,1301,65740],"commitUs":148428,"commitLeases":[1,9,909,146402]},
+    {"size":10002,"query":"s","sample":1,"quickUs":511111,"quickLeases":[3,147748,11555,280343],"deepUs":256132,"deepLeases":[1,304,14478,145656]},
+    {"size":10002,"query":"z","sample":1,"quickUs":509140,"quickLeases":[4,142796,19995,281661],"deepUs":217533,"deepLeases":[2,53799,9230,213363]},
+    {"size":10002,"query":"sa","sample":1,"quickUs":415182,"quickLeases":[3,64261,5556,180862],"deepUs":244074,"deepLeases":[2,59254,2304,265173]},
+    {"size":10002,"query":"xabun","sample":1,"quickUs":1247291,"quickLeases":[4,59752,11750,1011921],"deepUs":512471,"deepLeases":[1,22,6591,450086]},
+    {"size":10002,"query":"sabun","sample":1,"quickUs":434606,"quickLeases":[6,214341,25715,262199],"deepUs":495363,"deepLeases":[2,14525,1792,528244]},
+    {"size":10002,"query":"operations","sample":1,"scanUs":112217,"scanLeases":[3,40901,7585,60241],"commitUs":135663,"commitLeases":[1,5,848,133437]},
+    {"size":10002,"query":"s","sample":2,"quickUs":472596,"quickLeases":[3,115525,6763,245310],"deepUs":195403,"deepLeases":[1,161,7019,114033]},
+    {"size":10002,"query":"z","sample":2,"quickUs":519234,"quickLeases":[4,91362,28701,275414],"deepUs":156781,"deepLeases":[1,218,6532,103957]},
+    {"size":10002,"query":"sa","sample":2,"quickUs":431309,"quickLeases":[3,70678,9756,180450],"deepUs":239833,"deepLeases":[2,49285,9072,269459]},
+    {"size":10002,"query":"xabun","sample":2,"quickUs":1220727,"quickLeases":[5,107149,22468,1051082],"deepUs":505142,"deepLeases":[1,14,7641,448176]},
+    {"size":10002,"query":"sabun","sample":2,"quickUs":415628,"quickLeases":[6,219337,9790,247973],"deepUs":492928,"deepLeases":[2,6351,1430,511066]},
+    {"size":10002,"query":"operations","sample":2,"scanUs":116005,"scanLeases":[3,28899,3159,111044],"commitUs":124179,"commitLeases":[1,4,640,122452]},
+    {"size":10002,"query":"s","sample":3,"quickUs":506459,"quickLeases":[3,100943,8961,241851],"deepUs":225071,"deepLeases":[1,221,17358,128072]},
+    {"size":10002,"query":"z","sample":3,"quickUs":497855,"quickLeases":[3,45339,8350,258739],"deepUs":173223,"deepLeases":[1,111,7930,123567]},
+    {"size":10002,"query":"sa","sample":3,"quickUs":397402,"quickLeases":[3,65680,7859,196595],"deepUs":269439,"deepLeases":[2,85638,1601,272660]},
+    {"size":10002,"query":"xabun","sample":3,"quickUs":1252340,"quickLeases":[5,85462,26646,1028854],"deepUs":525225,"deepLeases":[1,26,18570,446227]},
+    {"size":10002,"query":"sabun","sample":3,"quickUs":434377,"quickLeases":[6,305388,10811,263188],"deepUs":519193,"deepLeases":[2,32776,1550,548175]},
+    {"size":10002,"query":"operations","sample":3,"scanUs":123915,"scanLeases":[4,82778,31934,60555],"commitUs":99191,"commitLeases":[1,4,563,97788]},
+    {"size":10002,"query":"s","sample":4,"quickUs":521116,"quickLeases":[3,134895,9127,288739],"deepUs":224827,"deepLeases":[1,198,8287,137145]},
+    {"size":10002,"query":"z","sample":4,"quickUs":500610,"quickLeases":[3,34793,11809,235476],"deepUs":156680,"deepLeases":[1,212,7622,101401]},
+    {"size":10002,"query":"sa","sample":4,"quickUs":416115,"quickLeases":[3,44914,23788,157743],"deepUs":262731,"deepLeases":[2,74260,2105,274425]},
+    {"size":10002,"query":"xabun","sample":4,"quickUs":1234650,"quickLeases":[5,102479,21000,1014120],"deepUs":525410,"deepLeases":[1,13,18412,451531]},
+    {"size":10002,"query":"sabun","sample":4,"quickUs":400993,"quickLeases":[6,351332,10443,290860],"deepUs":550676,"deepLeases":[2,35446,2226,568663]},
+    {"size":10002,"query":"operations","sample":4,"scanUs":128968,"scanLeases":[5,93358,16420,106835],"commitUs":130945,"commitLeases":[1,4,827,127745]},
+    {"size":10002,"query":"s","sample":5,"quickUs":532012,"quickLeases":[3,122477,9046,289023],"deepUs":225278,"deepLeases":[1,299,7987,139205]},
+    {"size":10002,"query":"z","sample":5,"quickUs":474993,"quickLeases":[4,83943,13985,243735],"deepUs":156932,"deepLeases":[1,148,5699,99870]},
+    {"size":10002,"query":"sa","sample":5,"quickUs":413417,"quickLeases":[3,59742,7588,175659],"deepUs":250944,"deepLeases":[2,60402,2415,264130]},
+    {"size":10002,"query":"xabun","sample":5,"quickUs":1237359,"quickLeases":[5,82446,17862,1006871],"deepUs":545618,"deepLeases":[1,14,18343,462299]},
+    {"size":10002,"query":"sabun","sample":5,"quickUs":411151,"quickLeases":[6,428012,32740,336836],"deepUs":559768,"deepLeases":[2,29786,4524,563499]},
+    {"size":10002,"query":"operations","sample":5,"scanUs":129705,"scanLeases":[4,101397,8821,133830],"commitUs":150339,"commitLeases":[1,5,1045,138419]}
+  ]
+}

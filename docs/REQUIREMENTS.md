@@ -1,5 +1,15 @@
 # Matriks persyaratan
 
+## M5.8.4 · Adaptive Search Refinement · OPEN
+
+| ID | Kontrak | Verifikasi |
+| --- | --- | --- |
+| M584-A1 | QWERTY simetris, satu edit per kueri, batas produk 4–18 dan pengaturan 4–32, dengan pengecualian pertukaran tiga huruf pengaturan. | Korpus dan regresi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-A2 | Matching normal, filter, scope, alias tersimpan dan konflik pembelajaran dipertahankan. Scanner dan kode tetap persis. | Matriks fungsi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-B1 | Kasir Quick/Deep Global dan Scoped mengurutkan satu huruf dengan statistik cache 30 hari sebelum LIMIT. Kode persis, kelayakan, fallback dan cursor terjaga. | Matriks cache, paging dan kinerja di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-B2 | Saran lokal Gudang dinilai terpisah. Sort eksplisit, otorisasi serta kontrak LAN/Web tetap berlaku. | Matriks fungsi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-G | Baseline dan kandidat pada tiga perangkat, kinerja bertingkat, kepatuhan UI/UX, isolasi, preservasi dan rollout setelah CLOSED. | OPEN. [Ledger perangkat dan pemasangan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+
 ## Akses pengelolaan tanpa PIN per peran
 
 | ID | Persyaratan | Bukti |

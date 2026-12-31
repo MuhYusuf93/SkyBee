@@ -1,5 +1,12 @@
 # SkyBee Kasir
 
+**M5.8.4 · Adaptive Search Refinement · OPEN.** Kandidat Android
+`0.5.17+94 / V94` memperketat koreksi salah ketik serta memakai statistik
+30 hari untuk mengurutkan hasil Kasir pada input satu huruf. Rilis mandiri
+yang terverifikasi tetap `0.5.17+93 / V94`. M5.18 menunggu penerimaan
+M5.8.4 dan instruksi Pemilik.
+[Laporan dan gerbang](docs/M584_ADAPTIVE_SEARCH_REFINEMENT.md).
+
 **M5.13.2 · Foto produk · CLOSED.** Rilis Android `0.5.17+93 / V94`
 menggunakan foto opsional per identitas produk dengan bawaan Mati. Cadangan
 manual dapat menyertakan foto. Migrasi dari V93 mempertahankan kebijakan

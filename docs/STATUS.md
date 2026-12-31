@@ -1,5 +1,16 @@
 # Status proyek
 
+## M5.8.4 · Adaptive Search Refinement · OPEN
+
+Kandidat `0.5.17+94 / V94` menguji satu koreksi QWERTY serta pengurutan
+popularitas Kasir untuk satu huruf manual. Baseline berasal dari
+`74dead2` (`0.5.17+93 / V94`). Skema tetap V94. Pada Poco F6, p95 Quick typo
+stress turun dari 1.420,5 menjadi 931,3 ms. P95 Deep `sabun` meningkat dan p95 commit stress
+sedikit di atas target 10%. Baseline Realme C11 diulang setelah ADB pulih.
+DV8910 terhambat oleh timeout ADB sebelum pemasangan fixture.
+Pemasangan mandiri menunggu penerimaan dan M5.18 ditunda.
+[Laporan perangkat, regresi dan gerbang](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
+
 ## Perbaikan akses pengelolaan tanpa PIN per peran · SELESAI
 
 Kontrol Pemilik dan Gudang lokal sudah dipisah pada `0.5.17+92 / V93`.

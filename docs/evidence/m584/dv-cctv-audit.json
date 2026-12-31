@@ -1,0 +1,26 @@
+{
+  "serial": "192.168.0.102:5555",
+  "initial": {
+    "serial": "192.168.0.102:5555",
+    "device": "DV8947-KIX",
+    "fixtureSha256": "024b9ac75d3560b33b642aa9574b2fe61a5f4c53a088894b86d67957a8867714",
+    "cctvResumed": true,
+    "cctvProcessPresent": true,
+    "power": "mWakefulness=Awake\n  mStayOn=false"
+  },
+  "forceStopIssued": true,
+  "cases": {
+    "baseline": {
+      "device": "dv",
+      "pass": false,
+      "failure": "ADB shell/transport timeout"
+    }
+  },
+  "viewerResumedBefore": true,
+  "viewerStopped": true,
+  "error": "DV baseline runner exit 1",
+  "viewerRelaunchRequested": true,
+  "viewerRelaunchError": "TimeoutExpired",
+  "fixtureFailureStage": "before installation, run-as ls in the existing integration app",
+  "CctvStreamVerifiedAfter": false
+}

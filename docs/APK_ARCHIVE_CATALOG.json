@@ -197,6 +197,39 @@
       "cloudVerifiedAt": "2026-12-30T20:28:11.067109+00:00"
     },
     {
+      "sha256": "0d0b6ea9930dbe303cd9063cb719122c618d99f2a4e2aa38eeb35f784837fae2",
+      "size": 227786580,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/round3-profile.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": "b1ad05e6d57807dfa1237901c5aba012662e0968",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/poco-round3.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "0dcd57581e44bcc6b7cfb541fc1002c30c1c2a5f1e3e528bd85cfc1671c1d5dd",
       "size": 112475764,
       "paths": [
@@ -297,6 +330,39 @@
       ],
       "cloudObjectId": "12da14faf446e7d3224a2e97aaf6aa3de0acb39b905576796e1440ee831d9377",
       "cloudVerifiedAt": "2026-12-30T20:23:01.878099+00:00"
+    },
+    {
+      "sha256": "131f1bcd664543122fc3f69c737dfc1c1b0b844f73a9fd94d6bf0bcaf2e9b028",
+      "size": 227786580,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/routes-profile.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": "3fe24844f7fec5176d7dc20a3b78a96acbd073a8",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/poco-routes-first.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
     },
     {
       "sha256": "153f19bd3a4f458b078cc309e5a15e5c4a79185d3020f47ee8e58af49af97865",
@@ -885,6 +951,72 @@
       "evidence": [],
       "cloudObjectId": "2ebb4601ce724af578d43d663eee660b299910c425d1b5e8077f9f0a6df18e31",
       "cloudVerifiedAt": "2026-12-30T20:30:01.312044+00:00"
+    },
+    {
+      "sha256": "2f3e0598a7f4815c6430d614f8b5cc37eefd4c66368e2b2d4248500163f861da",
+      "size": 227786580,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/round1-profile.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/poco-round1.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "2f8e44069f7663cc9fd49f79ec4e67486ceb0493c647143a59cec9bf4547db23",
+      "size": 227786580,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/initial-profile.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/poco-initial.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
     },
     {
       "sha256": "310cacb5b91ea3f4e1afb49be4475a84c9de41fa04e53d444fb0d4532f4ec842",
@@ -2611,6 +2743,39 @@
       "cloudVerifiedAt": "2026-12-30T20:16:34.018988+00:00"
     },
     {
+      "sha256": "6f96dfe6749a6a9604fc7f01b7ac5561bb9ad56b0d7576a6205a90efd5bbe05b",
+      "size": 124857784,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/ordinary-round3-release.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "experimental",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": "b1ad05e6d57807dfa1237901c5aba012662e0968",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "704a416f4858117a63b70cf91a2b3ae1b7b4993b0846122c4e2fc14590489fce",
       "size": 154680394,
       "paths": [
@@ -3262,6 +3427,39 @@
       "cloudVerifiedAt": "2026-12-30T20:09:03.982195+00:00"
     },
     {
+      "sha256": "8a88685f086eb2d908dde3e9d121ebdfa521cb39fc87f6bdf74aa4671046acc8",
+      "size": 227786580,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/round2-profile.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": "3fe24844f7fec5176d7dc20a3b78a96acbd073a8",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/poco-round2.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "8c2e8181addc1ca23dcf017b29110d74cbc383ad221b800a36c212a85de819b8",
       "size": 163462772,
       "paths": [
@@ -3839,6 +4037,39 @@
       "evidence": [],
       "cloudObjectId": "abdbe80f3290c3a93ed0397112c990ea9b01fd0427186c5cc54136d0fd9efa1d",
       "cloudVerifiedAt": "2026-12-30T20:17:47.743212+00:00"
+    },
+    {
+      "sha256": "accfeda96ff8de928c86c6694e290b8932d5351326cdb72193617ffa4aa00455",
+      "size": 227786580,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/routes-v2-profile.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": "b1ad05e6d57807dfa1237901c5aba012662e0968",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/poco-routes.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
     },
     {
       "sha256": "b22eddbcc72c35c0baee265fec0cbe4cc292f9b5676afdd8f792d9a73fd9f096",
@@ -4839,6 +5070,39 @@
       "cloudVerifiedAt": "2026-12-30T20:19:47.614645+00:00"
     },
     {
+      "sha256": "e0de292fd1043aecd0dfc8be048dfb0b1b834c0f4683518c6f570dbc51d21650",
+      "size": 124857784,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/ordinary-release.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "experimental",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app",
+      "versionName": "0.5.17",
+      "versionCode": 94,
+      "schema": 94,
+      "sourceCommit": "3fe24844f7fec5176d7dc20a3b78a96acbd073a8",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "e347da254f2773f38959e2715d9af4eeb22a0380aa2bccd05247349a02816f86",
       "size": 163462772,
       "paths": [
@@ -5444,6 +5708,39 @@
       "evidence": [],
       "cloudObjectId": "f89189df9b0203bd2abe10875e062c0562a246983f9cf17bcfd43c8556a3ebce",
       "cloudVerifiedAt": "2026-12-30T20:31:11.180459+00:00"
+    },
+    {
+      "sha256": "f959e16457cb05f3e7e290f007d2c666a1da9112a2639ceebf7fc631981c8d85",
+      "size": 227753812,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/baseline-profile.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 93,
+      "schema": 94,
+      "sourceCommit": "74dead2c4ab62bd29ff2607e89b6ea96d47bb03a",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/poco-baseline.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
     },
     {
       "sha256": "f967d8d4f8a21bd6958570efe5e595067972a0d8dcfdb79728e2e663c0e8cdf9",

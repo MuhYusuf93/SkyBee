@@ -1,5 +1,28 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.8.4 · Adaptive Search Refinement
+
+- Quick dan Deep Kasir/Gudang memakai koreksi maksimum satu operasi per
+  kueri. Substitusi hanya untuk tombol QWERTY bertetangga, dengan definisi
+  tetap dan simetris. Pertukaran bersebelahan serta tambah/hilang satu
+  huruf ASCII tetap berlaku. Token produk yang dapat dikoreksi panjangnya
+  4–18. Ejaan berulang hanya dibetulkan jika koreksi total tetap satu.
+  Kecocokan normal, filter, scope, satuan, ukuran serta kode persis tetap berlaku.
+- Pencarian Cepat Pengaturan toko mempertahankan ID/EN, batas hasil,
+  ketersediaan dan akses persis ke entri sensitif. Token 4–32 menerima satu
+  operasi; token tiga huruf hanya menerima pertukaran yang tidak ambigu.
+- Satu huruf manual ASCII pada Kasir Quick/Deep mengurutkan hasil sah
+  dengan `receipts DESC` lalu `net_quantity DESC` dalam kelompok kode
+  persis dan kelayakan yang berlaku, sebelum relevansi. Statistik diambil
+  dari cache rolling 30 hari yang sah, dengan TTL 60 detik. Cache yang
+  belum siap memakai ranking normal. Cursor mengikat revisi cache dan
+  generasi basis data. Kode persis dari pemindai, input ≥2 huruf dan Favorit
+  mengikuti jalurnya masing-masing.
+- Saran Quick Gudang lokal dapat memakai ranking satu huruf setelah
+  penerimaan. Daftar Gudang dan Deep mengikuti urutan yang dipilih. LAN
+  tetap memakai kapabilitas host tanpa mengirim statistik penjualan.
+  [Cakupan dan penerimaan](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
+
 ## Akses rutin pengelolaan tanpa PIN per peran
 
 - Pengaturan Keamanan pengelolaan menyediakan pilihan terpisah untuk Pemilik
