@@ -1,0 +1,9 @@
+{
+  "device": "Poco F6",
+  "test": "portable Android restore retains both PINs and clears PIN-free entry",
+  "result": "PASS",
+  "fixtureSha256": "1951f00c681b882a7a44d2414915ea668af7368bc32b0c7e6d5e0950ae8ba19d",
+  "suiteResult": "FAIL in the two UI fixture setup cases",
+  "protectedAppFingerprintsMatch": true,
+  "priorFixtureFilesMatch": true
+}

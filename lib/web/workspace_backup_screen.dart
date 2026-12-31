@@ -39,7 +39,8 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
       _message = switch (error) {
         FormatException(message: final String code)
             when code == 'backupEmployeeHistoryInvalid' ||
-                code == 'backupAttendanceHistoryInvalid' =>
+                code == 'backupAttendanceHistoryInvalid' ||
+                code == 'storeSchemaLineageMismatch' =>
           code,
         _ => failure,
       };

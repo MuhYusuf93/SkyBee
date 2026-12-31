@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'app/kasir_app.dart';
 import 'data/database/database_coordinator.dart';
+import 'data/database/database_security_error.dart';
 import 'data/database/schema.dart';
 import 'demo/skybee_demo_seed.dart';
 import 'demo/skybee_upgrade_audit.dart';
@@ -166,9 +167,14 @@ Future<void> main() async {
       }
     }
     _show(const KasirApp());
-  } catch (_) {
+  } catch (error) {
     await database.close();
-    _show(const _StandaloneStartup('cannotOpenStorage', retry: main));
+    _show(
+      _StandaloneStartup(
+        error is DatabaseSecurityError ? error.code : 'cannotOpenStorage',
+        retry: main,
+      ),
+    );
   }
 }
 

@@ -10,10 +10,13 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
+import 'package:kasir_app/data/database/product_photo_schema.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/backup/application/backup_service.dart';
 import 'package:kasir_app/features/backup/domain/backup_mode.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/management/application/management_service.dart';
 import 'package:kasir_app/features/product_photos/application/photo_encoding.dart';
 import 'package:kasir_app/features/product_photos/application/product_photo_files.dart';
 import 'package:kasir_platform/kasir_platform.dart';
@@ -26,6 +29,8 @@ const _assetIntegrity = bool.fromEnvironment('KASIR_M5132_ASSET_INTEGRITY');
 const _recovery = String.fromEnvironment('KASIR_M5132_PHOTO_RECOVERY');
 const _handoff = String.fromEnvironment('KASIR_M5132_PHOTO_HANDOFF');
 const _restoreFault = bool.fromEnvironment('KASIR_M5132_RESTORE_FAULT');
+const _lineage = bool.fromEnvironment('KASIR_M5132_LINEAGE');
+const _warehousePin = '3072';
 final _code = List.filled(32, 'c7').join();
 
 Future<void> _expectRejected(Future<BackupInspection> Function() action) async {
@@ -103,7 +108,7 @@ Future<void> main() async {
       DatabaseCoordinator(
         factory: databaseFactory,
         databasePath: path,
-        schemaVersion: schema ?? 93,
+        schemaVersion: schema ?? Schema.version,
         encryption: EncryptedDatabase(
           path,
           keyName: keyName,
@@ -127,14 +132,40 @@ Future<void> main() async {
       });
 
   try {
-    final original = open('source', 1, schema: 92);
+    final initialVersion = _lineage ? Schema.pinFreeManagementVersion : 92;
+    final original = open('source', 1, schema: initialVersion);
     await original.management.configure('Synthetic photo store', _pin, _pin);
     await original.management.unlock(_pin);
+    if (_lineage) {
+      await original.management.reauthenticate(_pin, 'security');
+      await original.management.setTaskPattern(
+        3,
+        warehousePin: _warehousePin,
+        confirmation: _warehousePin,
+      );
+      for (final role in ManagementRole.values) {
+        await original.management.reauthenticate(
+          _pin,
+          PinFreeRoleAccess.freshPurpose,
+        );
+        await original.management.setPinFreeRoleEntry(role, true);
+      }
+    }
     final legacy = await original.inventory.create(
       ProductInput(name: 'Legacy product', sellingPrice: Rupiah(3000)),
       initialQuantity: 25,
       unitCost: CostAmount.fromRupiah(Rupiah(1000)),
     );
+    PortableBackup? officialArchive;
+    if (_lineage) {
+      await original.backupPlatform.saveSecret(BackupMode.safe.keyName, _code);
+      officialArchive = await original.backups.create();
+      _verify(
+        officialArchive.manifest.schema == Schema.pinFreeManagementVersion &&
+            !officialArchive.manifest.values.containsKey('productPhotos'),
+        'Expected official V93 archive',
+      );
+    }
     final baseline = await original.database.read(
       (db) async => (
         await DatabaseValidation.fingerprint(db, batchMetadata: true),
@@ -145,7 +176,10 @@ Future<void> main() async {
     apps.remove(original);
     final source = open('source', 1);
     await source.database.read((db) async {
-      _verify(await db.getVersion() == 93, 'Expected migration');
+      _verify(
+        await db.getVersion() == productPhotoVersion,
+        'Expected migration',
+      );
       await EncryptedDatabase.envelopeIntegrity(db);
       await DatabaseValidation.integrity(db);
       final updated = await DatabaseValidation.fingerprint(
@@ -157,6 +191,9 @@ Future<void> main() async {
       final afterTables = Map.of(updated['tables'] as Map)
         ..remove('store_settings')
         ..remove(productPhotoTable);
+      if (initialVersion < Schema.pinFreeManagementVersion) {
+        afterTables.remove('management_pin_free_entry');
+      }
       final afterSettings = Map.of((await db.query('store_settings')).single)
         ..remove('product_photos_enabled');
       _verify(
@@ -173,7 +210,64 @@ Future<void> main() async {
       (await source.settings.preferences())['product_photos_enabled'] == 0,
       'Expected default off',
     );
-    checks.add('migrationV92toV93AndDefaultOff');
+    checks.add(
+      'migrationV${initialVersion}toV${productPhotoVersion}AndDefaultOff',
+    );
+
+    if (officialArchive != null) {
+      for (final role in ManagementRole.values) {
+        _verify(
+          await source.management.allowsPinFreeRoleEntry(role),
+          'Local policy changed on upgrade',
+        );
+        await source.management.enterPinFreeRole(role);
+        await source.management.authorizeCurrent(
+          capability: ManagementCapability.inventory,
+        );
+        _verify(
+          source.management.role == role &&
+              !source.management.hasFresh(PinFreeRoleAccess.freshPurpose),
+          'Incorrect routine grant',
+        );
+      }
+      await source.management.unlock(_pin);
+      final destination = open('official-restore', 5);
+      final selection = await destination.backups.inspectBeforeSetup(
+        officialArchive.file,
+        _code,
+      );
+      try {
+        await destination.backups.restoreBeforeSetup(
+          selection,
+          confirmed: true,
+        );
+      } finally {
+        await selection.dispose();
+      }
+      for (final role in ManagementRole.values) {
+        _verify(
+          !await destination.management.allowsPinFreeRoleEntry(role),
+          'Restore imported a PIN-free grant',
+        );
+        await destination.management.unlock(
+          role == ManagementRole.owner ? _pin : _warehousePin,
+          role: role,
+        );
+        _verify(destination.management.role == role, 'Restored PIN rejected');
+      }
+      await destination.management.unlock(_pin);
+      _verify(
+        (await destination.inventory.detail(legacy)).quantity == 25 &&
+            (await destination.settings
+                    .preferences())['product_photos_enabled'] ==
+                0 &&
+            await photo(destination, legacy) == null,
+        'Official archive changed legacy facts',
+      );
+      checks.add(
+        'officialV93ArchiveRestoresBothPinsWithoutLocalPolicyOrPhotos',
+      );
+    }
 
     stage = 'asset';
     final photos = source.productPhotos!;
@@ -487,6 +581,23 @@ Future<void> main() async {
         }
       }
       await destination.management.unlock(_pin);
+      if (_lineage) {
+        for (final role in ManagementRole.values) {
+          _verify(
+            !await destination.management.allowsPinFreeRoleEntry(role),
+            'Restored local PIN-free policy',
+          );
+        }
+        await destination.management.unlock(
+          _warehousePin,
+          role: ManagementRole.warehouse,
+        );
+        _verify(
+          destination.management.role == ManagementRole.warehouse,
+          'Warehouse PIN lost',
+        );
+        await destination.management.unlock(_pin);
+      }
       if (_concurrentCheckout && index == 2) {
         _verify(
           (await destination.inventory.detail(legacy)).quantity == 25,

@@ -8,6 +8,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../core/platform/browser_tools.dart';
 import '../data/database/database_validation.dart';
+import '../data/database/database_security_error.dart';
 import '../data/database/schema.dart';
 import '../features/onboarding/data/onboarding_store.dart';
 import '../data/repositories/sqlite_reports_repository.dart';
@@ -224,7 +225,13 @@ final class WorkspaceBackup {
         await factory.writeDatabaseBytes(scratch, bytes);
         final original = await factory.openDatabase(scratch);
         try {
-          if (await original.getVersion() == 73) {
+          final sourceVersion = await original.getVersion();
+          try {
+            await Schema.verifyReleaseLineage(original, sourceVersion);
+          } on DatabaseSecurityError catch (error) {
+            throw FormatException(error.code);
+          }
+          if (sourceVersion == 73) {
             await DatabaseValidation.integrity(original);
             await FinanceValidation.validate(original);
           }
@@ -246,9 +253,12 @@ final class WorkspaceBackup {
           }
           await DatabaseValidation.integrity(staged);
           await BackupValidation.validateWeb(staged);
-          await staged.transaction(
-            (db) => retireRestoredFinanceAttempts(db, version),
-          );
+          await staged.transaction((db) async {
+            await retireRestoredFinanceAttempts(db, version);
+            if (version >= Schema.pinFreeManagementVersion) {
+              await db.delete('management_pin_free_entry');
+            }
+          });
           if (!(await SqliteReportsRepository.reconcileDatabase(
             staged,
           )).consistent) {

@@ -5,8 +5,10 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/management/application/management_service.dart';
 import 'package:kasir_app/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:kasir_app/features/settings/domain/settings_registry.dart';
@@ -24,13 +26,14 @@ Future<void> main() async {
   final factory = createDatabaseFactoryFfiWeb(
     options: SqfliteFfiWebOptions(indexedDbName: scope),
   );
-  AppServices open(String filename, {int version = 93}) => AppServices(
-    DatabaseCoordinator(
-      factory: factory,
-      databasePath: filename,
-      schemaVersion: version,
-    ),
-  );
+  AppServices open(String filename, {int version = Schema.version}) =>
+      AppServices(
+        DatabaseCoordinator(
+          factory: factory,
+          databasePath: filename,
+          schemaVersion: version,
+        ),
+      );
   var outcome = <String, Object?>{'pass': false};
   var stage = 'migration';
   try {
@@ -47,7 +50,19 @@ Future<void> main() async {
         final version = (await db.rawQuery(
           'PRAGMA user_version',
         )).single.values.single;
-        if (version != 93) throw StateError('Expected V93');
+        if (version != Schema.version) {
+          throw StateError('Expected current schema');
+        }
+        if ((await db.query('management_pin_free_entry')).isNotEmpty ||
+            (await db.query('product_photos')).isNotEmpty ||
+            (await db.query(
+                  'store_settings',
+                )).single['product_photos_enabled'] !=
+                0) {
+          throw StateError(
+            'Restored Web workspace carried local access or photo state',
+          );
+        }
       });
       final item = await restored.inventory.detail(id);
       if (item.displayName != state[1] ||
@@ -78,7 +93,9 @@ Future<void> main() async {
       outcome = {
         'pass': true,
         'adaptivePartialSearchPreserved': true,
-        'schema': 93,
+        'schema': Schema.version,
+        'sourceArchiveSchema': Schema.pinFreeManagementVersion,
+        'pinFreePolicyCleared': true,
         'legacyMigration': true,
         'legacyAndRestoredFactsMatch': true,
         'workspaceExportAndRestore': true,
@@ -119,24 +136,34 @@ Future<void> main() async {
       unitCost: CostAmount.fromRupiah(Rupiah(1000)),
     );
     await legacy.database.close();
+    final official = open(
+      'source.db',
+      version: Schema.pinFreeManagementVersion,
+    );
+    await official.management.reauthenticate(
+      '7346',
+      PinFreeRoleAccess.freshPurpose,
+    );
+    await official.management.setPinFreeRoleEntry(ManagementRole.owner, true);
+    final archive = await WorkspaceBackup(
+      factory,
+      official.management,
+      selectionKey: scope,
+    ).create(phrase);
+    await official.database.close();
     final migrated = open('source.db');
-    await migrated.management.unlock('7346');
+    await migrated.management.enterPinFreeRole(ManagementRole.owner);
     final item = await migrated.inventory.detail(id);
     if (item.displayName != 'Synthetic orange tea' || item.quantity != 6) {
       throw StateError('Legacy facts changed');
     }
     if (migrated.productPhotos != null ||
         settingsById['catalog.productPhotos']!.available((
-          schema: 93,
+          schema: Schema.version,
           web: true,
         ))) {
       throw StateError('Photo surface appeared on Web');
     }
-    final archive = await WorkspaceBackup(
-      factory,
-      migrated.management,
-      selectionKey: scope,
-    ).create(phrase);
     web.window.sessionStorage.setItem(
       'm5132-expected',
       jsonEncode([

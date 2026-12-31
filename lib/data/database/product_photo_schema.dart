@@ -1,4 +1,4 @@
-const productPhotoVersion = 93;
+const productPhotoVersion = 94;
 
 const productPhotoMigration = [
   '''ALTER TABLE store_settings ADD COLUMN product_photos_enabled

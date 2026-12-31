@@ -1,11 +1,24 @@
 # Matriks persyaratan
 
+## Akses pengelolaan tanpa PIN per peran
+
+| ID | Persyaratan | Bukti |
+|---|---|---|
+| SEC-PIN-01 | Pemilik dan Gudang lokal memiliki kontrol tersendiri. Label mengikuti pilihan tersimpan setelah PIN Pemilik dikonfirmasi. | Lulus UI ID/EN pada Poco F6. [Penerimaan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md) |
+| SEC-PIN-02 | Kelola dan gerbang masuk kembali mengikuti pilihan peran. Hak Gudang tetap terbatas dan tindakan sensitif memakai autentikasi baru. | Lulus uji akses, kunci dan masuk kembali, serta pembatasan peran. [Penerimaan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md) |
+| SEC-PIN-03 | Migrasi V93 mempertahankan data dan kredensial. Pilihan per pemasangan berawal nonaktif dan kembali nonaktif setelah restore. | Lulus restore portabel dan migrasi in-place Poco F6. [Penerimaan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md) |
+
 Arsip APK hibrida mempertahankan bukti exact-binary dan jalur pemulihan.
 Whitelist pelepasan Dropbox memerlukan round-trip byte, status online-only,
 dan pemeriksaan perlindungan. Lokasi MEGA lama tetap terwakili.
 [Kebijakan dan prosedur arsip](ARCHIVE_POLICY.md).
 
 ## M5.13.2 · Foto produk · OPEN
+
+| ID | Kontrak rekonsiliasi | Verifikasi |
+| --- | --- | --- |
+| M5132-V94 | V93 resmi mempertahankan kebijakan akses per pemasangan saat upgrade; V94 menambah foto dengan bawaan Mati. | Lulus host dan Poco F6. Realme C11 dan DV8910 belum tersedia. [Matriks rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md). |
+| M5132-RESTORE | Restore V93 resmi dan V94 mempertahankan PIN serta data bisnis, membersihkan kebijakan akses lokal dan memeriksa metadata foto. V93 eksperimental ditolak sebelum promosi. | Lulus manifest dan bentuk skema di host, restore di Chromium dan Poco F6. [Matriks rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md). |
 
 | ID | Kontrak | Bukti dan gerbang |
 | --- | --- | --- |

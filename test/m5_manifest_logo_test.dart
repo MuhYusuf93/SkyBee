@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
+import 'package:kasir_app/data/database/product_photo_schema.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/backup/domain/backup_manifest.dart';
 import 'package:kasir_app/features/printer/application/receipt_layout.dart';
 import 'package:kasir_app/features/printer/application/store_logo_service.dart';
@@ -51,15 +53,31 @@ void main() {
   test('manifest accepts supported complete portable metadata', () {
     expect(BackupManifest(manifest()).schema, 8);
   });
+  test('official V93 has no photo manifest fields', () {
+    final legacy = {...manifest(), 'schema': Schema.pinFreeManagementVersion};
+    expect(BackupManifest(legacy).includesProductPhotos, isFalse);
+    for (final photoField in [null, 'excluded', 'included']) {
+      expect(
+        () => BackupManifest({...legacy, 'productPhotos': photoField}),
+        throwsA(
+          isA<FormatException>().having(
+            (error) => error.message,
+            'code',
+            'storeSchemaLineageMismatch',
+          ),
+        ),
+      );
+    }
+  });
   test(
-    'V93 declares inclusion and requires exactly the corresponding member',
+    'V94 declares inclusion and requires exactly the corresponding member',
     () {
       final value = {
         ...manifest(),
         'format': 2,
         'codeB': 'A',
         'envelope': 'A2',
-        'schema': 93,
+        'schema': productPhotoVersion,
       };
       final files = Map<String, Object?>.from(value['files'] as Map);
       final withPhoto = {

@@ -5450,6 +5450,12 @@ abstract class AppLocalizations {
   /// **'Remove stock'**
   String get removeStock;
 
+  /// Database open or archive restore rejected because the schema objects do not match the released version.
+  ///
+  /// In en, this message translates to:
+  /// **'This database uses an incompatible SkyBee schema. The existing store data was kept.'**
+  String get storeSchemaLineageMismatch;
+
   /// User-facing Cannot open storage.
   ///
   /// In en, this message translates to:
@@ -17839,6 +17845,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use a single-role store and disable any LAN pairing or cashier lock that uses the owner PIN first.'**
   String get storeProfileLocalOwnerConflict;
+
+  /// Enable routine PIN-free entry for the Owner role.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without a PIN for Owner'**
+  String get managementOwnerStartWithoutPin;
+
+  /// Enable routine PIN-free entry for the local Warehouse role.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without a PIN for Warehouse'**
+  String get managementWarehouseStartWithoutPin;
+
+  /// Turn off routine PIN-free entry for the Owner role.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a PIN for Owner'**
+  String get managementOwnerRequirePin;
+
+  /// Turn off routine PIN-free entry for the local Warehouse role.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a PIN for Warehouse'**
+  String get managementWarehouseRequirePin;
+
+  /// Status under an enabled PIN-free management entry control.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine access is open without a PIN or fingerprint.'**
+  String get managementPinFreeActive;
+
+  /// Confirmation that explains the scope of PIN-free role entry on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can use this unlocked device can open this role. Saved PINs and fingerprint settings are kept. Enter the current owner PIN to confirm.'**
+  String get managementPinFreeConfirmation;
 
   /// No description provided for @storeProfileFirstProduct.
   ///

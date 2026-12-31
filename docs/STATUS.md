@@ -1,5 +1,13 @@
 # Status proyek
 
+## Perbaikan akses pengelolaan tanpa PIN per peran · SELESAI
+
+Kontrol Pemilik dan Gudang lokal sudah dipisah pada `0.5.17+92 / V93`.
+Uji akses, UI ID/EN, dan restore lulus pada Poco F6. Pembaruan mandiri
+in-place lulus setelah checkpoint terenkripsi. Startup Kasir, UID, integritas
+V93 dan kecocokan 263 tabel awal terverifikasi. Rincian ada pada
+[laporan perbaikan](PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md).
+
 Dropbox menjadi arsip APK utama dengan verifikasi round-trip dan
 pengembalian cache ke online-only. B01 lulus pemulihan Dropbox dan tetap
 memiliki lokasi MEGA terverifikasi. Dua puluh batch melepas 323 path
@@ -10,7 +18,14 @@ terpelihara. Bukti pengujian dan 29 worktree lulus verifikasi.
 
 ## M5.13.2 · Foto produk Android · OPEN
 
-Kandidat `0.5.17+92 / V93` menambah pengaturan Pemilik yang berawal Mati,
+Kandidat rekonsiliasi `0.5.17+93 / V94` menggabungkan foto dan hotfix PIN
+per peran di cabang `codex/m5132-product-photos`. `.skybee` Poco F6 tetap
+menggunakan rilis `0.5.17+92 / V93` resmi. E07 dan pemasangan final tetap
+OPEN. Verifikasi terarah Windows, Chromium dan Poco F6 lulus. Realme C11
+dan DV8910 belum tersedia untuk uji rekonsiliasi.
+[Status verifikasi rekonsiliasi](M5132_SCHEMA_RECONCILIATION.md).
+
+Kandidat historis `0.5.17+92 / V93 eksperimental` menambah pengaturan Pemilik yang berawal Mati,
 foto privat per barang, thumbnail opsional dan penyertaan master pada
 cadangan manual. Smoke migrasi dan pemulihan dua mode lulus pada Poco F6,
 Realme C11 dan DV8910 melalui APK integrasi terisolasi. Di Poco F6, AF

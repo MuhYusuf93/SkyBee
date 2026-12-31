@@ -82,6 +82,8 @@ final class EncryptedDatabase {
       version: Schema.version,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys=ON'),
       onUpgrade: Schema.migrate,
+      onOpen: (db) async =>
+          Schema.verifyReleaseLineage(db, await db.getVersion()),
       onDowngrade: (db, old, next) async {
         throw StateError('backupNewerSchema');
       },
@@ -118,6 +120,17 @@ final class EncryptedDatabase {
     }
     final exists = await File(path).exists();
     final plaintext = exists && await _plaintext();
+    if (plaintext) {
+      final original = await openFile(path, null, readOnly: true);
+      try {
+        await Schema.verifyReleaseLineage(
+          original,
+          await original.getVersion(),
+        );
+      } finally {
+        await original.close();
+      }
+    }
     // Never generate a replacement key for an existing encrypted database.
     // Old plaintext contains no installation encryption key, so first migration
     // may create one while preserving the source until verification succeeds.
@@ -134,9 +147,11 @@ final class EncryptedDatabase {
     if (!plaintext) {
       final db = await openFile(path, key, readOnly: true);
       try {
-        if (await db.getVersion() > Schema.version) {
+        final version = await db.getVersion();
+        if (version > Schema.version) {
           throw const DatabaseSecurityError('m5DatabaseNewerSchema');
         }
+        await Schema.verifyReleaseLineage(db, version);
         await DatabaseValidation.integrity(db);
         await envelopeIntegrity(db);
         await requireCipher(db);
@@ -200,6 +215,7 @@ final class EncryptedDatabase {
       if (version < 1 || version > Schema.version) {
         throw StateError('rotationSchemaInvalid');
       }
+      await Schema.verifyReleaseLineage(db, version);
       await DatabaseValidation.integrity(db);
       await envelopeIntegrity(db);
       final rows = await db.query(

@@ -1,0 +1,31 @@
+{
+  "device": "Poco F6",
+  "passed": true,
+  "physicalRepeat": 0,
+  "fixtureSha256": "c9c3bb436b27cb43e4b115d1a8f52f2199e0170a35c825a06b82404c92902908",
+  "fixtureVersionBefore": 92,
+  "fixtureVersionAfter": 93,
+  "fixtureUidPreserved": true,
+  "fixtureFingerprintsPreserved": 3578,
+  "protectedSkybeeVersionCode": 92,
+  "protectedSkybeeApkSha256": "f1b1ebb0e9e3592ba120c2717752e9e8c5a91e20db0321bbf495fe5098c3ec7d",
+  "protectedApkVersionsHashesAndUidsUnchanged": true,
+  "protectedOrdinaryFiles": 6,
+  "protectedSkybeeFiles": 178,
+  "protectedFileFingerprintsMatch": true,
+  "existingSkybeeRelaunched": true,
+  "checks": [
+    "migrationV93toV94AndDefaultOff",
+    "officialV93ArchiveRestoresBothPinsWithoutLocalPolicyOrPhotos",
+    "staleEditKeepsPriorPhoto",
+    "safeAndSimpleSnapshots",
+    "photoBackupDiskBudgetPreservesMaster",
+    "wrongCodeAndTruncatedArchiveRejected",
+    "lazyThumbnailAfterRestoreSafe",
+    "lazyThumbnailAfterRestoreSimple",
+    "portableRestoreWithIndependentKeysAndCheckout",
+    "invalidIncludedMasterRejectedAndBusinessOnlyBackupSucceeds",
+    "missingPhotoPlaceholderAndCheckout"
+  ],
+  "elapsedMs": 219775
+}

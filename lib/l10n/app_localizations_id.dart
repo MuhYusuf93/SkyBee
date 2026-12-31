@@ -2936,6 +2936,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get removeStock => 'Pengeluaran stok';
 
   @override
+  String get storeSchemaLineageMismatch =>
+      'Basis data ini memakai skema SkyBee yang tidak kompatibel. Data toko yang ada tetap tersimpan.';
+
+  @override
   String get cannotOpenStorage => 'Penyimpanan gagal dibuka.';
 
   @override
@@ -9924,6 +9928,26 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storeProfileLocalOwnerConflict =>
       'Gunakan toko satu peran, lalu nonaktifkan pairing LAN atau kunci kasir yang memakai PIN pemilik terlebih dahulu.';
+
+  @override
+  String get managementOwnerStartWithoutPin => 'Mulai tanpa PIN Pemilik';
+
+  @override
+  String get managementWarehouseStartWithoutPin => 'Mulai tanpa PIN Gudang';
+
+  @override
+  String get managementOwnerRequirePin => 'Wajibkan PIN Pemilik';
+
+  @override
+  String get managementWarehouseRequirePin => 'Wajibkan PIN Gudang';
+
+  @override
+  String get managementPinFreeActive =>
+      'Akses rutin terbuka tanpa PIN atau sidik jari.';
+
+  @override
+  String get managementPinFreeConfirmation =>
+      'Siapa pun yang bisa memakai perangkat terbuka ini dapat membuka peran tersebut. PIN tersimpan dan pengaturan sidik jari tetap berlaku. Masukkan PIN Pemilik saat ini untuk mengonfirmasi.';
 
   @override
   String get storeProfileFirstProduct => 'Tambah barang pertama';

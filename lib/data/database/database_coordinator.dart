@@ -236,6 +236,8 @@ final class DatabaseCoordinator {
       },
       onCreate: (db, version) => Schema.migrate(db, 0, version),
       onUpgrade: Schema.migrate,
+      onOpen: (db) async =>
+          Schema.verifyReleaseLineage(db, await db.getVersion()),
       onDowngrade: (db, oldVersion, newVersion) async {
         throw StateError('Downgrade skema ditolak agar data tetap aman.');
       },

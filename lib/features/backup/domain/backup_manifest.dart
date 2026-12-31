@@ -2,6 +2,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../../core/money/money.dart';
 import 'backup_mode.dart';
 import '../../../data/database/product_photo_schema.dart';
+import '../../../data/database/schema.dart';
 
 /// Versioned portable metadata contains checksums and provenance, never device
 /// keys, recovery material, Google credentials or customer names.
@@ -51,7 +52,12 @@ final class BackupManifest {
     }
     final files = values['files'] as Map;
     final photos = values['productPhotos'];
-    final supportsPhotos = (values['schema'] as int) >= productPhotoVersion;
+    final supportsPhotos = schema >= productPhotoVersion;
+    if (schema == Schema.pinFreeManagementVersion &&
+        (values.containsKey('productPhotos') ||
+            files.containsKey('photos.bin'))) {
+      throw const FormatException('storeSchemaLineageMismatch');
+    }
     if (!files.containsKey('database.db') ||
         files.keys.any(
           (name) => !['database.db', 'logo.png', 'photos.bin'].contains(name),

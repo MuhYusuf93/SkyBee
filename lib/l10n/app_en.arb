@@ -1179,6 +1179,10 @@
   "@removeStock": {
     "description": "User-facing Remove stock"
   },
+  "storeSchemaLineageMismatch": "This database uses an incompatible SkyBee schema. The existing store data was kept.",
+  "@storeSchemaLineageMismatch": {
+    "description": "Database open or archive restore rejected because the schema objects do not match the released version."
+  },
   "cannotOpenStorage": "Cannot open storage.",
   "standaloneRecoveryVerification": "The backup is ready. Waiting for the recovery copy to be verified.",
   "@standaloneRecoveryVerification": {"description": "Status penyerahan toko saat verifikasi cadangan masih menunggu."},
@@ -9085,6 +9089,30 @@
   "storeProfileSimulationHelp": "Practice with sample products. Changes stay on this screen.",
   "storeProfileSimulationSales": "Practice transactions",
   "storeProfileLocalOwnerConflict": "Use a single-role store and disable any LAN pairing or cashier lock that uses the owner PIN first.",
+  "managementOwnerStartWithoutPin": "Start without a PIN for Owner",
+  "@managementOwnerStartWithoutPin": {
+    "description": "Enable routine PIN-free entry for the Owner role."
+  },
+  "managementWarehouseStartWithoutPin": "Start without a PIN for Warehouse",
+  "@managementWarehouseStartWithoutPin": {
+    "description": "Enable routine PIN-free entry for the local Warehouse role."
+  },
+  "managementOwnerRequirePin": "Require a PIN for Owner",
+  "@managementOwnerRequirePin": {
+    "description": "Turn off routine PIN-free entry for the Owner role."
+  },
+  "managementWarehouseRequirePin": "Require a PIN for Warehouse",
+  "@managementWarehouseRequirePin": {
+    "description": "Turn off routine PIN-free entry for the local Warehouse role."
+  },
+  "managementPinFreeActive": "Routine access is open without a PIN or fingerprint.",
+  "@managementPinFreeActive": {
+    "description": "Status under an enabled PIN-free management entry control."
+  },
+  "managementPinFreeConfirmation": "Anyone who can use this unlocked device can open this role. Saved PINs and fingerprint settings are kept. Enter the current owner PIN to confirm.",
+  "@managementPinFreeConfirmation": {
+    "description": "Confirmation that explains the scope of PIN-free role entry on this device."
+  },
   "storeProfileFirstProduct": "Add your first product",
   "storeProfileFirstSale": "Complete your first sale at the cashier",
   "storeProfileDismissGuide": "Dismiss guide",

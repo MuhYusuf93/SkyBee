@@ -62,6 +62,8 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
             'm572BackupCodeInvalid',
           FormatException(message: 'backupEmployeeHistoryInvalid') =>
             'backupEmployeeHistoryInvalid',
+          FormatException(message: 'storeSchemaLineageMismatch') =>
+            'storeSchemaLineageMismatch',
           FormatException(message: 'backupAttendanceHistoryInvalid') =>
             'backupAttendanceHistoryInvalid',
           _ => 'archiveCannotBeValidated',

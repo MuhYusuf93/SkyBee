@@ -500,7 +500,9 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await tester.tap(locked.hitTestable());
       await drain(tester, () => find.byType(PinScreen).evaluate().isNotEmpty);
       await enterPin(tester, pinEditor, '7777');
-      final configured = find.text(tr(settings, 'storeProfileUseWithoutPin'));
+      final configured = find.text(
+        tr(settings, 'managementOwnerStartWithoutPin'),
+      );
       await drain(tester, () => configured.evaluate().isNotEmpty);
       expectSync(enroll, findsNothing);
       expectSync(find.byType(SecuritySettingsScreen), findsOneWidget);

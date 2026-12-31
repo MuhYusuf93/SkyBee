@@ -24,6 +24,7 @@ final class DatabaseValidation {
     if (version < 1 || version > Schema.version) {
       throw StateError('databaseVersionUnsupported');
     }
+    await Schema.verifyReleaseLineage(db, version);
   }
 
   static String identifier(String value) => '"${value.replaceAll('"', '""')}"';

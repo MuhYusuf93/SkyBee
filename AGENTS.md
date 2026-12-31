@@ -8,6 +8,7 @@
 
 ## Acuan dan tahap aktif
 
+- Sebelum menaikkan versi aplikasi/skema atau membuat hotfix, periksa `main` terkini, kandidat OPEN yang relevan dan nomor yang sudah dipakai atau dicadangkan. Migrasi yang sudah dirilis bersifat tetap. Pindahkan benturan kandidat yang belum dirilis ke nomor bebas berikutnya, lalu uji dari skema produksi yang benar-benar diterbitkan. Catat asal skema, versi build dan SHA-256 artefak.
 - Baca `docs/SPEC.md`, `docs/PLAN.md`, dan `docs/STATUS.md` sebelum bekerja. Spesifikasi berisi kebutuhan akhir; instruksi pengguna menentukan tahap aktif.
 - Saat melanjutkan sesi, baca ulang status dan bagian spesifikasi yang relevan. Jangan bergantung pada ringkasan chat saja.
 - Kerjakan tahap yang diminta sampai implementasi dan pemeriksaannya selesai. Jangan otomatis memperluas tugas ke tahap lain. Jangan berhenti pada rencana jika tugas meminta implementasi.
@@ -67,6 +68,7 @@
 
 ## Perangkat uji wajib
 
+- Untuk instruksi berikutnya, jika Realme C11 atau DV8910 sudah terhubung dan terotorisasi melalui ADB saat fixture siap, langsung jalankan uji perangkat yang relevan pada setiap perangkat yang terhubung. Terapkan juga ketika Poco F6 menjadi target pemasangan atau uji utama.
 - Perangkat fisik yang ditetapkan Pemilik adalah **DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11**, **Realme C11**, dan **Poco F6**. Untuk setiap instruksi yang mengubah aplikasi, jalankan pengujian relevan secara otomatis pada ketiganya tanpa menunggu instruksi uji terpisah. Ketiganya memberikan cakupan yang saling melengkapi, sehingga bukti dari satu perangkat tidak menggantikan bukti dari perangkat lain. Perubahan dokumentasi yang tidak memengaruhi perilaku aplikasi tidak memerlukan uji perangkat fisik.
 - Anggap ketiga perangkat tersedia kecuali Pemilik menyatakan sebaliknya. Saat fixture siap, periksa koneksi perangkat untuk pengujian. Jika perangkat tidak terdeteksi, offline, belum terotorisasi, terputus, atau menjadi tidak tersedia saat uji, beri tahu Pemilik dan minta bantuan yang diperlukan. Jangan melakukan polling atau koneksi ulang berulang kali tanpa tujuan. Lanjutkan implementasi dan pengujian independen sambil menunggu tanggapan jika memungkinkan. Keluarkan perangkat dari matriks wajib atau tunda pengujiannya hanya dengan persetujuan eksplisit Pemilik.
 - Laporkan hasil aktual secara terpisah untuk DV8910, Realme C11, dan Poco F6. Sebutkan uji yang dijalankan, hasilnya, hambatan, dan penundaan atau pengecualian yang disetujui Pemilik.

@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "adaptivePartialSearchPreserved": true,
+  "schema": 94,
+  "sourceArchiveSchema": 93,
+  "pinFreePolicyCleared": true,
+  "legacyMigration": true,
+  "legacyAndRestoredFactsMatch": true,
+  "workspaceExportAndRestore": true,
+  "webPhotoSurfaceAbsent": true,
+  "archiveBytes": 7471168,
+  "webFixtureJsSha256": "94818a56313fc3ea6ccf5edcef29477227a03c0c77cb61232ce0e12ebad16a9a"
+}

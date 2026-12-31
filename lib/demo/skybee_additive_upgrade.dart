@@ -45,6 +45,7 @@ final class SkybeeAdditiveUpgrade {
               !_supported(version)) {
             throw StateError('skybeeAdditiveVersionUnsupported');
           }
+          await Schema.verifyReleaseLineage(original, version);
           final currentProof = await report.exists();
           final proof = currentProof ? report : previousReport;
           if (proof != null && await proof.exists()) {

@@ -1,8 +1,14 @@
 # Penerimaan M5.13.2 · Foto produk Android · OPEN
 
-Kandidat `0.5.17+92 / V93` berasal dari `main`
+Kandidat rekonsiliasi `0.5.17+93 / V94` memuat hotfix akses pengelolaan per
+peran. [Laporan rekonsiliasi dan hasil terbaru](M5132_SCHEMA_RECONCILIATION.md).
+
+## Bukti kandidat foto historis
+
+Kandidat foto historis `0.5.17+92 / V93 eksperimental` berasal dari `main`
 `e597738b8e039cfa9a5125b0239135477f1049c1` (`0.5.17+91 / V92`).
-Pekerjaan berada pada cabang `codex/m5132-product-photos`. Produk Android
+Hasil di bawah ini terikat ke commit dan APK asal. Pekerjaan berada pada
+cabang `codex/m5132-product-photos`. Produk Android
 menggunakan foto opsional dengan bawaan Mati. Mode Katalog dan M5.18
 berada di luar lingkup pekerjaan ini.
 

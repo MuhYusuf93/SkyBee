@@ -1,0 +1,13 @@
+{
+  "uniquePasses": 42,
+  "declaredSkips": 1,
+  "initialTimeouts": 2,
+  "targetedTimeoutRerunsPassed": 2,
+  "cases": [
+    "fresh V94, V92 to V94, official V93 to V94, reopen and integrity",
+    "experimental and mixed V93 rejected with byte preservation",
+    "role independence, capability and fresh PIN",
+    "manifest acceptance and rejection, PIN session, onboarding and photo regressions",
+    "portable business validation and release metadata"
+  ]
+}

@@ -1,5 +1,19 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## Akses rutin pengelolaan tanpa PIN per peran
+
+- Pengaturan Keamanan pengelolaan menyediakan pilihan terpisah untuk Pemilik
+  dan Gudang lokal. Keduanya berawal nonaktif untuk toko dengan PIN dan berlaku
+  per pemasangan. Pilihan Gudang memerlukan pola tugas terpisah dan PIN Gudang
+  yang sudah disiapkan. Melepas peran Gudang menonaktifkan pilihannya.
+- Perubahan memerlukan autentikasi baru dengan PIN Pemilik. Akses tanpa PIN
+  melewati permintaan PIN dan biometrik saat masuk rutin ke peran yang dipilih.
+  Hak peran, kunci perangkat, kebijakan sesi, autentikasi sensitif, PIN dan
+  pemulihan tersimpan, Kunci Kasir, serta pairing LAN mengikuti kontrak masing-masing.
+- Migrasi V92 → V93 menambah kebijakan per pemasangan dengan kondisi awal aman.
+  Pemulihan arsip mengosongkan pilihan akses rutin dan mempertahankan kredensial.
+  Alur penyiapan Pemilik tunggal tanpa mendaftarkan PIN tetap tersedia.
+
 ## M5.6.1 · Comprehensive UI/UX Refinement & Design System
 
 Penyempurnaan penutup menerapkan bahasa berbasis hasil yang diketahui,
@@ -545,6 +559,14 @@ dari omzet barang, laba dan dasar poin/tier. Struk dan CSV adalah catatan
 operasional. [Penerimaan dan kontrak M5.15](M514_ACCEPTANCE.md).
 
 ## M5.13.2 · Foto produk Android
+
+Skema rilis V93 menampung kebijakan akses rutin per peran. Skema foto V94
+menambah tabel dan preferensi sendiri dengan bawaan Mati. Upgrade pada
+pemasangan yang sama mempertahankan kebijakan PIN. Restore Android dan Web
+membatalkan kebijakan lokal dari sumber. Arsip V93 resmi memakai jalur
+data bisnis tanpa metadata foto. Arsip V94 menyatakan penyertaan atau
+pengecualian foto secara terautentikasi. Basis data V93 eksperimen foto
+atau bentuk skema yang tidak konsisten ditolak sebelum promosi.
 
 Foto produk bersifat opsional per identitas barang. Seluruh satuan memakai
 identitas yang sama dan varian dengan identitas tersendiri dapat memiliki foto

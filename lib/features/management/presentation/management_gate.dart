@@ -2,7 +2,7 @@ import 'package:kasir_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'management_session_provider.dart';
-import '../application/management_service.dart' show LocalOwnerAccess;
+import '../application/management_service.dart' show PinFreeRoleAccess;
 import 'pin_screen.dart';
 import '../../settings/presentation/language_button.dart';
 import '../domain/management_role.dart';
@@ -27,6 +27,11 @@ class _ManagementGateState extends State<ManagementGate> {
   bool _opened = false, _opening = false;
   CashierLockNavigator? _cashierNavigator;
   ModalRoute<dynamic>? _route;
+
+  ManagementRole _entryRole(ManagementSessionProvider session) =>
+      widget.capability.permitsWarehouse
+      ? session.service.lastRole
+      : ManagementRole.owner;
 
   @override
   void didChangeDependencies() {
@@ -54,18 +59,15 @@ class _ManagementGateState extends State<ManagementGate> {
     if (_opening) return;
     _opening = true;
     try {
-      final localOwner = await session.service.localOwnerMode;
+      final role = _entryRole(session);
+      final pinFree = await session.service.allowsPinFreeRoleEntry(role);
       if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
-      if (localOwner) {
-        await session.enterLocalOwner();
+      if (pinFree) {
+        await session.enterPinFreeRole(role);
         return;
       }
       final pinRoute = MaterialPageRoute<bool>(
-        builder: (_) => PinScreen(
-          role: widget.capability.permitsWarehouse
-              ? session.service.lastRole
-              : ManagementRole.owner,
-        ),
+        builder: (_) => PinScreen(role: role),
       );
       // The cashier observer can react before the PIN widget's first build.
       // Register the protected destination while it is still safe to identify.
@@ -91,6 +93,7 @@ class _ManagementGateState extends State<ManagementGate> {
           state.obscured,
         ),
         builder: (context, status, _) {
+          final session = context.read<ManagementSessionProvider>();
           final (unlocked, obscured) = status;
           if (unlocked) _opened = true;
           return PopScope(
@@ -148,10 +151,9 @@ class _ManagementGateState extends State<ManagementGate> {
                           context.read<ManagementSessionProvider>(),
                         ),
                         child: FutureBuilder<bool>(
-                          future: context
-                              .read<ManagementSessionProvider>()
-                              .service
-                              .localOwnerMode,
+                          future: session.service.allowsPinFreeRoleEntry(
+                            _entryRole(session),
+                          ),
                           builder: (context, mode) => Text(
                             tr(
                               context,

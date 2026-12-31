@@ -15,6 +15,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:flutter/services.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../../data/database/database_gate.dart';
+import '../../../data/database/database_security_error.dart';
 import '../../../data/database/database_validation.dart';
 import '../../../data/database/durable_promotion.dart';
 import '../../../data/database/encrypted_database.dart';
@@ -936,11 +937,17 @@ final class BackupService {
       final db = await EncryptedDatabase.openFile(
         p.join(directory.path, 'database.db'),
         archiveDatabaseKey,
+        readOnly: true,
       );
       try {
         if (_profileStages) await testStage?.call('inspectStructureStart');
         if (await db.getVersion() != manifest.schema) {
           throw StateError('backupSchemaMismatch');
+        }
+        try {
+          await Schema.verifyReleaseLineage(db, manifest.schema);
+        } on DatabaseSecurityError catch (error) {
+          throw FormatException(error.code);
         }
         await DatabaseValidation.integrity(db);
         await EncryptedDatabase.requireCipher(db);
@@ -1233,6 +1240,9 @@ final class BackupService {
             if (!incoming.manifest.includesProductPhotos &&
                 database.schemaVersion >= productPhotoVersion) {
               await dbTxn.delete(productPhotoTable);
+            }
+            if (database.schemaVersion >= Schema.pinFreeManagementVersion) {
+              await dbTxn.delete('management_pin_free_entry');
             }
             await dbTxn.delete('print_jobs');
             await dbTxn.delete('printer_profiles');

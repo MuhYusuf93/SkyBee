@@ -1,0 +1,32 @@
+{
+  "sourceIndexSha256": "1b62840274ead0a2532cb0c285e88bf64cb2ba169ee4fce458cf0e34a1ce0dfe",
+  "schema": 94,
+  "fixture": {
+    "package": "com.example.kasir_app.integration",
+    "version_code": 93,
+    "version_name": "0.5.17",
+    "sha256": "c9c3bb436b27cb43e4b115d1a8f52f2199e0170a35c825a06b82404c92902908",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "runtimeVersion": "0.5.17+93"
+  },
+  "ordinary": {
+    "package": "com.example.kasir_app",
+    "version_code": 93,
+    "version_name": "0.5.17",
+    "sha256": "9be2bb80fa5ee0a579e2697beb9a3a00ede45bd18d18b44036954581aa8554b8",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "runtimeVersion": "0.5.17+93"
+  }
+}

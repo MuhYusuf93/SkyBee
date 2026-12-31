@@ -29,6 +29,7 @@ final class SecuritySettingsProvider extends ChangeNotifier {
   BiometricState? biometric;
   bool busy = false, _disposed = false;
   bool? localOwner;
+  PinFreeRoleSettings? pinFree;
   String? message;
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -41,22 +42,28 @@ final class SecuritySettingsProvider extends ChangeNotifier {
     selected = current == SessionPolicy.legacy
         ? SessionPolicy.immediate
         : current;
-    biometric = await service.biometricState();
+    if (service.database.schemaVersion < 59) {
+      biometric = await service.biometricState();
+    }
     service.requireAccess();
   });
 
-  /// Enrollment revokes the local-owner grant. Read the persisted mode under
-  /// the next owner grant, even if enrollment began in another nested route.
+  /// Credential changes revoke the old grant. Refresh under the next owner
+  /// grant so both the label and available action follow persisted settings.
   Future<void> _refreshMode() async {
     localOwner = null;
+    pinFree = null;
     if (_disposed || service.database.schemaVersion < 59) return;
     final generation = service.generation;
     final databaseGeneration = service.database.generation;
     _notify();
     if (!service.isUnlocked) return;
     try {
-      await service.authorizeCurrent();
       final mode = await service.localOwnerMode;
+      final roleSettings = !mode && service.supportsPinFreeRoleEntry
+          ? await service.readPinFreeRoleSettings()
+          : null;
+      final biometricState = await service.biometricState();
       service.requireAccess();
       if (_disposed ||
           generation != service.generation ||
@@ -64,6 +71,8 @@ final class SecuritySettingsProvider extends ChangeNotifier {
         return;
       }
       localOwner = mode;
+      pinFree = roleSettings;
+      biometric = biometricState;
     } on Object catch (error) {
       if (_disposed ||
           generation != service.generation ||
@@ -110,6 +119,12 @@ final class SecuritySettingsProvider extends ChangeNotifier {
         biometric = await service.biometricState();
         message = 'm5SettingsSaved';
       });
+
+  Future<void> changePinFreeEntry(ManagementRole role, bool enabled) async {
+    await service.setPinFreeRoleEntry(role, enabled);
+    await _refreshMode();
+  }
+
   @override
   void dispose() {
     _disposed = true;
@@ -131,6 +146,75 @@ class SecuritySettingsScreen extends StatelessWidget {
 
 class _SecuritySettingsBody extends StatelessWidget {
   const _SecuritySettingsBody();
+
+  String _roleAction(ManagementRole role, bool enabled) => switch ((
+    role,
+    enabled,
+  )) {
+    (ManagementRole.owner, false) => 'managementOwnerStartWithoutPin',
+    (ManagementRole.owner, true) => 'managementOwnerRequirePin',
+    (ManagementRole.warehouse, false) => 'managementWarehouseStartWithoutPin',
+    (ManagementRole.warehouse, true) => 'managementWarehouseRequirePin',
+  };
+
+  Future<void> _changePinFreeAccess(
+    BuildContext context,
+    SecuritySettingsProvider state,
+    ManagementRole role,
+    bool enabled,
+  ) => state.run(() async {
+    if (!enabled) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          scrollable: true,
+          title: Text(tr(dialog, _roleAction(role, enabled))),
+          content: Text(tr(dialog, 'managementPinFreeConfirmation')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(tr(dialog, 'cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(tr(dialog, 'continueAction')),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !context.mounted) return;
+    }
+    if (!await freshAuthentication(
+          context,
+          PinFreeRoleAccess.freshPurpose,
+          pinOnly: true,
+          waitForExit: true,
+        ) ||
+        !context.mounted) {
+      return;
+    }
+    await state.changePinFreeEntry(role, !enabled);
+  });
+
+  Widget _pinFreeTile(
+    BuildContext context,
+    SecuritySettingsProvider state,
+    ManagementRole role,
+    bool? enabled,
+  ) => ListTile(
+    title: Text(tr(context, _roleAction(role, enabled == true))),
+    subtitle: switch (enabled) {
+      true => Text(tr(context, 'managementPinFreeActive')),
+      null => Text(tr(context, 'm53WarehouseNotConfigured')),
+      false => null,
+    },
+    isThreeLine: enabled != false,
+    enabled: enabled != null && !state.busy,
+    onTap: enabled == null || state.busy
+        ? null
+        : () => _changePinFreeAccess(context, state, role, enabled),
+  );
+
   String policyLabelKey(SessionPolicy policy) => switch (policy) {
     SessionPolicy.legacy || SessionPolicy.immediate => 'm51SessionImmediate',
     SessionPolicy.oneMinute => 'm51Session1',
@@ -190,70 +274,37 @@ class _SecuritySettingsBody extends StatelessWidget {
                     onPressed: state.load,
                     child: Text(tr(context, 'tryAgain')),
                   ),
-                if (state.localOwner case final localOwner?)
+                if (state.localOwner == true)
                   SettingsAnchor(
                     id: 'security.owner.pinSetup',
-                    enabled: localOwner,
                     child: ListTile(
-                      title: Text(
-                        tr(
-                          context,
-                          localOwner
-                              ? 'storeProfileSetupPin'
-                              : 'storeProfileUseWithoutPin',
-                        ),
-                      ),
+                      title: Text(tr(context, 'storeProfileSetupPin')),
+                      subtitle: Text(tr(context, 'managementPinFreeActive')),
                       onTap: state.busy
                           ? null
-                          : () async {
-                              if (localOwner) {
-                                await Navigator.push<void>(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => LocalOwnerPinScreen(
-                                      service: state.service,
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-                              final confirmed = await showDialog<bool>(
-                                context: context,
-                                builder: (context) => AlertDialog(
-                                  content: Text(
-                                    tr(context, 'storeProfileLocalOwnerHelp'),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.pop(context, false),
-                                      child: Text(tr(context, 'cancel')),
-                                    ),
-                                    FilledButton(
-                                      onPressed: () =>
-                                          Navigator.pop(context, true),
-                                      child: Text(
-                                        tr(context, 'continueAction'),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                              if (confirmed == true &&
-                                  context.mounted &&
-                                  await freshAuthentication(
-                                    context,
-                                    'security',
-                                    pinOnly: true,
-                                  ) &&
-                                  context.mounted) {
-                                await state.run(
-                                  state.service.enableLocalOwnerMode,
-                                );
-                              }
-                            },
+                          : () => Navigator.push<void>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    LocalOwnerPinScreen(service: state.service),
+                              ),
+                            ),
                     ),
                   ),
+                if (state.pinFree case final roles?) ...[
+                  _pinFreeTile(
+                    context,
+                    state,
+                    ManagementRole.owner,
+                    roles.owner,
+                  ),
+                  _pinFreeTile(
+                    context,
+                    state,
+                    ManagementRole.warehouse,
+                    roles.warehouse,
+                  ),
+                ],
                 ListTile(
                   title: Text(tr(context, 'm53CashierLockSettings')),
                   trailing: const Icon(Icons.chevron_right),
@@ -352,9 +403,12 @@ class _SecuritySettingsBody extends StatelessWidget {
                     id: 'security.biometric',
                     child: Text(tr(context, 'm51UseBiometric')),
                   ),
-                  value: state.biometric?.enabled == true,
+                  value:
+                      state.localOwner != true &&
+                      state.biometric?.enabled == true,
                   onChanged:
                       state.busy ||
+                          state.localOwner == true ||
                           (state.biometric?.available != true &&
                               state.biometric?.enabled != true)
                       ? null

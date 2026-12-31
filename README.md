@@ -1,8 +1,8 @@
 # SkyBee Kasir
 
-**M5.13.2 · Foto produk · OPEN.** Kandidat Android `0.5.17+92 / V93`
+**M5.13.2 · Foto produk · OPEN.** Kandidat Android `0.5.17+93 / V94`
 menggunakan foto opsional per identitas produk, bawaan Mati, dan pilihan
-penyertaan pada cadangan manual. Kamera dan pemilih lulus di Poco F6,
+penyertaan pada cadangan manual. Pada kandidat foto historis, kamera dan pemilih lulus di Poco F6,
 serta dua mode cadangan lulus lintas perangkat dari Poco F6 ke Realme C11.
 Penyempurnaan memakai pembanding kinerja A/B/D terisolasi dan perbaikan
 lease serta pemeriksaan token Pencarian Cepat. Ketiga perangkat lulus
@@ -10,9 +10,17 @@ rute foto native dan Poco F6 lulus perbandingan mutu fisik. Pemeriksaan
 token angka mengurangi waktu SQL pada beberapa kueri dengan hasil urut
 yang sama. Quick dan Deep DV8910 tetap melampaui ambang E07 setelah
 putaran terakhir. Penyetelan kinerja dihentikan sesuai arahan Pemilik.
+Kandidat mempertahankan migrasi akses pengelolaan V93 yang telah dirilis.
 Pemasangan mandiri menunggu penutupan resmi.
-Status dan bukti kandidat
-tercatat di [laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
+[Rekonsiliasi V94](docs/M5132_SCHEMA_RECONCILIATION.md) ·
+[Laporan M5.13.2](docs/M5132_ACCEPTANCE.md).
+
+**Akses pengelolaan per peran · `0.5.17+92 / V93`.** Pemilik dapat
+mengaktifkan akses rutin tanpa PIN atau sidik jari secara terpisah untuk
+Pemilik dan Gudang lokal. Perubahan pengaturan tetap meminta PIN Pemilik.
+Pembaruan SkyBee mandiri terpasang in-place pada Poco F6 setelah uji UI dan
+restore. Startup Kasir serta kecocokan data 263 tabel sebelum migrasi lulus.
+[Cakupan dan verifikasi](docs/PERBAIKAN_AKSES_PENGELOLAAN_TANPA_PIN.md).
 
 **Penyempurnaan penutup M5.6.1 · CLOSED.** Versi `0.5.17+91 / V92`
 menyempurnakan bahasa, konfirmasi pembalikan, pemulihan daftar dan

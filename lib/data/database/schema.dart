@@ -53,6 +53,7 @@ import 'store_profile_schema.dart';
 import 'deep_search_schema.dart';
 import 'product_units_schema.dart';
 import 'product_photo_schema.dart';
+import 'database_security_error.dart';
 import '../../core/domain/value_types.dart';
 import '../../core/domain/app_error.dart';
 import '../../core/domain/contact_validation.dart';
@@ -62,7 +63,55 @@ import '../../core/domain/contact_validation.dart';
 final class Schema {
   static const businessReportsVersion = 80;
   static const businessAnalyticsVersion = 81;
+  static const pinFreeManagementVersion = 93;
   static const version = productPhotoVersion;
+
+  /// A withdrawn candidate and the released database both used V93. Check
+  /// their actual objects before any migration or restore can reinterpret them.
+  static Future<void> verifyReleaseLineage(
+    DatabaseExecutor db,
+    int version,
+  ) async {
+    if (version < pinFreeManagementVersion || version > Schema.version) return;
+    final tables = (await db.rawQuery('''
+      SELECT name FROM sqlite_master WHERE type='table'
+      AND name IN ('management_pin_free_entry', 'product_photos')
+    ''')).map((row) => row['name']).toSet();
+    final pin = await db.rawQuery(
+      'PRAGMA table_info(management_pin_free_entry)',
+    );
+    final photo = await db.rawQuery('PRAGMA table_info(product_photos)');
+    final settings = await db.rawQuery('PRAGMA table_info(store_settings)');
+    final photoSetting = settings
+        .where((row) => row['name'] == 'product_photos_enabled')
+        .singleOrNull;
+    String shape(List<Map<String, Object?>> rows) => rows
+        .map(
+          (row) =>
+              '${row['name']}:${row['type']}:${row['notnull']}:${row['pk']}',
+        )
+        .join(',');
+
+    final validPin =
+        tables.contains('management_pin_free_entry') &&
+        shape(pin) ==
+            'id:INTEGER:0:1,installation_id:TEXT:1:0,'
+                'owner_enabled:INTEGER:1:0,warehouse_enabled:INTEGER:1:0,revision:INTEGER:1:0';
+    final hasExpectedPhotoObjects =
+        tables.contains('product_photos') &&
+        shape(photo) ==
+            'product_id:TEXT:1:1,asset_id:TEXT:1:0,sha256:TEXT:1:0,'
+                'bytes:INTEGER:1:0,width:INTEGER:1:0,height:INTEGER:1:0' &&
+        photoSetting?['type'] == 'INTEGER' &&
+        photoSetting?['notnull'] == 1 &&
+        photoSetting?['dflt_value'] == '0';
+    final validPhotos = version >= productPhotoVersion
+        ? hasExpectedPhotoObjects
+        : photo.isEmpty && photoSetting == null;
+    if (!validPin || !validPhotos || settings.isEmpty) {
+      throw const DatabaseSecurityError('storeSchemaLineageMismatch');
+    }
+  }
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -80,6 +129,7 @@ final class Schema {
     if (newVersion > version || oldVersion > newVersion) {
       throw StateError('Versi skema tidak didukung.');
     }
+    await verifyReleaseLineage(db, oldVersion);
     for (var target = oldVersion + 1; target <= newVersion; target++) {
       for (final statement in switch (target) {
         1 => _tables,
@@ -232,6 +282,14 @@ final class Schema {
         payrollRefinementVersion => payrollRefinementSchema,
         payrollFinanceVersion => payrollFinanceMigration,
         payrollReconciliationVersion => payrollReconciliationMigration,
+        pinFreeManagementVersion => const [
+          '''CREATE TABLE management_pin_free_entry(
+            id INTEGER PRIMARY KEY CHECK(id=1),
+            installation_id TEXT NOT NULL REFERENCES installation_metadata(id),
+            owner_enabled INTEGER NOT NULL CHECK(owner_enabled IN (0,1)),
+            warehouse_enabled INTEGER NOT NULL CHECK(warehouse_enabled IN (0,1)),
+            revision INTEGER NOT NULL CHECK(revision>=1))''',
+        ],
         productPhotoVersion => productPhotoMigration,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
