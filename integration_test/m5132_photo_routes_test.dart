@@ -176,7 +176,7 @@ void main() {
         Future<void> pop() async {
           nav.currentState!.pop();
           await tester.pump();
-          await tester.pump(const Duration(milliseconds: 350));
+          await tester.pumpAndSettle();
         }
 
         await waitFor(() => visible(cashierInput), 'Cashier startup');
@@ -248,7 +248,7 @@ void main() {
           () => visible(row(ids[1])),
           'Cashier selects photographed item',
         );
-        await tester.tap(row(ids[1]));
+        await tester.tap(row(ids[1]).hitTestable().first);
         final withPhoto = find.byKey(ValueKey('cart-row-${ids[1].value}'));
         await waitFor(
           () => withPhoto.evaluate().isNotEmpty,
@@ -302,7 +302,7 @@ void main() {
         expect(row(ids[2]), findsNothing);
         expect(row(ids[5]), findsNothing);
         expect(image(ids.last), findsNothing);
-        await tester.tap(row(ids.last));
+        await tester.tap(row(ids.last).hitTestable().first);
         await waitFor(
           () => cartRow.evaluate().isNotEmpty,
           'Missing photo stays sellable',

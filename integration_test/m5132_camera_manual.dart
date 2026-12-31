@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:convert';
-import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/appearance_scope.dart';
@@ -100,6 +100,15 @@ Future<void> main() async {
   );
 }
 
+(PreparedPhoto, PreparedPhoto, Uint8List) _encodeComparison(Uint8List jpeg) {
+  final current = encodeProductPhoto(jpeg);
+  return (
+    current,
+    encodeProductPhoto(jpeg, edge: 800, quality: 79),
+    deriveProductThumbnail(current.jpeg),
+  );
+}
+
 /// Compares two encodes of the same approved in-memory camera frame.
 class _QualityReview extends StatefulWidget {
   const _QualityReview();
@@ -110,6 +119,7 @@ class _QualityReview extends StatefulWidget {
 class _QualityReviewState extends State<_QualityReview> {
   var _count = 0;
   bool _busy = false;
+  bool _failed = false;
   (PreparedPhoto, PreparedPhoto, Uint8List)? _images;
 
   Future<void> _capture() async {
@@ -124,17 +134,12 @@ class _QualityReviewState extends State<_QualityReview> {
       ),
     );
     if (!mounted || result == null) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
     try {
-      final jpeg = result.jpeg;
-      final images = await Isolate.run(() {
-        final current = encodeProductPhoto(jpeg);
-        return (
-          current,
-          encodeProductPhoto(jpeg, edge: 800, quality: 79),
-          deriveProductThumbnail(current.jpeg),
-        );
-      });
+      final images = await compute(_encodeComparison, result.jpeg);
       if (!mounted) return;
       setState(() {
         _images = images;
@@ -143,6 +148,10 @@ class _QualityReviewState extends State<_QualityReview> {
       debugPrint(
         'M5132_PHYSICAL_QUALITY ${jsonEncode({'sample': _count, 'sourceWidth': result.width, 'sourceHeight': result.height, 'masterWidth': images.$1.width, 'masterHeight': images.$1.height, 'masterBytes': images.$1.jpeg.length, 'comparisonWidth': images.$2.width, 'comparisonHeight': images.$2.height, 'comparisonBytes': images.$2.jpeg.length, 'thumbnailBytes': images.$3.length})}',
       );
+    } on Exception {
+      if (mounted) setState(() => _failed = true);
+    } on ArgumentError {
+      if (mounted) setState(() => _failed = true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -160,6 +169,7 @@ class _QualityReviewState extends State<_QualityReview> {
             child: const Text('Ambil sampel'),
           ),
           if (_busy) const LinearProgressIndicator(),
+          if (_failed) const Text('Perbandingan gagal. Ambil sampel kembali.'),
           if (_images case final images?) ...[
             Text('Sampel $_count'),
             Wrap(
