@@ -36,6 +36,15 @@ const _searchSamples = int.fromEnvironment(
 const _mainName = 'Orbit Citrus Sparkling Drink';
 const _barcode = '00513201';
 const _capture = bool.fromEnvironment('KASIR_M5132_BENCH_CAPTURE');
+const _matched = bool.fromEnvironment('KASIR_M5132_MATCHED');
+const _photoSamples = int.fromEnvironment(
+  'KASIR_M5132_THUMBNAIL_SAMPLES',
+  defaultValue: 24,
+);
+
+String _matchedName(int sample) =>
+    'Orbit ${['Citrus', 'Berry', 'Ginger', 'Mango', 'Apple', 'Lime'][(sample ~/ 5) % 6]} ${['Granola', 'Yogurt', 'Biscuits', 'Coffee', 'Sparkling'][sample % 5]} Pack ${sample + 1}';
+String _matchedAlias(int sample) => 'Market Select ${sample + 1}';
 
 typedef SeedBenchmarkPhotos =
     Future<void> Function(AppServices app, List<String> ids);
@@ -47,6 +56,7 @@ void runM5132Benchmark({
   SeedBenchmarkPhotos? seedPhotos,
   BenchmarkMode? setMode,
   bool activeOnly = false,
+  bool retainedOffOnly = false,
   void Function(AppServices)? memoryPressure,
   void Function(AppServices)? dispose,
 }) {
@@ -59,6 +69,13 @@ void runM5132Benchmark({
   testWidgets(
     'Product photo search, scan-to-cart and SQLCipher commit',
     (tester) async {
+      if (_matched) {
+        expect(_catalogSize, greaterThan(2 * _searchSamples));
+        expect(_samples, greaterThanOrEqualTo(_searchSamples));
+        expect(_searchSamples, inInclusiveRange(3, 30));
+        expect(_photoSamples, inInclusiveRange(1, _searchSamples));
+        expect(!activeOnly || !retainedOffOnly, isTrue);
+      }
       final root = await Directory(
         await getDatabasesPath(),
       ).createTemp('m5132_perf_');
@@ -145,10 +162,11 @@ void runM5132Benchmark({
         final ids = await _seed(source.database, target);
         final preferences = await source.settings.preferences();
         final cartRow = find.byKey(ValueKey('cart-row-${target.value}'));
-        final row = find.byWidgetPredicate(
-          (widget) => widget is ListTile && widget.key == ValueKey(target),
+        Finder productRow(EntityId product) => find.byWidgetPredicate(
+          (widget) => widget is ListTile && widget.key == ValueKey(product),
         );
-        final image = find.byKey(ValueKey('product-photo-${target.value}'));
+        Finder productImage(EntityId product) =>
+            find.byKey(ValueKey('product-photo-${product.value}'));
 
         Future<void> resetScreen(AppServices app) async {
           final observer = RouteObserver<ModalRoute<dynamic>>();
@@ -192,11 +210,28 @@ void runM5132Benchmark({
 
         Future<void> round(String mode, int sample) async {
           final app = cases[mode]!;
-          if (setMode != null) await setMode(app, mode);
+          if (!_matched && setMode != null) await setMode(app, mode);
           await resetScreen(app);
-          final query = sample.isEven ? _mainName : 'Orbit Citrus Sparkling';
+          final measureSearch = sample >= 0 && sample < _searchSamples;
+          final searchProduct = _matched && measureSearch
+              ? EntityId(ids[sample + 1])
+              : target;
+          final row = productRow(searchProduct);
+          final image = productImage(searchProduct);
+          var query = sample.isEven ? _mainName : 'Orbit Citrus Sparkling';
+          var queryClass = sample.isEven ? 'exactName' : 'partialName';
+          if (_matched && measureSearch) {
+            final name = _matchedName(sample);
+            (query, queryClass) = switch (sample % 3) {
+              0 => (name, 'exactName'),
+              1 => (name.split(' ').take(4).join(' '), 'partialName'),
+              _ => (_matchedAlias(sample), 'exactAlias'),
+            };
+          }
           final result = <String, Object?>{'condition': mode, 'sample': sample};
-          if (sample >= 0 && sample < _searchSamples) {
+          if (measureSearch) {
+            result['queryClass'] = queryClass;
+            timings.clear();
             final quick = Stopwatch()..start();
             final phases = <String, int>{};
             if (CashierSearchTrace.enabled) {
@@ -214,10 +249,11 @@ void runM5132Benchmark({
               );
               result['quickUs'] = quick.elapsedMicroseconds;
               if (phases.isNotEmpty) result['quickTraceUs'] = phases;
+              if (_matched) addLeaseStats(result, 'quick', timings);
             } finally {
               if (CashierSearchTrace.enabled) CashierSearchTrace.onPhase = null;
             }
-            if (mode == 'D') {
+            if (!_matched && mode == 'D') {
               final photo = Stopwatch()..start();
               try {
                 await waitFor(() => visible(image), milliseconds: 1500);
@@ -257,14 +293,18 @@ void runM5132Benchmark({
                 result['thumbnailTimeout'] = true;
               }
             }
+            timings.clear();
             final deepWatch = Stopwatch()..start();
             await tester.tap(deep);
             await tester.pump();
             await waitFor(() => visible(deepQuery) && visible(row));
             result['deepUs'] = deepWatch.elapsedMicroseconds;
+            if (_matched) addLeaseStats(result, 'deep', timings);
             await tester.pageBack();
             await tester.pumpAndSettle();
-            if (sample == 0 && mode == 'D') memoryPressure?.call(app);
+            if (!_matched && sample == 0 && mode == 'D') {
+              memoryPressure?.call(app);
+            }
           }
 
           await tester.enterText(cashierInput, _barcode);
@@ -280,6 +320,7 @@ void runM5132Benchmark({
                 item.processWait.inMicroseconds +
                 item.gateWait.inMicroseconds,
           );
+          if (_matched) addLeaseStats(result, 'scan', timings);
           final draft = await app.cart.open();
           timings.clear();
           final commitWatch = Stopwatch()..start();
@@ -297,6 +338,7 @@ void runM5132Benchmark({
             0,
             (sum, item) => sum + item.held.inMicroseconds,
           );
+          if (_matched) addLeaseStats(result, 'commit', timings);
           expect(sale.total.amountMinor, draft.total.amountMinor);
           final next = await app.cart.next(draft.id);
           expect(next.lines, isEmpty);
@@ -311,7 +353,16 @@ void runM5132Benchmark({
 
         // Each condition starts with identical business facts and its own
         // checkout history. Only C starts with an empty photo index.
-        if (activeOnly && seedPhotos != null) {
+        if (_matched) {
+          if (seedPhotos != null) {
+            debugPrint('M5132_BENCH_STAGE attach ${ids.length}');
+            await seedPhotos(source, ids);
+          }
+          final mode = setMode == null ? 'A' : (activeOnly ? 'D' : 'B');
+          cases[mode] = source;
+          expect(seedPhotos != null, activeOnly || retainedOffOnly);
+          await setMode?.call(source, mode);
+        } else if (activeOnly && seedPhotos != null) {
           debugPrint('M5132_BENCH_STAGE attach ${ids.length}');
           await seedPhotos(source, ids);
           cases['D'] = source;
@@ -332,14 +383,68 @@ void runM5132Benchmark({
         debugPrint('M5132_BENCH_STAGE measure');
         final countersBefore = await _processCounters();
         final initial = await _availableDataBytes(root);
+        if (_matched) frames.clear();
         for (var sample = -1; sample < _samples; sample++) {
           for (var index = 0; index < modes.length; index++) {
-            await round(modes[(index + sample + 1) % modes.length], sample);
+            final mode = modes[(index + sample + 1) % modes.length];
+            try {
+              await round(mode, sample);
+            } on Object {
+              debugPrint(
+                'M5132_BENCH_FAILURE ${jsonEncode({'condition': mode, 'sample': sample, 'completeSamples': recorded})}',
+              );
+              rethrow;
+            }
           }
         }
+        final frameCount = frames.length;
+        final framesOver32ms = frames
+            .where((frame) => frame.totalSpan.inMilliseconds > 32)
+            .length;
         final countersAfter = await _processCounters();
+        if (_matched && modes.single == 'D') {
+          // Separate photo measurements from timed search and transactions.
+          // Fixture samples use untouched products outside the measured set.
+          // The decoded-cache run follows first access to each of these rows.
+          await resetScreen(source);
+          for (var i = 0; i < _photoSamples; i++) {
+            final product = EntityId(ids[_searchSamples + 1 + i]);
+            final row = productRow(product);
+            final photo = productImage(product);
+            final query = 'Lumen ${_matchedName(i).substring(6)} Photo Sample';
+            final sample = <String, Object>{'sample': i};
+            for (final state in ['cold', 'warm']) {
+              await tester.enterText(cashierInput, '');
+              await waitFor(() => !visible(row));
+              await tester.enterText(cashierInput, query);
+              await waitFor(() => visible(row));
+              final watch = Stopwatch()..start();
+              try {
+                await waitFor(() => visible(photo), milliseconds: 5000);
+                expect(tester.widget<RawImage>(photo).image, isNotNull);
+                sample['${state}Us'] = watch.elapsedMicroseconds;
+              } on TestFailure {
+                sample['${state}Timeout'] = true;
+              }
+            }
+            debugPrint('M5132_THUMBNAIL_SAMPLE ${jsonEncode(sample)}');
+          }
+        }
         debugPrint(
-          'M5132_BENCH_RESULT ${jsonEncode({'samples': recorded, 'catalogSize': ids.length, 'samplesByCondition': rows, 'frameCount': frames.length, 'framesOver32ms': frames.where((frame) => frame.totalSpan.inMilliseconds > 32).length, 'rssBytes': ProcessInfo.currentRss, 'peakRssBytes': ProcessInfo.maxRss, 'countersBefore': countersBefore, 'countersAfter': countersAfter, 'freeBytesBeforeSamples': initial, 'freeBytesAfterSamples': await _availableDataBytes(root)})}',
+          'M5132_BENCH_RESULT ${jsonEncode({
+            'samples': recorded,
+            'catalogSize': ids.length,
+            'samplesByCondition': rows,
+            if (_matched) ...{'methodology': 2, 'liveContexts': 1, 'retainedOff': retainedOffOnly, 'searchSamplesPerCondition': _searchSamples, 'thumbnailSamples': modes.single == 'D' ? _photoSamples : 0},
+            'frameCount': frames.length,
+            'framesOver32ms': frames.where((frame) => frame.totalSpan.inMilliseconds > 32).length,
+            'rssBytes': ProcessInfo.currentRss,
+            'peakRssBytes': ProcessInfo.maxRss,
+            'countersBefore': countersBefore,
+            'countersAfter': countersAfter,
+            'freeBytesBeforeSamples': initial,
+            'freeBytesAfterSamples': await _availableDataBytes(root),
+          })}',
         );
       } finally {
         tester.binding.removeTimingsCallback(receive);
@@ -376,8 +481,15 @@ Future<List<String>> _seed(DatabaseCoordinator db, EntityId first) async {
         final suffix = i.toString().padLeft(12, '0');
         final id = '51320000-0000-4000-8000-$suffix';
         ids.add(id);
-        final name =
-            'Orbit ${['Citrus', 'Lime', 'Ginger', 'Berry'][i % 4]} Display $suffix';
+        final foreground = _matched && i <= _searchSamples;
+        final coldPhoto =
+            _matched && i > _searchSamples && i <= 2 * _searchSamples;
+        final sample = i - 1;
+        final name = foreground
+            ? _matchedName(sample)
+            : coldPhoto
+            ? 'Lumen ${_matchedName(sample - _searchSamples).substring(6)} Photo Sample'
+            : 'Orbit ${['Citrus', 'Lime', 'Ginger', 'Berry'][i % 4]} Display $suffix';
         batch.insert('products', {
           ...template,
           'id': id,
@@ -386,14 +498,41 @@ Future<List<String>> _seed(DatabaseCoordinator db, EntityId first) async {
           'name': name,
           'normalized_name': normalizeName(name),
           'compact_name': normalizeName(name).replaceAll(' ', ''),
-          'stock_quantity': 0,
+          'stock_quantity': foreground || coldPhoto ? 999 : 0,
+          if (foreground || coldPhoto) ...{
+            'cost_complete': 0,
+            'reference_cost_micros': null,
+          },
+          'stock_tracking_enabled': foreground || coldPhoto
+              ? 0
+              : template['stock_tracking_enabled'],
           'inventory_value_micros': 0,
         });
+        if (foreground) {
+          batch.insert('product_aliases', {
+            'product_id': id,
+            'normalized_alias': normalizeName(_matchedAlias(sample)),
+          });
+        }
       }
       await batch.apply(noResult: true);
     });
   }
   return ids;
+}
+
+void addLeaseStats(
+  Map<String, Object?> sample,
+  String operation,
+  List<DatabaseLeaseTiming> timings,
+) {
+  // These are sums of observed lease timings, distinct from wall time.
+  sample['${operation}Leases'] = [
+    timings.length,
+    timings.fold(0, (sum, row) => sum + row.processWait.inMicroseconds),
+    timings.fold(0, (sum, row) => sum + row.gateWait.inMicroseconds),
+    timings.fold(0, (sum, row) => sum + row.held.inMicroseconds),
+  ];
 }
 
 /// Read only this fixture's OS accounting. Some Android builds omit PSS/I/O.

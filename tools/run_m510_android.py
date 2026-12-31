@@ -247,6 +247,11 @@ def verify_device(role, args, tools, activity, candidate_abis):
                         if samples:
                             report["samples"] = list(map(json.loads, samples))
                             assert len(samples) == report["facts"]["samples"]
+                        photos = re.findall(r"M5132_THUMBNAIL_SAMPLE (\{[^\n]+\})", transcript)
+                        if photos:
+                            report["thumbnailSamples"] = list(map(json.loads, photos))
+                        if report["facts"].get("methodology") == 2:
+                            assert len(photos) == report["facts"]["thumbnailSamples"]
                         break
                 elif candidate_pid is not None and candidate_pid not in restart_pids:
                     reasons = exit_reasons(candidate_pid)
@@ -299,7 +304,20 @@ def verify_device(role, args, tools, activity, candidate_abis):
     except Exception as exc:
         report["failure"] = repr(exc)
     finally:
-        (args.output / f"{role}-fixture.log").write_text("\n".join(captured), encoding="utf-8")
+        transcript = "\n".join(captured)
+        if not report["pass"]:
+            for marker, key in (("M510_SAMPLE", "samples"),
+                                ("M5132_THUMBNAIL_SAMPLE", "thumbnailSamples"),
+                                ("M5132_BENCH_FAILURE", "benchmarkFailures")):
+                entries = re.findall(re.escape(marker) + r" (\{[^\n]+\})", transcript)
+                if entries:
+                    report[key] = []
+                    for entry in entries:
+                        try:
+                            report[key].append(json.loads(entry))
+                        except json.JSONDecodeError:
+                            report.setdefault("malformedEvidence", []).append(entry)
+        (args.output / f"{role}-fixture.log").write_text(transcript, encoding="utf-8")
         (args.output / f"{role}-fixture.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report), flush=True)
     return report["pass"]
