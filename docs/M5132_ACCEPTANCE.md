@@ -65,21 +65,21 @@ viewport lengkap.
   pada penyimpanan tujuan tanpa encoding ulang. Jadwal dan retry otomatis
   tetap memakai jalur data bisnis. Tidak ada batas 100 MiB khusus pendamping;
   anggaran mengikuti metadata/batas ruang. Payload host 105.360.369 B
-  berisi 205 master lulus tulis dan baca penuh. Arsip ujung-ke-ujung di
-  perangkat untuk koleksi sebesar itu masih terbuka.
+  berisi 205 master lulus tulis dan baca penuh. Uji Poco F6 dan DV8910 lulus untuk
+  206 master dalam arsip Aman dan Sederhana yang masing-masing melebihi 100 MiB.
 
 ## Gerbang penerimaan
 
 | ID | Status | Hasil atau pekerjaan tersisa |
 | --- | --- | --- |
 | E01 | Sebagian | APK fixture terverifikasi. Audit Poco cocok. Lihat hasil perangkat. |
-| E02 | OPEN | AF otomatis, pengambilan gelap dengan lampu, serta pilihan dan simpan PNG lulus di Poco F6. Pembatalan pemilih, AF tap, ulang, serta cakupan perangkat lain perlu dilengkapi. |
+| E02 | Sebagian | Poco F6 lulus respons AF, pengambilan gelap dengan lampu, pengambilan ulang, pilih/simpan PNG dan batal. Bantuan langsung Pemilik hanya pada Poco. Jalur yang dapat diuji mandiri pada perangkat lain tetap masuk cakupan. |
 | E03 | OPEN | Profil dibandingkan pada tiga foto nyata dan bukti sintetis. Uji kamera toko melalui perangkat tetap terbuka. |
-| E04 | Sebagian | Migrasi, byte master, placeholder dan checkout diuji pada ketiga perangkat. Restart staging/promosi lulus di Poco F6 dan DV8910. Disk penuh, kegagalan pembersihan dan cakupan restart Realme masih terbuka. |
-| E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat, persistensi referensi saat sakelar Mati, serta registry bilingual pada host. Audit preset dan izin peran pada perangkat belum lengkap. |
+| E04 | Sebagian | Migrasi, byte master, placeholder, checkout dan restart staging/promosi lulus pada ketiga perangkat. Kegagalan pembersihan dan cakupan penuh gangguan penyimpanan masih terbuka. |
+| E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat serta persistensi referensi saat Mati lulus. Uji host meliputi registry bilingual, empat preset, dan penolakan perubahan oleh peran Gudang. |
 | E06 | OPEN | Uji host melepas gambar di luar viewport, menahan decode selama checkout dan mengosongkan gambar pada pressure. Penerimaan UI lengkap dan beban perangkat tetap terbuka. |
 | E07 | OPEN | Ambang Quick ≤1.000 ms, Deep ≤2.000 ms, foto hangat ≤500 ms dan dingin ≤1.500 ms serta overhead scan/commit ≤10% dipertahankan. Smoke transaksi berikut bukan pengukuran E07. |
-| E08 | Sebagian | Ketiga perangkat memulihkan Aman dan Sederhana dengan kunci tujuan independen, serta arsip yang mengecualikan foto. Uji lintas instalasi fisik, arsip besar, disk puncak dan crash belum lengkap. |
+| E08 | Sebagian | Tiga perangkat lulus smoke Aman dan Sederhana antarnamespace kunci serta arsip tanpa foto. Poco F6 dan DV8910 lulus cadangan dan pemulihan >100 MiB, penolakan arsip salah/rusak, dan anggaran ruang terkontrol. Cakupan tersisa dijelaskan di bawah. |
 | E09 | Sebagian | Host, build APK operasional, build Web rilis serta migrasi dan round-trip workspace pada Chromium lulus. |
 | E10 | OPEN | Pemasangan final mandiri menunggu penutupan resmi dan bukti seluruh gerbang. |
 
@@ -114,20 +114,28 @@ reload. Pengaturan foto tetap tidak tersedia pada Web.
 Uji host pemulihan staging membuat file `.pending` parsial dan memaksa gagal
 fsync direktori sesudah promosi. Rekonsiliasi setelah buka ulang mempertahankan
 master yang masih direferensikan dan menghapus kedua calon artefak. Uji ini
-memodelkan keadaan pada dua titik interupsi. Fixture Poco F6 dan DV8910
+memodelkan keadaan pada dua titik interupsi. Ketiga fixture perangkat
 juga dihentikan dan dimulai ulang dengan master baru tanpa referensi dan
 staging parsial. Setelah relaunch, cleanup menghapus keduanya, master lama
 lolos validasi dan barang tetap bisa dijual.
 [Audit Poco](evidence/m5132-production/poco-asset-restart.json) ·
-[Audit DV8910](evidence/m5132-production/dv-asset-restart.json).
+[Audit DV8910](evidence/m5132-production/dv-asset-restart.json) ·
+[Audit Realme](evidence/m5132-production/realme-asset-restart.json).
 Regresi terarah kamera bersama menjaga ID view selama menunggu JPEG dan
-memeriksa hanya satu perintah pause setelah frame diterima. Suite foto,
+memeriksa pause setelah frame diterima. Uji ulang otomatis membuka view
+baru, mengosongkan hasil sebelumnya, dan mematikan keadaan sakelar lampu.
+Suite foto,
 barcode dan keamanan mencatat 43 PASS dan satu uji arsip host opt-in yang
 dilewati pada run ini. Hasil arsip host opt-in tercatat pada bukti tersendiri.
 Suite layout berikutnya lulus 21 kasus. Kasus baru memakai JPEG yang
 benar-benar terdekode pada viewport lanskap 580 × 320 dp. Gulir melepas
 foto awal, checkout menahan pemuatan foto baris terakhir, lalu pressure
 menghapus foto dari tampilan sambil mempertahankan teks.
+Uji layanan mengganti empat preset dengan preferensi foto Mati dan Aktif,
+memastikan nilai dipertahankan, serta menolak perubahan oleh peran Gudang.
+Suite ini lulus empat kasus, dengan uji payload besar opt-in sudah memiliki
+bukti terpisah. Build APK mandiri `+92` telah diverifikasi paket, tiga ABI,
+sertifikat dan alignment. Pemasangan akhir belum dilakukan.
 
 ## Kepatuhan UI/UX
 
@@ -264,10 +272,49 @@ PSS akhir 406.787 KiB, 13 dari 36.674 frame lebih dari 32 ms dan nol ANR
 untuk PID fixture. Ambang overhead E07 belum lulus.
 [Seluruh sampel kandidat Poco](evidence/m5132-production/poco-benchmark-candidate-10000.json).
 
+Kontrol diagnostik Poco menjalankan B sendirian pada 10.000 SKU tanpa master,
+50 scan dan commit serta 20 Quick dan Deep. P95 masing-masing 488,0;
+493,2; 282,8; dan 187,2 ms. Perubahan terhadap A sebesar +6,7% untuk scan
+dan −0,4% untuk commit, dibanding +22,5% dan +42,2% ketika B dijalankan
+bersama empat kondisi lain. Perbedaan kondisi run memengaruhi atribusi;
+hasil terpisah ini tidak mengganti pembandingan penerimaan D dengan A.
+[Sampel kontrol B terpisah](evidence/m5132-production/poco-benchmark-off-only-10000.json).
+
+Kontrol terpisah D dengan 10.000 master juga selesai pada Poco F6. P95
+Quick 485,5 ms, Deep 507,5 ms, scan 238,2 ms, commit 177,5 ms, foto
+pertama 300,4 ms dan hangat 136,2 ms. Scan dan commit masing-masing
+10,1% dan 5,6% lebih cepat terhadap A pada run terpisah ini. Hasil run
+interleave tetap dicatat sebagai pembandingan E07 yang tidak lulus.
+[Sampel kontrol D terpisah](evidence/m5132-production/poco-benchmark-active-only-10000.json).
+
+Pemecahan sampel Quick ke kueri lengkap dan parsial menunjukkan pelampauan
+terutama pada kueri parsial. P95 parsial Realme pada A/D adalah 1.223,4 /
+1.832,8 ms dan DV8910 1.042,5 / 1.146,5 ms, masing-masing dari 10 sampel
+parsial per kondisi. Eksperimen host 10.000 SKU dengan CTE materialized
+mempertahankan peringkat dan hasil lima kueri, tetapi median kueri parsial
+target berubah dari 12,95 menjadi 13,06 ms. Perubahan SQL itu tidak diterapkan.
+
 ADB Realme C11 masih mencantumkan perangkat saat shell tidak merespons.
 Runner kandidat tidak memperoleh hasil akhir. Pemeriksaan sesi yang baru
 juga timeout. Setelah Pemilik meminta cek ulang, shell kembali merespons
-dan identitas RMX3231 / Android 11 terverifikasi sebelum retest kandidat.
+dan identitas RMX3231 / Android 11 terverifikasi. Retest menyelesaikan 250
+sampel. Median / p95 dalam ms dicatat di bawah.
+
+| Kondisi | Quick | Deep | Scan | Commit |
+| --- | ---: | ---: | ---: | ---: |
+| A | 985,7 / 1.217,9 | 1.454,0 / 1.729,4 | 579,3 / 767,1 | 360,2 / 453,5 |
+| B | 956,7 / 1.237,2 | 1.725,2 / 1.869,2 | 658,8 / 873,1 | 447,7 / 637,9 |
+| C | 934,4 / 1.319,8 | 1.665,1 / 1.948,6 | 657,7 / 765,7 | 451,5 / 627,2 |
+| D | 973,8 / 1.288,0 | 1.506,0 / 1.852,4 | 673,9 / 879,0 | 447,1 / 609,5 |
+| D-delayed | 949,3 / 1.300,1 | 1.607,6 / 1.879,3 | 681,8 / 988,7 | 451,6 / 602,2 |
+| E | 987,9 / 1.283,9 | 1.545,5 / 1.824,9 | 672,8 / 779,0 | 452,6 / 592,3 |
+
+P95 foto pertama 866,8 ms dan hangat 143,9 ms. P95 D terhadap A naik
+14,6% untuk scan dan 34,4% untuk commit. B terhadap A naik 13,8% dan
+40,7%. Peak RSS proses 372.822.016 B, PSS akhir 301.925 KiB dan ada
+10.699 dari 69.697 frame lebih dari 32 ms tanpa ANR pada PID fixture.
+Quick dan overhead E07 belum lulus.
+[Seluruh sampel kandidat Realme](evidence/m5132-production/realme-benchmark-candidate-10000.json).
 
 ## Perangkat dan pemasangan
 
@@ -294,7 +341,9 @@ sesudah masuk. Pada fixture koreksi, berkas PNG sintetis dipilih dari
 Downloads, sesi dibuka kembali dengan PIN dan **Buka berkas terpilih**
 menampilkan gambar pengganti di editor. Pemilik menekan **Simpan barang**
 dan kembali ke rincian dengan foto pengganti, juga terlihat pada tangkapan
-fixture. Pembatalan pemilih belum dikonfirmasi pada fixture koreksi.
+fixture. Pemilik mengonfirmasi pembatalan pemilih kembali ke editor
+tanpa foto baru atau tindakan buka berkas. Pada uji terakhir, Pemilik
+melaporkan fokus bekerja dan pratinjau terbuka kembali setelah **Ambil ulang**.
 [Audit peninjauan](evidence/m5132-production/poco-picker-review.json).
 
 Waktu smoke untuk satu master, dalam detik. Nilai berlaku untuk APK fixture
@@ -312,12 +361,44 @@ sebelum beralih ke Backup Sederhana. Retest memasukkan autentikasi fixture
 terpisah sebelum masing-masing operasi sesuai alur aplikasi. Kebijakan sesi
 produksi tetap berlaku.
 
+Poco F6 menyelesaikan retest 206 master. Arsip Aman 109.686.444 B dibuat
+dalam 75,08 detik dan dipulihkan dalam 108,74 detik. Arsip Sederhana
+109.686.478 B dibuat dalam 74,74 detik dan dipulihkan dalam 131,69 detik.
+Restore tanpa foto memerlukan 43,24 detik. Perubahan maksimum ruang bebas
+yang teramati 670.683.136 B mencakup seluruh run dengan tiga tujuan,
+arsip, staging, dan salinan penolakan. Kegagalan anggaran ruang yang
+disimulasikan mempertahankan master lama. Kode salah dan arsip terpotong
+ditolak. [Audit arsip besar Poco](evidence/m5132-production/poco-large-photo-backup.json).
+
+DV8910 menyelesaikan retest yang sama dengan 206 master. Arsip Aman
+109.686.446 B dibuat dalam 269,28 detik dan dipulihkan dalam 374,25 detik.
+Arsip Sederhana 109.686.477 B dibuat dalam 268,12 detik dan dipulihkan
+dalam 393,80 detik. Restore tanpa foto memerlukan 112,68 detik. Perubahan
+maksimum ruang bebas yang teramati 668.405.760 B. Empat pembacaan PID ADB
+timeout selama run, lalu runner menerima hasil akhir dan mengaudit fixture.
+[Audit arsip besar DV8910](evidence/m5132-production/dv-large-photo-backup.json).
+
+Uji portabilitas lintas perangkat lulus dari Poco F6 ke Realme C11. Poco
+menyiapkan arsip Aman 4.021.674 B dan Sederhana 4.021.708 B. SHA-256
+masing-masing cocok sebelum dan setelah transfer. Instalasi Realme memulihkan
+keduanya dengan kunci perangkat tersendiri, memeriksa ID dan hash master,
+nama, harga dan jumlah, lalu menjual barang hasil restore. Durasi 44,66 detik
+untuk Aman dan 39,47 detik untuk Sederhana. Fixture pertama belum bisa
+membuka direktori tujuan; perbaikan membuat direktori di dalam area fixture
+yang sudah ada. Tidak ada perubahan pada kode pemulihan produksi.
+[Ekspor Poco](evidence/m5132-production/poco-portable-export.json) ·
+[Impor Realme](evidence/m5132-production/realme-portable-import.json).
+
 Run awal Poco juga mendapati fixture memakai service Kasir generasi lama
 sesudah restore. Rerun merekonstruksi service sesuai alur aplikasi dan lulus.
 APK Android rilis universal terverifikasi untuk tiga ABI. Build split per ABI
 menemui konflik filter Gradle yang sudah ada; APK universal 124.759.480 B
 lulus verifikasi paket dan sertifikat. Hash serta byte payload native per ABI ada pada [bukti rilis](evidence/m5132-production/android-release.json).
-Tidak ada pengecualian baru yang disetujui. Paket mandiri tetap pada versi
+Pemilik membatasi bantuan langsung untuk uji fisik pada Poco F6 dan
+mengizinkan pemeriksaan mandiri pada perangkat lain. Realme C11 dan DV8910
+tetap perangkat wajib untuk pengujian otomatis yang relevan. Ambang E07
+tetap berlaku tanpa pengecualian yang disetujui.
+Paket mandiri tetap pada versi
 terakhir yang terverifikasi di M5.6.1; artefak uji hanya menargetkan
 `com.example.kasir_app.integration`.
 
@@ -330,6 +411,18 @@ audit paket, ABIs, UID, sertifikat, hash awal dan akhir. Entry smoke
 `integration_test/m5132_photo_benchmark_test.dart`. Kontrol A memakai
 `integration_test/support/m5132_benchmark.dart` pada baseline V92 dengan
 entrypoint yang memanggil `runM5132Benchmark()`, tanpa sumber foto.
+`KASIR_M5132_PHOTO_RECOVERY=<namespace angka unik>` memakai marker
+`M5132_PHOTO_RESTART_READY` untuk satu restart fixture melalui runner.
+`KASIR_M5132_LARGE_BACKUP=true` menambah arsip skala besar pada entry smoke.
+`KASIR_M5132_OFF_ONLY=true` menjalankan kontrol kandidat Mati sendiri pada
+entry benchmark dengan jumlah SKU dan sampel yang sama.
+`KASIR_M5132_ACTIVE_ONLY=true` menjalankan kontrol kandidat dengan foto
+aktif sendiri dan cakupan master penuh. `KASIR_M511_SEARCH_TRACE=true`
+mencatat waktu tahap internal Quick pada run diagnostik. Untuk uji lintas instalasi,
+`KASIR_M5132_PHOTO_HANDOFF=<namespace angka unik>` menyiapkan dua arsip
+sintetis. `tools/transfer_m5132_photo_fixture.py` menyalin hanya dua arsip
+tersebut dan fakta uji, kemudian memverifikasi checksum pada perangkat
+penerima. Fixture yang sama mengimpor arsip jika ada direktori `import`.
 Nomor build fixture dapat disamakan untuk menjaga larangan downgrade.
 Flag `KASIR_M5132_LARGE_BACKUP=true` membuat fixture cadangan foto yang
 melampaui 100 MiB. Aktifkan `KASIR_M5171_PROFILE_STAGES=true` untuk

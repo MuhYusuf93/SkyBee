@@ -5,10 +5,16 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/backup/application/photo_backup_payload.dart';
+import 'package:kasir_app/features/management/domain/management_role.dart';
 import 'package:kasir_app/features/product_photos/application/photo_encoding.dart';
 import 'package:kasir_app/features/product_photos/application/product_photo_files.dart';
+import 'package:kasir_app/features/product_photos/application/product_photo_service.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -25,6 +31,10 @@ void main() {
           switch (call.method) {
             case 'key':
               return key;
+            case 'storeUiRead':
+              return null;
+            case 'storeUiWrite':
+              return true;
             case 'syncDirectory':
               if (rejectDirectorySync) {
                 throw PlatformException(code: 'FIXTURE_SYNC_FAILED');
@@ -35,6 +45,52 @@ void main() {
           }
         });
   });
+
+  test(
+    'store presets preserve the photo preference and warehouse cannot toggle it',
+    () async {
+      final area = await Directory.systemTemp.createTemp('m5132-preset-');
+      final database = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${area.path}/store.db',
+      );
+      final app = AppServices(database);
+      final photos = ProductPhotoService(
+        database,
+        app.management,
+        const KasirPlatform(),
+      );
+      addTearDown(() async {
+        photos.dispose();
+        await database.close();
+        await area.delete(recursive: true);
+      });
+      await app.management.configure('Synthetic preset store', '4817', '4817');
+      await app.management.unlock('4817');
+      for (final enabled in [false, true]) {
+        if (enabled) await photos.setEnabled(true);
+        for (final template in StoreProfileTemplate.values) {
+          await app.settings.applyStoreProfile(
+            await app.settings.previewStoreProfile(template: template),
+          );
+          expect(
+            (await app.settings.preferences())['product_photos_enabled'],
+            enabled ? 1 : 0,
+          );
+        }
+      }
+      await app.management.reauthenticate('4817', 'security');
+      await app.management.setTaskPattern(
+        3,
+        warehousePin: '7284',
+        confirmation: '7284',
+      );
+      await app.management.unlock('7284', role: ManagementRole.warehouse);
+      await expectLater(photos.setEnabled(false), throwsA(isA<AppError>()));
+      expect((await app.settings.preferences())['product_photos_enabled'], 1);
+      expect(photos.enabled.value, isTrue);
+    },
+  );
 
   test(
     'private masters survive reopen and backup validates snapshot order',

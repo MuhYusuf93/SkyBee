@@ -42,7 +42,7 @@ void main() {
     });
     tearDownAll(() => root.delete(recursive: true));
     testWidgets(
-      'photo capture keeps the lit native preview until JPEG arrives',
+      'photo capture keeps the lit native preview through capture and rearms on retake',
       (tester) async {
         final messenger = tester.binding.defaultBinaryMessenger;
         final observer = RouteObserver<ModalRoute<dynamic>>();
@@ -147,6 +147,17 @@ void main() {
         expect(find.text('Use photo'), findsOneWidget);
         expect(camera, findsNothing);
         expect(views, hasLength(1));
+        await tester.tap(find.text('Retake'));
+        await waitFor(
+          () => events.where((method) => method == 'armPhoto').length == 2,
+        );
+        expect(camera, findsOneWidget);
+        expect(views, hasLength(2));
+        expect(find.text('Use photo'), findsNothing);
+        expect(
+          tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+          isFalse,
+        );
         await tester.pumpWidget(const SizedBox.shrink());
       },
       timeout: const Timeout(Duration(seconds: 30)),

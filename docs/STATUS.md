@@ -15,11 +15,17 @@ foto privat per barang, thumbnail opsional dan penyertaan master pada
 cadangan manual. Smoke migrasi dan pemulihan dua mode lulus pada Poco F6,
 Realme C11 dan DV8910 melalui APK integrasi terisolasi. Di Poco F6, AF
 otomatis serta pengambilan dan simpan dengan lampu di tempat gelap lulus
-setelah perbaikan lifecycle pratinjau. Gerbang kamera yang tersisa, E07,
-pemulihan koleksi besar, uji gangguan penyimpanan dan penerimaan UI
-perangkat masih terbuka. Impor PNG setelah PIN dan simpan pengganti lulus
-di Poco F6. Kandidat DV8910 menuntaskan 250 sampel, tetapi batas Quick
-serta overhead scan dan commit belum terpenuhi. Paket mandiri +91 tetap menjadi pemasangan terakhir
+setelah perbaikan lifecycle pratinjau. Impor PNG setelah PIN dan simpan
+pengganti lulus di Poco F6. Poco F6 dan DV8910 juga lulus backup dan restore
+206 master pada kedua mode, dengan arsip lebih dari 100 MiB. Transfer dan
+pemulihan kedua mode dari Poco F6 ke Realme C11 lulus. Restart staging dan
+promosi lulus pada ketiga perangkat. Overhead scan dan commit kandidat
+melewati batas pada ketiga perangkat. Latensi Quick melewati batas pada
+DV8910 dan Realme C11, termasuk pada baseline V92. Gerbang perangkat,
+penyimpanan dan UI yang tersisa masih terbuka.
+Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Pemeriksaan
+mandiri tetap mencakup ketiga perangkat. Pembatalan pemilih lulus di Poco F6.
+Paket mandiri +91 tetap menjadi pemasangan terakhir
 yang terverifikasi. Bukti eksperimen V71 dipertahankan sebagai rujukan historis.
 [Laporan penerimaan dan status pemasangan](M5132_ACCEPTANCE.md).
 

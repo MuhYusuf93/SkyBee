@@ -12,6 +12,7 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
+import 'package:kasir_app/features/cashier/application/cashier_search_trace.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
@@ -45,6 +46,7 @@ typedef BenchmarkMode = Future<void> Function(AppServices app, String mode);
 void runM5132Benchmark({
   SeedBenchmarkPhotos? seedPhotos,
   BenchmarkMode? setMode,
+  bool activeOnly = false,
   void Function(AppServices)? memoryPressure,
   void Function(AppServices)? dispose,
 }) {
@@ -147,7 +149,6 @@ void runM5132Benchmark({
           (widget) => widget is ListTile && widget.key == ValueKey(target),
         );
         final image = find.byKey(ValueKey('product-photo-${target.value}'));
-        final baseline = seedPhotos == null;
 
         Future<void> resetScreen(AppServices app) async {
           final observer = RouteObserver<ModalRoute<dynamic>>();
@@ -197,11 +198,25 @@ void runM5132Benchmark({
           final result = <String, Object?>{'condition': mode, 'sample': sample};
           if (sample >= 0 && sample < _searchSamples) {
             final quick = Stopwatch()..start();
-            await tester.enterText(cashierInput, query);
-            await waitFor(
-              () => visible(row) && tester.widget<ListTile>(row).onTap != null,
-            );
-            result['quickUs'] = quick.elapsedMicroseconds;
+            final phases = <String, int>{};
+            if (CashierSearchTrace.enabled) {
+              CashierSearchTrace.onPhase = (phase) {
+                if (phase.startsWith('quick.')) {
+                  phases[phase] = quick.elapsedMicroseconds;
+                }
+              };
+            }
+            try {
+              await tester.enterText(cashierInput, query);
+              await waitFor(
+                () =>
+                    visible(row) && tester.widget<ListTile>(row).onTap != null,
+              );
+              result['quickUs'] = quick.elapsedMicroseconds;
+              if (phases.isNotEmpty) result['quickTraceUs'] = phases;
+            } finally {
+              if (CashierSearchTrace.enabled) CashierSearchTrace.onPhase = null;
+            }
             if (mode == 'D') {
               final photo = Stopwatch()..start();
               try {
@@ -296,7 +311,11 @@ void runM5132Benchmark({
 
         // Each condition starts with identical business facts and its own
         // checkout history. Only C starts with an empty photo index.
-        if (seedPhotos != null) {
+        if (activeOnly && seedPhotos != null) {
+          debugPrint('M5132_BENCH_STAGE attach ${ids.length}');
+          await seedPhotos(source, ids);
+          cases['D'] = source;
+        } else if (seedPhotos != null) {
           cases['C'] = await fork('C');
           debugPrint('M5132_BENCH_STAGE attach ${ids.length}');
           await seedPhotos(source, ids);
@@ -304,9 +323,12 @@ void runM5132Benchmark({
             cases[label] = await fork(label, photos: true);
           }
         } else {
-          cases['A'] = source;
+          cases[setMode == null ? 'A' : 'B'] = source;
         }
-        final modes = baseline ? ['A'] : ['B', 'C', 'D', 'D-delayed', 'E'];
+        final modes = [
+          for (final label in ['A', 'B', 'C', 'D', 'D-delayed', 'E'])
+            if (cases.containsKey(label)) label,
+        ];
         debugPrint('M5132_BENCH_STAGE measure');
         final countersBefore = await _processCounters();
         final initial = await _availableDataBytes(root);

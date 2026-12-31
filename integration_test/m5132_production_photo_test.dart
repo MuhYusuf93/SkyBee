@@ -22,6 +22,8 @@ import 'package:sqflite/sqflite.dart';
 const _pin = '8341';
 const _large = bool.fromEnvironment('KASIR_M5132_LARGE_BACKUP');
 const _recovery = String.fromEnvironment('KASIR_M5132_PHOTO_RECOVERY');
+const _handoff = String.fromEnvironment('KASIR_M5132_PHOTO_HANDOFF');
+const _restoreFault = bool.fromEnvironment('KASIR_M5132_RESTORE_FAULT');
 final _code = List.filled(32, 'c7').join();
 
 Future<void> _expectRejected(Future<BackupInspection> Function() action) async {
@@ -51,6 +53,23 @@ Future<void> main() async {
   if (_recovery.isNotEmpty) {
     await _checkRecovery();
     return;
+  }
+  Directory? handoff;
+  if (_handoff.isNotEmpty) {
+    if (!RegExp(r'^\d{10,20}$').hasMatch(_handoff)) {
+      throw StateError('A unique numeric handoff namespace is required');
+    }
+    handoff = Directory('${await getDatabasesPath()}/m5132_handoff_$_handoff');
+    final input = Directory('${handoff.path}/import');
+    if (await input.exists()) {
+      if (_restoreFault) {
+        await _checkRestoreFault(input);
+      } else {
+        await _restoreOnOtherDevice(input);
+      }
+      return;
+    }
+    if (_restoreFault) throw StateError('Portable fixture input is missing');
   }
   final watch = Stopwatch()..start();
   final root = await Directory(
@@ -298,6 +317,25 @@ Future<void> main() async {
       );
     }
     checks.add('safeAndSimpleSnapshots');
+    if (handoff != null) {
+      final output = await Directory(
+        '${handoff.path}/export',
+      ).create(recursive: true);
+      await safe.file.copy('${output.path}/safe.kasirbackup');
+      await simple.file.copy('${output.path}/simple.kasirbackup');
+      final detail = await source.inventory.detail(product);
+      await File('${output.path}/facts.json').writeAsString(
+        jsonEncode({
+          'id': product.value,
+          'name': detail.displayName,
+          'price': detail.priceMinor,
+          'quantity': detail.quantity,
+          'refs': [for (final item in refs) item.toRow()],
+        }),
+        flush: true,
+      );
+      checks.add('syntheticArchivesStagedForOtherDevice');
+    }
     stage = 'diskBudget';
     if (_large) await source.management.unlock(_pin);
     var freeChecks = 0;
@@ -455,6 +493,225 @@ Future<void> main() async {
     debugPrint(
       stage == 'complete' ? 'All tests passed!' : 'Some tests failed.',
     );
+  }
+}
+
+/// The runner copies these synthetic archives into the other device's private
+/// fixture directory. The receiving installation creates its own key aliases.
+Future<void> _restoreOnOtherDevice(Directory input) async {
+  final facts =
+      jsonDecode(await File('${input.path}/facts.json').readAsString())
+          as Map<String, dynamic>;
+  final id = EntityId(facts['id'] as String);
+  final refs = (facts['refs'] as List).cast<Map<String, dynamic>>();
+  final timings = <String, int>{};
+  final root = await input.parent.createTemp('received_');
+
+  try {
+    for (final (index, mode, code) in [(2, 'safe', _code), (3, 'simple', '')]) {
+      final platform = KasirPlatform(
+        fixtureNamespace: 'test-m51-$_handoff$index',
+      );
+      final path = '${root.path}/$mode.db';
+      final database = DatabaseCoordinator(
+        factory: databaseFactory,
+        databasePath: path,
+        encryption: EncryptedDatabase(
+          path,
+          keyName: 'portable-$mode',
+          platform: platform,
+        ),
+      );
+      var app = AppServices(database, backupPlatform: platform);
+      try {
+        final watch = Stopwatch()..start();
+        final selected = await app.backups.inspectBeforeSetup(
+          File('${input.path}/$mode.kasirbackup'),
+          code,
+        );
+        try {
+          await app.backups.restoreBeforeSetup(selected, confirmed: true);
+        } finally {
+          await selected.dispose();
+        }
+        timings[mode] = watch.elapsedMilliseconds;
+        app.photoLoader?.dispose();
+        app.productPhotos?.dispose();
+        app = AppServices(database, backupPlatform: platform);
+        final actual = await database.read((sql) async {
+          await DatabaseValidation.integrity(sql);
+          return sql.query(productPhotoTable, orderBy: 'product_id');
+        });
+        _verify(actual.length == refs.length, 'Incomplete device handoff');
+        final expectedByProduct = {
+          for (final ref in refs) ref['product_id']: ref,
+        };
+        for (final row in actual) {
+          final ref = ProductPhotoRef.fromRow(row);
+          final expected = expectedByProduct[ref.product];
+          _verify(
+            ref.asset == expected?['asset_id'] &&
+                ref.hash == expected?['sha256'],
+            'Master changed during device handoff',
+          );
+          await app.productPhotos!.files.read(ref);
+        }
+        await app.management.unlock(_pin);
+        final detail = await app.inventory.detail(id);
+        _verify(
+          detail.displayName == facts['name'] &&
+              detail.priceMinor == facts['price'] &&
+              detail.quantity == facts['quantity'],
+          'Business facts changed during device handoff',
+        );
+        var cart = await app.cart.open();
+        cart = await app.cart.add(cart.id, id);
+        await app.checkout.submit(
+          cart.id,
+          cart.revision,
+          const CheckoutInput(),
+        );
+      } finally {
+        app.photoLoader?.dispose();
+        app.productPhotos?.dispose();
+        await database.close();
+      }
+    }
+    debugPrint(
+      'M5132_PHOTO_RESULT ${jsonEncode({'result': 'PASS', 'deviceHandoff': true, 'masters': refs.length, 'restoreMs': timings, 'checkout': true})}',
+    );
+    debugPrint('All tests passed!');
+  } catch (error) {
+    debugPrint('M5132_PHOTO_HANDOFF_FAILURE ${error.runtimeType}: $error');
+    debugPrint('Some tests failed.');
+  }
+}
+
+/// Exercises an active synthetic store, where both its current master and the
+/// incoming master exist before a failed database promotion.
+Future<void> _checkRestoreFault(Directory input) async {
+  final root = await input.parent.createTemp('rollback_');
+  final path = '${root.path}/target.db';
+  final platform = KasirPlatform(
+    fixtureNamespace: 'test-m51-${DateTime.now().microsecondsSinceEpoch}',
+  );
+  final database = DatabaseCoordinator(
+    factory: databaseFactory,
+    databasePath: path,
+    encryption: EncryptedDatabase(
+      path,
+      keyName: 'rollback',
+      platform: platform,
+    ),
+  );
+  var app = AppServices(database, backupPlatform: platform);
+  var stage = 'setup';
+  try {
+    await app.management.configure('Existing synthetic store', _pin, _pin);
+    await app.management.unlock(_pin);
+    final photos = app.productPhotos!;
+    await photos.setEnabled(true);
+    final raster = img.Image(width: 96, height: 96)
+      ..clear(img.ColorRgb8(80, 30, 120));
+    final prepared = encodeProductPhoto(img.encodePng(raster));
+    final product = await photos.withEdit(
+      (replacement: prepared, remove: false),
+      (commit) => app.inventory.create(
+        ProductInput(name: 'Existing drink', sellingPrice: Rupiah(4000)),
+        initialQuantity: 4,
+        unitCost: CostAmount.fromRupiah(Rupiah(900)),
+        commitPhoto: commit,
+      ),
+    );
+    stage = 'restoreBudget';
+    final archive = File('${input.path}/safe.kasirbackup');
+    final constrained = BackupService(
+      database,
+      app.management,
+      platform: platform,
+      availableBytes: (_) async => 1,
+    );
+    await app.management.reauthenticate(_pin, 'restore');
+    final selection = await app.backups.inspect(archive, _code);
+    try {
+      await constrained.restore(selection, confirmReplaceAndDrafts: true);
+      throw StateError('Restore ignored its storage budget');
+    } on AppError catch (error) {
+      _verify(
+        error.message == 'productPhotoBackupSpace',
+        'Unexpected restore space failure',
+      );
+    } finally {
+      await selection.dispose();
+    }
+    _verify(
+      (await app.inventory.detail(product)).quantity == 4,
+      'Space rejection changed stock',
+    );
+
+    stage = 'interruptedRestore';
+    const interruption = 'Synthetic photo restore interruption';
+    var reached = false;
+    final failing = BackupService(
+      database,
+      app.management,
+      platform: platform,
+      testStage: (phase) async {
+        if (phase == 'promotion:newMoved') {
+          reached = true;
+          throw StateError(interruption);
+        }
+      },
+    );
+    final incoming = await failing.inspect(archive, _code);
+    try {
+      await app.management.reauthenticate(_pin, 'restore');
+      await failing.restore(incoming, confirmReplaceAndDrafts: true);
+      throw StateError('Restore ignored the requested interruption');
+    } on StateError catch (error) {
+      _verify(
+        reached && error.message == interruption,
+        'Did not reach rollback phase',
+      );
+    } finally {
+      await incoming.dispose();
+    }
+    stage = 'reopen';
+    app.photoLoader?.dispose();
+    app.productPhotos?.dispose();
+    app = AppServices(database, backupPlatform: platform);
+    final row = await database.read((sql) async {
+      await DatabaseValidation.integrity(sql);
+      return (await sql.query(productPhotoTable)).single;
+    });
+    final reference = ProductPhotoRef.fromRow(row);
+    _verify(
+      reference.product == product.value,
+      'Rollback changed the photo reference',
+    );
+    reference.validate(prepared.jpeg);
+    await app.productPhotos!.files.read(reference);
+    await app.management.unlock(_pin);
+    _verify(
+      (await app.inventory.detail(product)).quantity == 4,
+      'Rollback changed stock',
+    );
+    var cart = await app.cart.open();
+    cart = await app.cart.add(cart.id, product);
+    await app.checkout.submit(cart.id, cart.revision, const CheckoutInput());
+    debugPrint(
+      'M5132_PHOTO_RESULT {"result":"PASS","restoreSpaceRejected":true,"promotionRolledBack":true,"priorMasterPreserved":true,"checkout":true}',
+    );
+    debugPrint('All tests passed!');
+  } catch (error) {
+    debugPrint(
+      'M5132_PHOTO_RESTORE_FAULT_FAILURE $stage ${error.runtimeType}: $error',
+    );
+    debugPrint('Some tests failed.');
+  } finally {
+    app.photoLoader?.dispose();
+    app.productPhotos?.dispose();
+    await database.close();
   }
 }
 

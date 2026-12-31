@@ -1,0 +1,57 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3470,
+  "candidateSha256": "de57f61245dcaf35ab855b1534e82ce2ff0bc3f9b65b16701e2134ec30683ab9",
+  "priorApkSha256": "32926cf4020138f6c2b9dfee16e40567ec99edcdd1551186a3504e730eb0499a",
+  "facts": {
+    "result": "PASS",
+    "stage": "complete",
+    "checks": [
+      "migrationV92toV93AndDefaultOff",
+      "staleEditKeepsPriorPhoto",
+      "safeAndSimpleSnapshots",
+      "syntheticArchivesStagedForOtherDevice",
+      "photoBackupDiskBudgetPreservesMaster",
+      "wrongCodeAndTruncatedArchiveRejected",
+      "portableRestoreWithIndependentKeysAndCheckout",
+      "missingPhotoPlaceholderAndCheckout"
+    ],
+    "timings": {
+      "safeBackupMs": 7296,
+      "simpleBackupMs": 8139,
+      "afterBackupFreeBytes": 219985518592,
+      "safeBackupBytes": 4021674,
+      "simpleBackupBytes": 4021708,
+      "restore2Ms": 12289,
+      "restore3Ms": 36496,
+      "restore4Ms": 39418,
+      "afterRestoreFreeBytes": 219961360384,
+      "observedFreeBytesDelta": 40484864
+    },
+    "elapsedMs": 144341
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 176,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}
