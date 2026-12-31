@@ -1,0 +1,17 @@
+{
+  "device": "realme",
+  "checkedUtc": "2026-12-31T14:05:11.051567+00:00",
+  "adbOnline": true,
+  "reportedDevice": "RMX3231",
+  "fixtureUid": 10238,
+  "fixtureApkSha256": "467e81abd03ddaad595b613a4e32c74105711215210788669d7dd59bd763fbe9",
+  "priorRunPid": 23909,
+  "sameRunProcessObservedBeforeCleanup": true,
+  "fixtureProcessStopped": true,
+  "fixtureExitReasonsBeforeCleanup": [],
+  "additionalTimingSamplesRecovered": 0,
+  "terminalResultRecovered": false,
+  "protectedPackagesPresent": [],
+  "recordedPackageIdentitiesStableDuringCleanup": true,
+  "originalBenchmarkFingerprintAuditVerified": false
+}

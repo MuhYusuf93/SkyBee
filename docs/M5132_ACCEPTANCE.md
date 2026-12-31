@@ -789,6 +789,13 @@ terminal maupun audit akhir. Tiga sampel parsial disimpan sebagai
 diagnostik dan tidak menghasilkan p95 penerimaan. D lengkap dari putaran
 sebelumnya masih merupakan pembandingan terakhir Realme yang diaudit.
 [Bukti interupsi Realme D](evidence/m5132-production/realme-benchmark-final-boundaries-d-interrupted.json).
+Setelah USB kembali terdeteksi, shell Realme merespons, SHA-256 APK dan
+UID fixture cocok, dan PID sebelumnya masih teramati. Log yang tersedia
+tidak berisi sampel tambahan atau hasil terminal. Proses fixture
+dihentikan dan keluarnya diverifikasi. Identitas paket yang terdaftar
+tetap cocok saat pembersihan. Audit sidik jari lengkap dari benchmark
+terputus tetap belum terverifikasi.
+[Bukti pemulihan ADB Realme](evidence/m5132-production/realme-final-benchmark-adb-recovery.json).
 
 ### 9.4–9.5 · Integritas aset, tampilan dan regresi
 

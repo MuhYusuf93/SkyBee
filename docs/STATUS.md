@@ -58,6 +58,9 @@ Retest DV8910 lulus kedua batas thumbnail, tetapi Quick 1.283,0 ms dan
 Deep 2.217,8 ms masih di atas target. Pengoptimalan dihentikan sesuai
 batas satu putaran dari Pemilik. Status milestone tetap OPEN.
 Retest Realme berhenti setelah tiga sampel karena shell ADB tidak merespons.
+Shell kembali merespons setelah USB terdeteksi kembali. APK dan UID
+fixture cocok dan proses yang tersisa dihentikan dengan verifikasi.
+Hasil terminal dan sidik jari akhir run terputus belum terverifikasi.
 Hasil rute native, uji SQL berpasangan dan checkout saat cadangan sebelumnya
 telah diaudit.
 Pemilik membatasi bantuan langsung uji fisik pada Poco F6. Perbandingan
