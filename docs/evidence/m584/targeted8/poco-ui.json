@@ -1,0 +1,205 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3595,
+  "candidateSha256": "2b438044ebd9892f3425939106e7e921de64614048650178c4d480a85d1a8d60",
+  "priorApkSha256": "d28da39d143edd4ed7721dd39519d7f671edcc2f8856efe589c1f284f92402bf",
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "TotalTime": 924,
+      "WaitTime": 937,
+      "LaunchState": "COLD"
+    }
+  ],
+  "facts": {
+    "schema": 95,
+    "captures": [
+      "kasir-satu-huruf",
+      "kasir-kata-mirip",
+      "pengaturan-koreksi",
+      "gudang-terbaru"
+    ],
+    "managedSort": true,
+    "deepBothDirections": true,
+    "liveReceipt": true,
+    "migration94": true,
+    "safeRestore": true
+  },
+  "thumbnailSamples": [
+    {
+      "sample": 0,
+      "coldUs": 216377,
+      "warmUs": 130831
+    },
+    {
+      "sample": 1,
+      "coldUs": 224548,
+      "warmUs": 132900
+    },
+    {
+      "sample": 2,
+      "coldUs": 251025,
+      "warmUs": 130373
+    },
+    {
+      "sample": 3,
+      "coldUs": 224438,
+      "warmUs": 115644
+    },
+    {
+      "sample": 4,
+      "coldUs": 232366,
+      "warmUs": 134846
+    },
+    {
+      "sample": 5,
+      "coldUs": 230498,
+      "warmUs": 126307
+    },
+    {
+      "sample": 6,
+      "coldUs": 200014,
+      "warmUs": 140074
+    },
+    {
+      "sample": 7,
+      "coldUs": 232504,
+      "warmUs": 131598
+    },
+    {
+      "sample": 8,
+      "coldUs": 215928,
+      "warmUs": 135595
+    },
+    {
+      "sample": 9,
+      "coldUs": 225082,
+      "warmUs": 134524
+    },
+    {
+      "sample": 10,
+      "coldUs": 242411,
+      "warmUs": 126428
+    },
+    {
+      "sample": 11,
+      "coldUs": 215829,
+      "warmUs": 127969
+    },
+    {
+      "sample": 12,
+      "coldUs": 225478,
+      "warmUs": 128616
+    },
+    {
+      "sample": 13,
+      "coldUs": 232550,
+      "warmUs": 137804
+    },
+    {
+      "sample": 14,
+      "coldUs": 238558,
+      "warmUs": 143484
+    },
+    {
+      "sample": 15,
+      "coldUs": 215396,
+      "warmUs": 127167
+    },
+    {
+      "sample": 16,
+      "coldUs": 216015,
+      "warmUs": 136147
+    },
+    {
+      "sample": 17,
+      "coldUs": 276330,
+      "warmUs": 142747
+    },
+    {
+      "sample": 18,
+      "coldUs": 235954,
+      "warmUs": 132563
+    },
+    {
+      "sample": 19,
+      "coldUs": 238747,
+      "warmUs": 129060
+    },
+    {
+      "sample": 20,
+      "coldUs": 204824,
+      "warmUs": 144167
+    },
+    {
+      "sample": 21,
+      "coldUs": 220056,
+      "warmUs": 127638
+    },
+    {
+      "sample": 22,
+      "coldUs": 232806,
+      "warmUs": 145458
+    },
+    {
+      "sample": 23,
+      "coldUs": 226126,
+      "warmUs": 116003
+    },
+    {
+      "sample": 24,
+      "coldUs": 225699,
+      "warmUs": 137689
+    },
+    {
+      "sample": 25,
+      "coldUs": 229334,
+      "warmUs": 134154
+    },
+    {
+      "sample": 26,
+      "coldUs": 232846,
+      "warmUs": 128517
+    },
+    {
+      "sample": 27,
+      "coldUs": 224807,
+      "warmUs": 135218
+    },
+    {
+      "sample": 28,
+      "coldUs": 231044,
+      "warmUs": 132918
+    },
+    {
+      "sample": 29,
+      "coldUs": 251527,
+      "warmUs": 125876
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 180,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "terminalSuccessObserved": true
+}

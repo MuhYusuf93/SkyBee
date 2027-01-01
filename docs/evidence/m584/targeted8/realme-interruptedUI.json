@@ -1,0 +1,25 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 8298,
+  "candidateSha256": "2b438044ebd9892f3425939106e7e921de64614048650178c4d480a85d1a8d60",
+  "priorApkSha256": "d28da39d143edd4ed7721dd39519d7f671edcc2f8856efe589c1f284f92402bf",
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "TotalTime": 8276,
+      "WaitTime": 8295,
+      "LaunchState": "COLD"
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": null,
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "RuntimeError('adb.exe exited 1')",
+  "terminalSuccessObserved": false
+}

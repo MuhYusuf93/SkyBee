@@ -2,17 +2,14 @@
 
 ## M5.8.4 · Adaptive Search Refinement · OPEN
 
-Kandidat `0.5.17+96 / V95` menambahkan waktu pengelolaan per SKU.
-Saran Gudang lokal satu huruf dan pilihan Terakhir dikelola memakai
-kolom ini. Penjualan dan retur Kasir tidak menggeser prioritas.
-Pemilik menerima dua regresi scan P6 dalam batas yang tercatat di laporan.
-Anggaran 6/6 habis. Versi mandiri Poco F6 tetap +93/V94. M5.18 ditunda.
-Urutan dua arah, migrasi dan Restore Aman lulus pada ketiga perangkat.
-QR, Pindai lagi, Code 128 dan tombol kembali lulus di Poco.
-Hasil +96 menunjukkan 79/80 kondisi Kasir dan 35/40 Quick Gudang
-lulus. Pada 10.002 SKU, xabun Gudang gagal di ketiganya, sabun Gudang
-gagal di Realme dan DV, xabun Kasir gagal di Realme. Scan Poco 500
-melampaui pengecualian P6. Perlu keputusan Pemilik.
+Kandidat `0.5.17+98 / V95` di cabang `m584-adaptive-search` mempertahankan
+Terakhir dikelola dan ranking satu huruf. P7 dan P8 khusus Quick Gudang
+selesai, anggaran 8/8 terpakai. Gudang 40/40 dan Kasir 79/80. Perlu
+keputusan Pemilik untuk tiga kegagalan pada 10.002 SKU, yaitu Quick
+Kasir xabun Realme (1854,576 ms), scan Poco (164,893 ms) dan scan DV
+(261,714 ms). Hanya scan Poco 500 menggunakan penerimaan terbatas P6.
+Bukti kamera fisik +96 tetap berlaku. Tidak ada merge atau rollout.
+Versi mandiri Poco F6 tetap +93/V94. M5.18 ditunda.
 [Laporan perangkat, regresi dan gerbang](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Perbaikan akses pengelolaan tanpa PIN per peran · SELESAI

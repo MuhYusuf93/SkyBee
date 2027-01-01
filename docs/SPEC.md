@@ -38,6 +38,10 @@
   `updated_at` atau waktu pemulihan.
 - Prapenyaringan ID wajib mencakup semua kecocokan normal dan calon
   koreksi yang sah. Batas shortlist koreksi tidak membatasi hasil normal.
+  Pada V95, saran Gudang aktif tanpa filter untuk satu kata ASCII 4–18
+  huruf dapat memakai gabungan ID sebelum penilaian. Pemeriksaan akhir
+  tetap memakai skor lengkap. Kueri arsip, filter, satuan majemuk dan
+  masukan non-ASCII mempertahankan jalur cakupan penuh.
   [Cakupan dan penerimaan](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Akses rutin pengelolaan tanpa PIN per peran

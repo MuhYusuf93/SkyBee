@@ -1,0 +1,74 @@
+[
+  {
+    "file": "targeted-r7.apk",
+    "sha256": "6adc21b60da7959c66b03c3b713531cce3446d80bfcd4a47dd4837d83fe91700",
+    "bytes": 162496890,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 97,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "bec218509c7ea06137f5f88ac75e92a4abfc06a9",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "targeted-accept.apk",
+    "sha256": "0a4536c2fa31c60866db848529add68fb8c50abc7e9c5cbb26263b47cb43df4a",
+    "bytes": 227950420,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 97,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "bec218509c7ea06137f5f88ac75e92a4abfc06a9",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "targeted-ui.apk",
+    "sha256": "aac005b33bbbe3ca22eb8659ec4c84b85229f364d6735cca30c16d40cd5ec06a",
+    "bytes": 228294484,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 97,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "bec218509c7ea06137f5f88ac75e92a4abfc06a9",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "targeted-ordinary-release.apk",
+    "sha256": "648dec2e349a9055382d66d59734ed2aeb7d4a2df51be943968ea2423816c2d6",
+    "bytes": 124939704,
+    "package": "com.example.kasir_app",
+    "versionCode": 97,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "bec218509c7ea06137f5f88ac75e92a4abfc06a9",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "release",
+    "aligned16k": true
+  }
+]

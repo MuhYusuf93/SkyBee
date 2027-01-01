@@ -479,7 +479,9 @@ flowchart TD
   Gudang lokal mendahulukan kode persis, lalu SKU cocok yang paling baru
   dikelola di Gudang. Jika waktunya sama atau belum diketahui, relevansi,
   nama dan ID menentukan posisi. Input dua huruf atau lebih tetap memakai
-  urutan biasa. Label
+  urutan biasa. Untuk saran Gudang 4–18 huruf tanpa filter, prapenyaringan
+  internal mempertahankan kecocokan normal termasuk alias, satuan, kode dan
+  kelompok, lalu memeriksa skor akhir sebelum membatasi jumlah saran. Label
   ketersediaan bersama menerangkan stok fisik/bebas, batch dan reservasi yang
   relevan. Keranjang dan checkout memeriksa jual dengan fakta resmi melalui
   `CashierProduct.canSell()` dan validasi service. Gudang menawarkan **Urut

@@ -1,11 +1,10 @@
 # SkyBee Kasir
 
 **M5.8.4 · Adaptive Search Refinement · OPEN.** Kandidat Android
-`0.5.17+96 / V95` memakai riwayat pengelolaan Gudang untuk saran lokal
-satu huruf dan pilihan **Terakhir dikelola** pada katalog serta Deep.
-Kasir tetap memakai statistik 30 hari. Versi mandiri Poco F6 tetap
-`0.5.17+93 / V94`. Enam putaran terpakai. Dua pengecualian scan P6
-bersifat terbatas. Batas Quick dan scan masih menghalangi penutupan.
+`0.5.17+98 / V95` mempertahankan Terakhir dikelola dan mengurangi
+pekerjaan pencarian Gudang tanpa mengubah hasil. Quick Gudang lulus 40/40.
+Setelah 8/8 putaran, Quick Kasir Realme dan scan Poco serta DV8910 pada
+10.002 SKU masih menghalangi penutupan. Versi mandiri Poco tetap +93/V94.
 M5.18 menunggu penutupan dan instruksi Pemilik.
 [Laporan dan gerbang](docs/M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 

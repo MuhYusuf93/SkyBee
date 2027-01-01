@@ -11,7 +11,8 @@
 | M584-B3 | Terakhir dikelola / Last managed menggantikan Terakhir diubah di slot lama, arah naik/turun, NULL terakhir, kelompok dan Deep lokal. | PASS keyset dua arah dan [matriks perangkat](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 | M584-V95 | Waktu per SKU atomik, perubahan nyata Gudang saja, histori lama kosong. | PASS migrasi serta Restore Aman pada tiga perangkat, rollback dan retry host di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 | M584-C | QR fisik, Pindai lagi, Code 128 dan kembali lewat UI Poco. | [PASS +96](evidence/m584/managed/poco-camera2.json), dua SKU masing-masing satu. |
-| M584-G | Tiga perangkat, kinerja bertingkat, UI/UX, isolasi dan rollout setelah CLOSED. | OPEN. P6 Kasir 80/80. Dua pengecualian scan khusus P6 dibatasi delta aslinya. Kasir 79/80, Gudang 35/40. Scan Poco 500 melebihi penerimaan P6. [Gerbang +96](evidence/m584/managed/BENCHMARK.md). Rollout BLOCKED. |
+| M584-B4 | Saran Gudang tanpa filter mempertahankan ID, skor, urutan, kode persis serta batas koreksi dan halaman. | PASS diferensial [10.002 dan 96 SKU](../test/m584_warehouse_plan_test.dart), termasuk jalur penuh untuk arsip dan filter. |
+| M584-G | Tiga perangkat, kinerja bertingkat, UI/UX, isolasi dan rollout setelah CLOSED. | OPEN +98/V95. [Gudang 40/40, Kasir 79/80](evidence/m584/targeted8/BENCHMARK.md). Quick Kasir Realme xabun dan scan Poco serta DV 10.002 FAIL. Scan Poco 500 diterima dengan pengecualian. Rollout BLOCKED. |
 
 ## Akses pengelolaan tanpa PIN per peran
 

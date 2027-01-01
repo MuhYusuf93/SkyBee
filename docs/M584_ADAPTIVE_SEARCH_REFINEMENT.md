@@ -1,5 +1,195 @@
 # M5.8.4 · Adaptive Search Refinement · OPEN
 
+## Putaran khusus Quick Gudang · 2 Januari 2027
+
+Mandat baru mengizinkan maksimal dua putaran khusus sesudah
+`e3ecf7676d5b82c02dc2c8d11374a19c84ac4c55` di cabang
+`m584-adaptive-search`. Tidak ada perubahan kebijakan umum atau
+dispensasi baru. Rilis +93/V94 di remote main `74dead2c4ab62bd29ff2607e89b6ea96d47bb03a`,
+P6 +94/V94 `4053a3be031a3688844519100d0208204fce8e84`,
++96/V95 `d03c0129e384897e1de688c03b682148686ad9a0` dan
+harness `8ea9f74afb2cc49aa4cf4047bb407afcf317af0c` dipertahankan.
+Hash lokal APK profile +96 cocok dengan [manifest](evidence/m584/managed/builds.json)
+`1fa90bb2de9c465ca0beda45a0f05318d95feab14365e07663913ead7ae4c131`.
+Checkout main lokal terpisah berada di +92/V93 saat pemeriksaan awal.
+Tidak ada tabrakan dengan V95.
+
+### Diagnosis dan ledger P7
+
+Masalah menengah pada pembacaan SQL. InventoryProvider membatalkan
+permintaan lama, menyalin cakupan katalog, lalu menjalankan pencarian
+adaptif 12 saran. Profil lite, balanced dan enhanced memakai debounce
+300/220/150 ms serta anggaran typo 100/240/450. InventoryService memeriksa
+akses sebelum kueri, memperkaya halaman terpilih dengan stok, label dan
+alternatif kelompok, lalu memeriksa hari dan generasi basis data.
+Waktu UI mencakup render hingga hasil pertama dapat disentuh.
+Pada +96, median lease aktif sabun/xabun di 10.002 SKU yaitu 518/796 ms
+pada Poco, 3116/5230 pada Realme dan 2685/4290 pada DV. Antrean dan
+gerbang jauh lebih kecil. Lease juga memuat pekerjaan selain SQL.
+
+[Plan awal](evidence/m584/targeted/before-plans.json) dan
+[perbandingan dalam satu fixture](evidence/m584/targeted/diff-plans.json)
+memisahkan jalur penuh, shortlist, gabungan ID dan hasil terverifikasi.
+Windows FFI, 10.002 produk aktif, n=1 per pernyataan, anggaran 100.
+Sebelumnya pencarian memakai products_selection_price untuk is_deleted
+dan mengevaluasi ekspresi relevansi dalam cakupan lebar. Pada fixture
+ini shortlist sabun/xabun berisi 3/2 ID dan gabungan ID juga 3/2,
+dengan satu hasil sah masing-masing. Waktu penuh vs P7 dalam probe
+berpasangan 44,257→34,103 ms dan 51,192→34,439 ms. Angka host hanya
+diagnostik. Saran s dan sa berpotensi mengumpulkan 2.002 ID per kueri
+dan tidak dialihkan ke jalur baru.
+
+P7 `bec2185`, 0.5.17+97/V95, mengubah hanya SQL saran di
+[warehouse_query.dart](../lib/features/inventory/application/warehouse_query.dart)
+dan identitas build. Hipotesisnya adalah menghindari skor lengkap bagi
+produk yang mustahil cocok. Shortlist aktif mempertahankan urutan nama
+biner dan ID serta batas profil. activeWordIds dari jalur P6 menghimpun
+semua kemungkinan kecocokan normal dan shortlist melalui UNION. Huruf
+berurutan diperlukan untuk kecocokan biasa pada nama dan alias.
+Kode, kategori, satuan pembelian dan semua anggota kelompok diperiksa
+melalui sumber tersendiri. CROSS JOIN mengambil produk per ID melalui
+indeks primer. Skor penuh tetap menentukan kecocokan, urutan dan LIMIT.
+Tidak ada aliran daftar ID ke Dart, indeks, cache, perubahan matcher
+bersama, skema, debounce, hak akses, protokol atau jalur tulis.
+Kueri selain satu kata ASCII 4–18 dengan shortlist aktif, arsip, filter,
+selection, daftar utama serta keyset tetap pada jalur awal.
+
+Uji diferensial tambahan `651f076` membandingkan seluruh kolom terurut
+dengan cabang skor penuh pada basis data yang sama. Fixture 96 SKU
+meliputi hasil melebihi halaman, stok dan arsip, kode xabun persis,
+barcode nol awal, SKU, label, alias, kategori, kelompok, varian, satuan
+pembelian, kata majemuk dan batas typo 0/3/100. Risiko data padat tetap
+ada karena semua kandidat normal wajib lolos prapenyaringan.
+Suite host 90 lulus dan dua dilewati. Dua uji plan/diferensial lulus
+sesudah perapian. Angka antarsuite bertumpang tindih.
+
+### Pengukuran P7 dan keputusan
+
+[Hasil +97](evidence/m584/targeted/BENCHMARK.md) · [APK](evidence/m584/targeted/builds.json).
+Probe UI n=4 di 10.002 SKU mengindikasikan xabun di bawah batas,
+tetapi n=30 menunjukkan dua kegagalan. Gudang 38/40, Kasir 80/80.
+Sabun lulus di ketiganya. Pada Realme dan DV, xabun mencapai 1828,798
+dan 1863,875 ms dengan median lease aktif 1395,07 dan 1431,28 ms.
+Poco 500 scan 143,405 ms ACCEPTED BY OWNER. DV 10.002 scan 273,467 ms
+FAIL. Realme 5000 scan 389,470 ms, turun 38,582 ms dari +96 yang
+sebelumnya naik 62,386 ms terhadap P6. Tanpa pasangan +93.
+Keputusan setelah P7 adalah mempertahankan prapenyaringan dan menggunakan
+satu putaran tersisa untuk mencegah penghitungan berulang pada shortlist.
+Uji UI terpisah +97 hanya dijalankan pada Poco. Realme dan DV beralih
+ke fixture UI kandidat akhir. Kegagalan scan tidak menjadi dasar P8.
+
+### Ledger P8
+
+[Plan P8](evidence/m584/targeted8/diff-plans.json) · [APK](evidence/m584/targeted8/builds.json).
+Pada P7, EXPLAIN host untuk xabun menampilkan tiga cabang SCAN p terkait
+shortlist, termasuk LIST SUBQUERY berulang. Ini indikasi kerja berulang
+dalam plan host, bukan pengukuran berapa kali SQLCipher mengeksekusinya.
+P8 `1792d9a`, 0.5.17+98/V95, hanya mengubah kueri saran yang sama.
+UNION ALL dan MAX per ID membawa izin koreksi dari shortlist yang telah
+diurutkan dan dibatasi sekali. Kecocokan normal tidak bergantung pada
+izin tersebut. LIMIT -1 OFFSET 0 membatasi penggabungan subkueri oleh
+planner tanpa membatasi jumlah baris. Satu cabang membaca produk untuk
+shortlist, lalu pencarian per ID dan pemindaian hasil skor. Dalam probe
+FFI n=1 pada proses P8, sabun penuh/P8 68,683/23,090 ms dan xabun
+78,113/22,859 ms. Dua pengujian diferensial lulus kembali. Risiko
+tambahan ialah pengelompokan sementara pada cakupan padat. Tidak ada
+perubahan Kasir, Deep, kamera, `updated_at`, timestamp Gudang atau migrasi.
+
+### Pengukuran akhir dan keputusan
+
+**OPEN, pertahankan P8.** Anggaran tambahan 2/2 dan kumulatif 8/8
+terpakai. Tidak ada putaran lanjutan. Dengan P7 dua kondisi Gudang masih
+gagal. P8 memenuhi seluruh 40 batas termasuk 500 dan 5000, tanpa memotong
+kandidat atau mengubah fitur. Pada 10.002 SKU, sa Realme 1518,952 ms
+masih di atas sasaran ideal 1500 namun di bawah batas 1800.
+[Penerimaan +98, tabel lengkap](evidence/m584/targeted8/BENCHMARK.md)
+memuat median/p95, selisih, n, timeout, profil, beban, suhu mentah,
+lease, frame dan RSS. Kondisi sistem tidak identik antarrun. Hasil
+Kasir dan scan dapat bervariasi tanpa perubahan kode jalur tersebut.
+Tidak menggabungkan nilai terbaik dari beberapa build.
+
+| Gudang 10.002 SKU | +96 median/p95 ms | P7 p95 | P8 median/p95 ms | Δ p95 P8 dari +96 |
+|---|---:|---:|---:|---:|
+| Poco xabun | 1150,577/1179,054 | 671,967 | 538,498/546,646 | −632,408 (−53,64%) |
+| Realme sabun | 3505,595/3778,135 | 1556,092 | 1023,795/1053,220 | −2724,915 (−72,12%) |
+| Realme xabun | 5614,388/5770,142 | 1828,798 | 1024,344/1067,676 | −4702,466 (−81,50%) |
+| DV sabun | 3057,770/3175,759 | 1659,107 | 1007,144/1025,918 | −2149,841 (−67,70%) |
+| DV xabun | 4654,703/4863,780 | 1863,875 | 1005,701/1043,654 | −3820,126 (−78,54%) |
+
+Lease aktif median xabun Poco/Realme/DV turun menjadi 158,87/648,64/628,00
+ms. Probe layanan xabun n=6 tanpa ranking satu huruf 103,297/639,184/575,850
+ms p95. P6 hanya pembanding layanan. Waktu UI Quick diukur dari input
+terakhir sampai baris bisa disentuh termasuk debounce. Satu pemanasan dan
+30 sampel per kondisi. Deep sampai hasil terlihat. Probe facet kumulatif
+serta riwayat padat tidak mengukur p95 konkurensi. Tidak ada optimasi facet.
+
+| Perangkat | Quick Gudang | Quick/Deep Kasir | Scan 500 | Scan 10.002 | Commit berpasangan |
+|---|---:|---:|---|---|---:|
+| [Poco F6](evidence/m584/targeted8/poco-accept.json) | 10/10 | 20/20 | ACCEPTED BY OWNER | FAIL | 2/2 |
+| [Realme C11](evidence/m584/targeted8/realme-accept.json) | 15/15 | 29/30 | PASS | PASS | 2/2 |
+| [DV8910](evidence/m584/targeted8/dv-accept.json) | 15/15 | 30/30 | PASS | FAIL | 2/2 |
+
+- Quick Kasir Realme xabun stress 1854,576 ms, 54,576 ms di atas batas.
+  P7 1791,911 ms tidak menggantikan hasil ini.
+- Poco scan 500 150,354 ms terhadap 128,460 ms (+17,04%) berada dalam
+  pengecualian sampai 156,472 ms. Pada 10.002, 164,893 terhadap 140,680
+  (+24,213 ms, +17,21%) tidak termasuk pengecualian.
+- DV scan 10.002 261,714 terhadap 235,446 (+26,268 ms, +11,16%),
+  melampaui pengecualian 259,659 sebesar 2,055 ms. Realme 5000 scan
+  366,508 ms. Tanpa baseline +93 pada 5000, scan dan commit kedua
+  perangkat terbatas tidak dinilai relatif.
+- Tiga kegagalan di atas membutuhkan keputusan Pemilik. Tidak ada
+  dispensasi otomatis. Tidak ada merge main, checkpoint pemasangan,
+  pembaruan mandiri, publikasi Play atau deploy Web. Poco tetap
+  +93/V94. M5.18 ditunda.
+
+### Isolasi dan kepatuhan UI/UX P8
+
+Runner profile memakai tools/test_android.ps1 PrepareOnly, paket
+com.example.kasir_app.integration in-place dan APK benchmark
+`d28da39d143edd4ed7721dd39519d7f671edcc2f8856efe589c1f284f92402bf`.
+Fixture dan metodologi sama seperti +96. [Realme terputus](evidence/m584/targeted8/realme-interrupted.json)
+setelah 180 baris Kasir dan 131 Gudang tercatat pada tier 500. Sembilan
+timeout baca PID, koneksi USB dipulihkan Pemilik, UID dan berkas awal
+cocok. Hasil parsial tidak dipakai untuk penerimaan. Satu pengulangan
+lengkap pada APK identik memakai seluruh sampel baru. Tidak ada pengulangan
+untuk mencari nilai lulus. DV8910 / AX810 / DV8947-KIX Android 11
+menggunakan Wi-Fi 192.168.0.113:5555. Onvifer tidak aktif sebelum/sesudah,
+tanpa penghentian atau relaunch. DV masuk Dreaming sebelum blok pengukuran
+diagnostik P7. Stay-awake sementara 0→7→0 dibaca ulang. Fase penerimaan
+dimulai Awake tanpa perubahan daya.
+
+Uji host P8 91 lulus dan dua dilewati. Format dan analyze bersih.
+[Chromium](evidence/m584/targeted8/chromium.json) lokal dan release biasa
+lulus. Tujuh APK unik P7/P8 dicocokkan dengan hash, sertifikat, ABI,
+alignment 16 KiB, katalog dan salinan lokal T1. Tidak mengubah Dropbox
+atau MEGA. [Kamera fisik +96](evidence/m584/managed/poco-camera2.json)
+tetap sah karena tidak ada perubahan scanner, izin, resolver atau keranjang.
+[Tulis +96](evidence/m584/managed/writes.json) tetap relevan karena skema
+dan transaksi tidak berubah. Printer, Drive, soak dan TalkBack fisik
+tidak diulang. TalkBack tetap DEFERRED.
+
+Pada dua kampanye lengkap masing-masing terdapat 1.200 baris Gudang dan
+1.440 Kasir, tanpa timeout pengukuran atau ANR terdeteksi. Di Realme
+5/30 pengamatan Quick Kasir xabun stress P8 melebihi 1800 ms. Korpus
+tiap tier 13/13 positif posisi pertama dan 0/4 negatif. PRAGMA quick_check
+dan foreign_key_check lulus. UID dan sidik jari berkas awal cocok,
+termasuk paket biasa dan mandiri pada Poco. Realme dan DV tidak melaporkan
+paket terlindungi terpasang. Satu [percobaan UI Realme](evidence/m584/targeted8/realme-interruptedUI.json)
+juga terputus sebelum pengukuran foto. Sesudah tersambung otomatis,
+fixture UI identik lulus tanpa mengulang benchmark.
+
+Ketiga perangkat P8 lulus urutan Terakhir dikelola dua arah, kontrol
+Deep, s→mi→s, penyegaran saat penerimaan, pemilihan SKU, migrasi SQLCipher
+V94→V95 dan round-trip Backup Aman/Restore Aman. Thumbnail dingin/hangat
+6/6 lulus pada 32 SKU dengan 30 foto sintetis. Layar aktual ID Emerald
+gelap pada potret dan lanskap, uji widget ID/EN 320 px teks 2×. Tidak
+ada perubahan tata letak atau warna, kombinasi palet lain tidak diulang.
+
+- [poco · PASS](evidence/m584/targeted8/poco-ui.json) · [gudang-terbaru](evidence/m584/targeted8/poco-gudang-terbaru.png) · [kasir-kata-mirip](evidence/m584/targeted8/poco-kasir-kata-mirip.png) · [kasir-satu-huruf](evidence/m584/targeted8/poco-kasir-satu-huruf.png) · [pengaturan-koreksi](evidence/m584/targeted8/poco-pengaturan-koreksi.png)
+- [realme · PASS](evidence/m584/targeted8/realme-ui.json) · [gudang-terbaru](evidence/m584/targeted8/realme-gudang-terbaru.png) · [kasir-kata-mirip](evidence/m584/targeted8/realme-kasir-kata-mirip.png) · [kasir-satu-huruf](evidence/m584/targeted8/realme-kasir-satu-huruf.png) · [pengaturan-koreksi](evidence/m584/targeted8/realme-pengaturan-koreksi.png)
+- [dv · PASS](evidence/m584/targeted8/dv-ui.json) · [gudang-terbaru](evidence/m584/targeted8/dv-gudang-terbaru.png) · [kasir-kata-mirip](evidence/m584/targeted8/dv-kasir-kata-mirip.png) · [kasir-satu-huruf](evidence/m584/targeted8/dv-kasir-satu-huruf.png) · [pengaturan-koreksi](evidence/m584/targeted8/dv-pengaturan-koreksi.png)
+
 ## Finalisasi kontrak Gudang dan kamera · 2 Januari 2027
 
 **OPEN.** Bagian ini menggantikan keputusan P6 yang terdahulu, tanpa
