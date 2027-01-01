@@ -66,13 +66,43 @@ SqlQuery warehouseQuery(
           unitContext: includeUnits ? UnitSearchContext.purchase : null,
         )
       : null;
-  final shortlist = search?.typoCandidates('eligible', typoLimit);
+  // Only the unrestricted active V95 suggestion scope equals the helper's
+  // universe. Freeze its typo budget before adding all possible normal IDs.
+  // Keep short/compound words, archived and filtered scopes on the full path.
+  final globalWord =
+      suggestions &&
+      hasManagedTime &&
+      !selectionOnly &&
+      after == null &&
+      !filter.isDeleted &&
+      filter.categoryId == null &&
+      filter.shelfId == null &&
+      filter.supplierId == null &&
+      filter.stock == WarehouseStockFilter.all &&
+      !filter.selection.active &&
+      RegExp(r'^[a-zA-Z]{4,18}$').hasMatch(filter.rawQuery);
+  final shortlist = search?.typoCandidates(
+    'eligible',
+    typoLimit,
+    unrestrictedActive: globalWord,
+  );
+  final ids = globalWord && shortlist != null
+      ? search!.activeWordIds(typoTable: 'search_typos')
+      : null;
   final score = search?.score(
     typo: shortlist != null,
     structuredSize: structuredSize,
     typoScope: const SqlQuery('p.id IN (SELECT id FROM search_typos)', []),
   );
-  final values = <Object?>[day, day, filter.isDeleted ? 1 : 0];
+  // SQL parameters follow CTE order. A CROSS JOIN drives wide row
+  // lookups from the deduplicated IDs, never a Dart list or a second top K.
+  final values = <Object?>[
+    if (ids != null) ...shortlist!.arguments,
+    day,
+    day,
+    ...?ids?.arguments,
+    filter.isDeleted ? 1 : 0,
+  ];
   final selection = selectionWhere(filter.selection);
   conditions.add(selection.sql);
   values.addAll(selection.arguments);
@@ -144,7 +174,7 @@ SqlQuery warehouseQuery(
   }
   final outer = <String>[];
   if (score != null) outer.add('search_relevance IS NOT NULL');
-  if (shortlist != null) values.addAll(shortlist.arguments);
+  if (shortlist != null && ids == null) values.addAll(shortlist.arguments);
   if (score != null) values.addAll(score.arguments);
   if (after != null) {
     if (priority) {
@@ -171,7 +201,8 @@ SqlQuery warehouseQuery(
       : priority
       ? 'warehouse_rank ASC,created_at DESC,id COLLATE BINARY DESC'
       : columns.map((column) => '$column $direction').join(',');
-  return SqlQuery('''WITH ranked AS (
+  return SqlQuery(
+    '''WITH ${ids == null ? '' : 'search_typos AS (${shortlist!.sql}),'} ranked AS (
     SELECT p.*,c.name AS category_name,s.name AS master_supplier_name,
       CASE WHEN p.expiry_enabled=1 AND (
         (p.stock_tracking_enabled=1 AND EXISTS(SELECT 1 FROM stock_batches b
@@ -179,17 +210,19 @@ SqlQuery warehouseQuery(
         (p.stock_tracking_enabled=0 AND p.reference_expiry_date<=?)) THEN 0
       WHEN p.stock_tracking_enabled=1 AND p.stock_quantity=0 THEN 1 ELSE 2 END AS warehouse_rank $managedProjection
       ${popular ? ',COALESCE(stats.receipts,0) AS popularity_receipts,COALESCE(stats.net_quantity,0) AS popularity_units' : ''}
-    FROM products p LEFT JOIN categories c ON c.id=p.category_id
+    FROM ${ids == null ? 'products p' : '(${ids.sql}) seeds CROSS JOIN products p ON p.id=seeds.id'} LEFT JOIN categories c ON c.id=p.category_id
     LEFT JOIN suppliers s ON s.id=p.master_supplier_id
     ${popular ? 'LEFT JOIN cashier_product_popularity stats ON stats.product_id=p.id' : ''}
     WHERE ${conditions.join(' AND ')}
     ), eligible AS (SELECT * FROM ranked
       ${stockRules.isEmpty ? '' : 'WHERE ${stockRules.join(' AND ')}'})
-    ${shortlist == null ? '' : ', search_typos AS(${shortlist.sql})'}
+    ${shortlist == null || ids != null ? '' : ', search_typos AS(${shortlist.sql})'}
     ${score == null ? '' : ', matches AS (SELECT p.*,${score.sql} AS search_relevance FROM eligible p)'}
     SELECT p.* FROM ${score == null ? 'eligible' : 'matches'} p
     ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
-    ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''', values);
+    ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''',
+    values,
+  );
 }
 
 String _expiryCutoff(String day) => DateTime.parse(
