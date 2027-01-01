@@ -1,0 +1,42 @@
+[
+  [
+    "SEARCH p USING INDEX products_selection_price (is_deleted=?)",
+    "CORRELATED SCALAR SUBQUERY 4",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=? AND normalized_alias=?)",
+    "CORRELATED SCALAR SUBQUERY 5",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=?)",
+    "CORRELATED SCALAR SUBQUERY 6",
+    "SEARCH c USING INDEX sqlite_autoindex_categories_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_categories_1 (id=?) LEFT-JOIN",
+    "SEARCH s USING INDEX sqlite_autoindex_suppliers_1 (id=?) LEFT-JOIN",
+    "CORRELATED SCALAR SUBQUERY 1",
+    "SEARCH b USING INDEX stock_batches_fefo (product_id=? AND expiry_date<?)",
+    "CORRELATED SCALAR SUBQUERY 4",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=? AND normalized_alias=?)",
+    "CORRELATED SCALAR SUBQUERY 5",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=?)",
+    "CORRELATED SCALAR SUBQUERY 6",
+    "SEARCH c USING INDEX sqlite_autoindex_categories_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  [
+    "SEARCH p USING INDEX products_selection_price (is_deleted=?)",
+    "CORRELATED SCALAR SUBQUERY 4",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=? AND normalized_alias=?)",
+    "CORRELATED SCALAR SUBQUERY 5",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=?)",
+    "CORRELATED SCALAR SUBQUERY 6",
+    "SEARCH c USING INDEX sqlite_autoindex_categories_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_categories_1 (id=?) LEFT-JOIN",
+    "SEARCH s USING INDEX sqlite_autoindex_suppliers_1 (id=?) LEFT-JOIN",
+    "CORRELATED SCALAR SUBQUERY 1",
+    "SEARCH b USING INDEX stock_batches_fefo (product_id=? AND expiry_date<?)",
+    "CORRELATED SCALAR SUBQUERY 4",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=? AND normalized_alias=?)",
+    "CORRELATED SCALAR SUBQUERY 5",
+    "SEARCH a USING COVERING INDEX sqlite_autoindex_product_aliases_1 (product_id=?)",
+    "CORRELATED SCALAR SUBQUERY 6",
+    "SEARCH c USING INDEX sqlite_autoindex_categories_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ]
+]

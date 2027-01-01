@@ -63,6 +63,84 @@ void m53WarehouseSuite(DatabaseFactory factory) {
   });
   tearDownAll(() async => root.delete());
   test(
+    'M584 management writes in paired V94 and V95 fixtures',
+    () async {
+      // Same service and filesystem. Alternate the first schema on every pair
+      // to avoid assigning the first operation systematically to V94.
+      final prior = DatabaseCoordinator(
+        factory: factory,
+        databasePath: nextPath(),
+        schemaVersion: 94,
+      );
+      try {
+        final legacy = AppServices(prior, clock: StoreClock(now: () => now));
+        await prior.transaction(
+          (sql) => sql.insert('management_credentials', credential),
+        );
+        await legacy.management.unlock('0001');
+        for (var i = -1; i < 30; i++) {
+          for (final target in i.isEven ? [legacy, app] : [app, legacy]) {
+            final inv = target.inventory;
+            ProductInput input(int price) => ProductInput(
+              name: 'Gula $i',
+              sku: 'GULA${i + 2}',
+              sellingPrice: Rupiah(price),
+            );
+            final timer = Stopwatch()..start();
+            final id = await inv.create(input(4000));
+            final create = timer.elapsedMicroseconds;
+            final detail = await inv.detail(id);
+            now = now.add(const Duration(milliseconds: 10));
+            timer.reset();
+            await inv.edit(id, input(4100), detail.revision);
+            final edit = timer.elapsedMicroseconds;
+            final changed = await inv.detail(id);
+            if (target == app) {
+              expect(
+                changed.row['last_warehouse_managed_at'],
+                now.millisecondsSinceEpoch,
+              );
+            }
+            now = now.add(const Duration(milliseconds: 10));
+            timer.reset();
+            await inv.edit(id, input(4100), changed.revision);
+            final noop = timer.elapsedMicroseconds;
+            expect(
+              (await inv.detail(id)).row['last_warehouse_managed_at'],
+              changed.row['last_warehouse_managed_at'],
+            );
+            timer.reset();
+            await inv.receive(
+              id,
+              1,
+              CostAmount.fromRupiah(Rupiah(1000)),
+              operationKey: 'paired-${i + 2}',
+            );
+            final receipt = timer.elapsedMicroseconds;
+            if (target == app) {
+              expect(
+                (await inv.detail(id)).row['last_warehouse_managed_at'],
+                now.millisecondsSinceEpoch,
+              );
+            }
+            if (i >= 0) {
+              // ignore: avoid_print
+              print(
+                'M584_WRITES ${target.database.schemaVersion} $i $create $edit $noop $receipt',
+              );
+            }
+          }
+        }
+      } finally {
+        await prior.close();
+        await factory.deleteDatabase(prior.databasePath);
+      }
+    },
+    skip: !const bool.fromEnvironment('M584_WRITE_PROBE'),
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
+
+  test(
     'M584 last managed writes are transactional, deliberate and retry safe',
     () async {
       final inv = app.inventory;
@@ -221,6 +299,8 @@ void m53WarehouseSuite(DatabaseFactory factory) {
           (sql) =>
               sql.rawQuery('EXPLAIN QUERY PLAN ${query.sql}', query.arguments),
         );
+        // Keep EXPLAIN output in the acceptance log even on success.
+        // ignore: avoid_print
         print(
           'M584_MANAGED_PLAN ${plan.map((row) => row['detail']).join('|')}',
         );
@@ -303,9 +383,31 @@ void m53WarehouseSuite(DatabaseFactory factory) {
 
       final managedSort = filter(WarehouseSort.modified, descending: true);
       final originalOrder = await scan(managedSort);
+      Future<List<EntityId>> liveOrder() async =>
+          (await app.inventory.warehousePage(
+            WarehouseFilter(namePrefix: 'p', shelfId: shelf),
+            null,
+            adaptiveSearch: true,
+            suggestions: true,
+            rankLiveSuggestions: true,
+          )).items.map((p) => p.id).toList();
+      final liveBefore = await liveOrder();
+      expect(liveBefore.first, zulu);
+      Future<Object?> managementTime(EntityId id) async =>
+          (await app.inventory.detail(id)).row['last_warehouse_managed_at'];
+      final alphaTime = await managementTime(alpha);
+      final zuluTime = await managementTime(zulu);
+      expect(alphaTime, isA<int>());
+      Future<void> verifyUnchanged() async {
+        expect(await scan(managedSort), originalOrder);
+        expect(await liveOrder(), liveBefore);
+        expect(await managementTime(alpha), alphaTime);
+        expect(await managementTime(zulu), zuluTime);
+      }
+
       now = now.add(const Duration(minutes: 1));
       final sold = await sell(alpha, 4);
-      expect(await scan(managedSort), originalOrder);
+      await verifyUnchanged();
       await sell(zulu, 2);
       expect((await scan(byPopularity)).first, alpha);
       await expectLater(
@@ -335,7 +437,7 @@ void m53WarehouseSuite(DatabaseFactory factory) {
 
       now = now.add(const Duration(minutes: 1));
       await returnUnits(3, 'public-popularity-partial');
-      expect(await scan(managedSort), originalOrder);
+      await verifyUnchanged();
       expect(await scan(byPopularity), [zulu, alpha, alphaTie]);
       final score = await db.read(
         (sql) => sql.query(

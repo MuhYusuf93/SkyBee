@@ -6,7 +6,8 @@ pada satu path tersedia lewat `find` dari [panduan arsip](ARCHIVE_POLICY.md).
 
 | Riwayat | Artefak dan ketergantungan | Cara memakai |
 | --- | --- | --- |
-| M5.8.4 · OPEN · `0.5.17+94 / V94` | [Dasar dan kandidat awal](evidence/m584/builds.json) · [Putaran 4–6, UI, kamera dan release](evidence/m584/continuation/builds.json) | T1 lokal. Cocokkan hash, karena beberapa APK berbeda memakai +94. Hanya paket integrasi untuk uji. |
+| M5.8.4 · OPEN · `0.5.17+96 / V95` | [Finalisasi V95](evidence/m584/managed/builds.json) | T1 lokal. Bedakan APK +95 dan +96 serta mode dan SHA-256. |
+| M5.8.4 · histori `0.5.17+94 / V94` | [Dasar dan kandidat awal](evidence/m584/builds.json) · [Putaran 4–6, UI, kamera dan release](evidence/m584/continuation/builds.json) | T1 lokal. Cocokkan hash, karena beberapa APK berbeda memakai +94. Hanya paket integrasi untuk uji. |
 | M5.13.2 · `0.5.17+93 / V94` | APK operasional, fixture dan mandiri. Rilis +92/V93 resmi dipertahankan sebagai baseline. [Lineage dan identitas](M5132_SCHEMA_RECONCILIATION.md) · [Penerimaan](M5132_ACCEPTANCE.md) | T1, simpan lokal dan cocokkan SHA-256. Paket fixture dipakai untuk uji perangkat. APK mandiri dan checkpoint hanya untuk alur pembaruan yang diotorisasi. |
 | M5.6.1 · `0.5.17+91 / V92` | APK mandiri +91 dan rollback +90. [Penerimaan](M561_FINAL_REFINEMENT.md) · [Rollout +91](evidence/m561-final/rollout-poco-91.json) | T1, tetap lokal. Verifikasi SHA-256 sebelum pembanding atau pengujian versi. |
 | M5.13.2 · eksperimen Foto Produk | APK profil eksperimen +58 pada worktree `photo-experiment`. | Pembanding opsional jika acceptance nanti perlu perilaku eksperimen lama. Gunakan aplikasi dan dataset uji yang disetujui saat pekerjaan sebenarnya. |

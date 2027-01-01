@@ -1,5 +1,188 @@
 # M5.8.4 · Adaptive Search Refinement · OPEN
 
+## Finalisasi kontrak Gudang dan kamera · 2 Januari 2027
+
+**OPEN.** Bagian ini menggantikan keputusan P6 yang terdahulu, tanpa
+mengubah hasil historis. Cabang `m584-adaptive-search`, dasar main
+`74dead2c4ab62bd29ff2607e89b6ea96d47bb03a` (+93/V94), runtime P6
+`4053a3b` (+94/V94), audit awal cabang `47457b78be49621273661734533ff4d96806abef`.
+V94 adalah versi tertinggi kedua garis saat pemeriksaan. Kandidat antara
++95/V95 `2ffcfc9` menambah pengelolaan. Runtime +96/V95 `d03c012`
+mencakup revisi pilihan urutan Pemilik. Sumber uji akhir `8ea9f74`
+mempersempit pencari widget ke rute Gudang. Nama versi 0.5.17.
+Tidak ada optimasi tambahan, 6/6 terpakai. M5.18 tetap ditunda.
+Tidak ada merge main, deploy Web, publikasi Play atau pembaruan mandiri.
+Poco F6 tetap +93/V94. Checkpoint pemasangan belum diperlukan.
+
+### Kontrak dan sumber waktu
+
+| Aktivitas | Keputusan per SKU dan jalur |
+|---|---|
+| Buat barang termasuk stok awal, impor, ukuran dan kelompok | Ya dalam INSERT InventoryService saat pembuatan berhasil. |
+| Edit nama, kode, harga, kategori, rak, supplier, atribut, alias manual, satuan | Bandingkan nilai master, himpunan alias ternormalisasi dan perubahan relasi/satuan. Bila berubah, tulis waktu dalam transaksi edit yang sama. |
+| Foto, konfigurasi pelacakan, penetapan kelompok, edit massal | ProductPhotoService membandingkan konten, StockTrackingService mengikuti perubahan konfigurasi, ProductGroupService hanya baris yang berubah. |
+| Penerimaan langsung atau dokumen diposting, koreksi, opname, retur supplier, pembalikan Gudang, susut dan penilaian stok | Jalur tulis stok Gudang dan pembaruan referensi penerimaan memakai jam host. Berlaku pula jika perintah melalui klien yang sudah didukung. |
+| Arsip, pulihkan, undo | Ya bila status atau harga benar-benar berubah. Filter arsip tetap berlaku. |
+| Penjualan, pengurangan stok Kasir, retur penjualan, refund | Tidak. Transaksi Kasir tetap dapat menulis stok dan updated_at serta merevisi popularitas. |
+| Lihat, cari, draf, simpan identik, rollback, retry tanpa efek, alias otomatis, efek master tak langsung, cache, migrasi dan restore | Tidak membuat waktu baru. Restore memulihkan nilai sumber. |
+
+V95 menambahkan satu INTEGER nullable nonnegatif dalam milidetik jam toko.
+Tidak ada rekonstruksi dari waktu pembuatan, mutasi umum, penjualan atau ID.
+Ledger lama tidak mencakup seluruh edit master. Validasi garis skema dan
+cadangan membedakan V94 dari V95 dan menolak nilai tidak sah.
+Tidak ada hak akses, akun, statistik baru atau perubahan protokol LAN.
+
+Untuk satu huruf ASCII manual, Quick Gudang lokal menyaring kecocokan sah,
+mendahulukan kode persis, lalu waktu terbaru, relevansi, nama dan ID.
+Contoh untuk s, Sikat Gigi diedit 10.15, Susu diterima 09.00 dan Saus dibuat
+08.00 tampil sebelum Sabun tanpa riwayat. Penjualan dan retur Sabun 10.30
+tidak mengubahnya. Penerimaan Sabun berikutnya mengangkat Sabun.
+Dua huruf mengikuti relevansi. Fuzzy 4–18, Kasir, Favorit dan Paling laku
+tetap pada kontraknya.
+
+Revisi terakhir Pemilik mengganti Terakhir diubah di slot lama
+`WarehouseSort.modified`, mempertahankan nama internal dan ordinal.
+Pilihan ID adalah Prioritas stok (bawaan), Nama, Terakhir dikelola dan
+Paling laku. Label EN opsi ketiga **Last managed**. Enter mengikuti
+pilihan daftar. Katalog, kelompok dan Deep lokal ketika opsi ketiga aktif
+memakai indikator waktu kosong, waktu, nama dan ID sebelum LIMIT dengan
+keyset searah. Nilai NULL selalu terakhir. Kelompok mengikuti SKU terbaik
+yang lolos filter, kelompok kosong tidak diberi waktu. Dalam saran, sesama
+NULL kembali ke relevansi. Urutan eksplisit tidak membaca updated_at.
+[EXPLAIN Windows](evidence/m584/managed/plans.json) menunjukkan akses
+products_selection_price dengan filter is_deleted dan B-tree sementara
+untuk urutan. Tidak ada JOIN statistik pada ranking waktu, indeks tambahan
+atau agregasi histori. Indeks lama tetap dipertahankan untuk kompatibilitas.
+
+### Biaya tulis dan uji host
+
+[Probe Windows](evidence/m584/managed/writes.json) memakai service kandidat
+pada dua basis data FFI V94 dan V95, satu pemanasan, n=30 berpasangan,
+urutan bergantian. Durasi operasi termasuk commit, tanpa pembacaan detail
+pembanding. Bukan benchmark SQLCipher Android atau pembanding binary +93.
+Edit nyata dapat menambah satu UPDATE pada transaksi yang sama.
+
+| Operasi | V94 median/p95 ms | V95 median/p95 ms | Δ p95 ms |
+|---|---:|---:|---:|
+| Buat | 12.706/13.978 | 12.633/15.286 | +1.308 (+9.36%) |
+| Edit harga | 13.204/14.789 | 13.498/16.809 | +2.020 (+13.66%) |
+| Simpan identik | 12.051/13.970 | 12.421/14.517 | +0.547 (+3.92%) |
+| Terima | 14.999/17.238 | 15.061/17.127 | −0.111 (−0.64%) |
+
+Regresi Windows 251 lulus, 2 dilewati. Uji terarah Gudang, Deep dan fakta
+portabel 20 lulus. Lineage dan Gudang setelah perapian 17 lulus.
+Angka antar-suite bertumpang tindih. Uji host mencakup alias, rollback,
+arsip/undo, retry penerimaan, koreksi, checkout dan retur parsial, cache,
+kunci akses, tautan supplier, satuan, stok, filter dan LAN. Uji 35 kecocokan
+dengan timestamp sama dan kosong, kode s persis, Kopi tidak cocok, s→sa→s,
+halaman empat SKU, kelompok serta Deep lintas halaman dua arah.
+Matriks aktivitas juga memuat hasil audit jalur bersama. Tidak setiap
+variasi mempunyai assertion waktu tersendiri.
+[Chromium lokal](evidence/m584/managed/chromium.json) lulus dengan V95,
+termasuk urutan sesudah penerimaan. Tidak ada perubahan protokol jaringan.
+Build release biasa berhasil setelah regenerasi daftar plugin melalui
+build standar. Percobaan --no-pub pertama merujuk plugin integration_test.
+
+### Kamera Poco F6
+
+Percobaan pertama +96 dihentikan sebelum instalasi karena proses mandiri
+masih aktif. Sesudah izin eksplisit satu kali, proses mandiri dihentikan
+tanpa menghapus data. [Bukti kamera fisik](evidence/m584/managed/poco-camera2.json)
+lulus pada paket integrasi. Pemilik mengarahkan kamera ke QR label SBP1
+dengan UUID aktual fixture. Tombol konfirmasi menghasilkan Minyak Sania ×1
+dan nonaktif setelah dipakai. Setelah tampilan PC berganti, ketukan pada
+**Pindai lagi** menghapus hasil lama. Code 128 `00058401` terbaca utuh
+dan menghasilkan Sabun ×1. Ketukan BackButton yang dapat disentuh
+mengembalikan fokus alur Kasir. Keranjang tepat dua ID, masing-masing
+satu, tanpa penambahan ganda. Tidak ada injeksi kode, Navigator pengganti,
+tangkapan kamera atau pembacaan galeri pribadi.
+
+Kegagalan menemukan tombol kembali pada harness lama teratasi dengan
+pencari widget aktual. QR sekarang mengikuti ID produk saat runtime.
+Keluhan tombol tidak dapat ditekan tidak terulang setelah hasil siap.
+Kontrol dinonaktifkan saat busy. Penyebab persis percobaan lama belum
+terbukti. Tidak ada perubahan resolver atau scanner produksi. Adapter,
+izin, pause/rearm, hasil usang, kegagalan, tampilan ID/EN 320 px teks 2×
+dan system back diuji otomatis. Uji fisik hanya pada Poco.
+
+### Gerbang perangkat +96
+
+[Median, p95, perubahan, n, timeout, lease, facet, RSS dan frame](evidence/m584/managed/BENCHMARK.md)
+· [Identitas, SHA-256, signer, ABI dan alignment](evidence/m584/managed/builds.json).
+Tiga fixture profile SQLCipher diinstal in-place melalui guard PrepareOnly
+dan runner ADB. T1 lokal dicocokkan dengan katalog, tanpa mengubah arsip
+cloud. APK biasa release diverifikasi terpisah tanpa dipasang.
+Uji +95 awal di Realme dan DV berhenti sesudah blok Kasir 500 karena
+pencari field menangkap layar lama saat transisi. Bukti parsial disimpan
+terpisah sebagai *-bench.json. APK full sebelum koreksi tidak dipakai.
+
+| Perangkat | Quick/Deep Kasir | Quick Gudang | Scan berpasangan | Commit berpasangan |
+|---|---:|---:|---:|---:|
+| Poco F6 | 20/20 | 9/10 | 1/2 | 2/2 |
+| Realme C11 | 29/30 | 13/15 | 2/2 | 2/2 |
+| DV8910 / AX810 / DV8947-KIX Android 11 | 30/30 | 13/15 | 2/2 | 2/2 |
+
+Keputusan Pemilik untuk P6 berlaku hanya pada dua scan. P6 Poco
+500 (156,472 ms vs 128,460) dan DV 10002 (259,659 vs 235,446)
+**ACCEPTED BY OWNER**, keduanya secara numerik melebihi 10%.
+Pada +96 DV 250,054 ms (+6,20%) **PASS**. Poco 165,674 ms
+(+37,214 ms, +28,97%) **FAIL**, 9,202 ms di atas persetujuan.
+Tidak ada perluasan toleransi. Scan/commit 5000 tidak memiliki pasangan.
+
+Terdapat 1440 baris Kasir dan 1200 Gudang tanpa timeout atau ANR terdeteksi.
+Korpus di semua tier menempatkan 13 positif di posisi satu dan 0/4 negatif.
+P6 Kasir 80/80 tetap bukti historis. Pada +96 Quick Kasir xabun Realme
+10002 mencapai 1948,341 ms (batas 1800). Seluruh Quick Gudang s/z dan
+sa lulus. Pada 10002, p95 sabun/xabun Poco 888,701/1179,054 ms
+(batas 1000), Realme 3778,135/5770,142 ms dan DV 3175,759/4863,780 ms
+(batas 1800). Total lima kegagalan Gudang. Layanan xabun tanpa ranking
+Realme 4602,284→5337,606 ms dan DV 3950,569→4084,317 ms.
+Perubahan satu huruf tidak memperbaiki jalur lima huruf. P6 tidak
+mempunyai pembanding UI Gudang. Probe facet lanjutan dan 3046 struk
+tidak mewakili p95 konkurensi. Hasil pertama dapat terlihat sebelum
+seluruh facet selesai. P6 digunakan sebagai pembanding, tanpa mengganti
+pengukuran kandidat. Diperlukan keputusan Pemilik untuk tujuh kegagalan
+di atas. Tidak dilakukan percobaan optimasi lanjutan.
+
+### Kepatuhan UI/UX dan penerimaan perangkat
+
+| Perangkat | Urutan, penerimaan aktif, migrasi dan Restore Aman | Tampilan aktual |
+|---|---|---|
+| Poco F6 | [PASS](evidence/m584/managed/poco-ui.json) | [kasir-satu-huruf](evidence/m584/managed/poco-kasir-satu-huruf.png) · [kasir-kata-mirip](evidence/m584/managed/poco-kasir-kata-mirip.png) · [pengaturan-koreksi](evidence/m584/managed/poco-pengaturan-koreksi.png) · [gudang-terbaru](evidence/m584/managed/poco-gudang-terbaru.png) |
+| Realme C11 | [PASS](evidence/m584/managed/realme-ui.json) | [kasir-satu-huruf](evidence/m584/managed/realme-kasir-satu-huruf.png) · [kasir-kata-mirip](evidence/m584/managed/realme-kasir-kata-mirip.png) · [pengaturan-koreksi](evidence/m584/managed/realme-pengaturan-koreksi.png) · [gudang-terbaru](evidence/m584/managed/realme-gudang-terbaru.png) |
+| DV8910 | [PASS](evidence/m584/managed/dv-ui.json) | [kasir-satu-huruf](evidence/m584/managed/dv-kasir-satu-huruf.png) · [kasir-kata-mirip](evidence/m584/managed/dv-kasir-kata-mirip.png) · [pengaturan-koreksi](evidence/m584/managed/dv-pengaturan-koreksi.png) · [gudang-terbaru](evidence/m584/managed/dv-gudang-terbaru.png) |
+
+Ketiganya lulus pemilihan Terakhir dikelola dari dropdown, pembalikan
+arah, Deep lokal dua arah melalui service, s→mi→s, penerimaan saat saran
+terbuka dan ketukan menuju detail SKU yang naik. Uji SQLCipher membuka
+V94 berisi stok, membandingkan seluruh baris lama sesudah upgrade (kecuali
+kolom baru NULL), membuat SKU baru dan memulihkan Backup Aman V95 ke
+namespace terpisah. Nilai kosong dan waktu SKU baru tetap sama, integrity,
+quick_check dan foreign_key_check lulus. Bukti layar ID memakai Emerald
+gelap, ponsel potret dan TV lanskap. Panel saran tampil di atas konten
+seperti rancangan. Screenshot Gudang diambil saat saran terbuka, dropdown
+diverifikasi melalui ketukan dan assertion. Uji widget ID/EN 320 px teks
+2× dan keyboard lulus 2/2 untuk empat slot dan label baru. Komponen tema
+dan warna tidak berubah. Empat palet lain dan mode terang tidak diulang.
+Thumbnail dingin/hangat lulus 6/6 pada fixture 32 SKU dengan 30 foto
+sintetis per perangkat, tanpa klaim seluruh katalog berfoto.
+
+Format 25 berkas Dart bersih, flutter analyze lulus. Uji Gudang dengan
+M584_WRITE_PROBE aktif 11 lulus. Pemeriksaan khusus tambahan terhadap
+waktu kedua SKU dan saran satu huruf sebelum/sesudah checkout serta retur
+juga lulus. Drive nyata, printer, soak dan TalkBack fisik tidak diulang.
+Tidak ada perubahan integrasi tersebut dan TalkBack tetap DEFERRED.
+
+Runner menggunakan com.example.kasir_app.integration, tanpa uninstall
+atau clear. UID, berkas fixture terdahulu dan identitas paket terlindungi
+tetap cocok. Fingerprint biasa dan mandiri cocok di Poco. Realme dan DV
+tidak memiliki paket terlindungi yang dilaporkan untuk perbandingan berkas.
+Terminal sukses runner hanya menyatakan skenario selesai. DV8910 memakai
+Wi-Fi 192.168.0.113:5555. Onvifer tidak aktif sebelum dan sesudah tiap
+fase, tanpa force-stop atau relaunch. Stay-awake pada percobaan +95
+dipulihkan 0→7→0 dan dibaca ulang. Dua fase +96 dimulai saat Awake
+dengan nilai 0 tanpa perubahan. Aturan Wi-Fi cabang dipertahankan.
+
 ## Keputusan putaran 4–6 · 2 Januari 2027
 
 **OPEN.** Anggaran tambahan 3/3 dan kumulatif 6/6 terpakai. Tidak ada

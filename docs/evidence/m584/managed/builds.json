@@ -1,0 +1,110 @@
+[
+  {
+    "file": "managed-bench.apk",
+    "sha256": "2e2a2084f2aaa9362d9143d7da4dd925e7d99d84f891d6f79c51cad67b7e5a16",
+    "bytes": 162529658,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 95,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "2ffcfc9751f9e4ade07ec29f26db207c66313b36",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "managed-full.apk",
+    "sha256": "4e7686778c85e445825bdd942d74cc155727b42165e64f08d4d46b00f520c4a6",
+    "bytes": 162529658,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 96,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "d03c0129e384897e1de688c03b682148686ad9a0",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "managed-accept.apk",
+    "sha256": "1fa90bb2de9c465ca0beda45a0f05318d95feab14365e07663913ead7ae4c131",
+    "bytes": 227983188,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 96,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "managed-ui.apk",
+    "sha256": "02a7aa4a965e7a1e75712a033beb3db9dbd026bb00fbc08757514c7f01848247",
+    "bytes": 228327252,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 96,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "managed-camera.apk",
+    "sha256": "e8790aca147bdbb35cbb496749b51726d79a19cb0e034bf37962d63aec5c5173",
+    "bytes": 228163412,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 96,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "profile",
+    "aligned16k": true
+  },
+  {
+    "file": "managed-ordinary-release.apk",
+    "sha256": "e755e192c55ef5cf15c17e33c38d11be664f527df386e22cd3b8c2c9630cc94e",
+    "bytes": 124923320,
+    "package": "com.example.kasir_app",
+    "versionCode": 96,
+    "versionName": "0.5.17",
+    "schema": 95,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+    "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "mode": "release",
+    "aligned16k": true
+  }
+]

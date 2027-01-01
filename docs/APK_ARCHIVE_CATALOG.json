@@ -55,6 +55,39 @@
       "cloudVerifiedAt": "2026-12-30T20:18:57.830633+00:00"
     },
     {
+      "sha256": "02a7aa4a965e7a1e75712a033beb3db9dbd026bb00fbc08757514c7f01848247",
+      "size": 228327252,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/managed-ui.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 96,
+      "schema": 95,
+      "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/managed/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "04fa7ca9c60189b726c17fe3b6121ea1205c3a316f16422015c758dc2dbfa6f4",
       "size": 157679220,
       "paths": [
@@ -519,6 +552,39 @@
       "cloudVerifiedAt": "2026-12-30T20:23:39.813812+00:00"
     },
     {
+      "sha256": "1fa90bb2de9c465ca0beda45a0f05318d95feab14365e07663913ead7ae4c131",
+      "size": 227983188,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/managed-accept.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 96,
+      "schema": 95,
+      "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/managed/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "215ecbc974f80aa4dcde4b7160be28c4b66bfc35ccbbcab2dffcf20af1e291f2",
       "size": 150224500,
       "paths": [
@@ -909,6 +975,39 @@
       "evidence": [],
       "cloudObjectId": "2ded85a0908072af7f574c77ca44de509ce20b65ddceb0d299f64fdfad4833ed",
       "cloudVerifiedAt": "2026-12-30T20:35:35.226038+00:00"
+    },
+    {
+      "sha256": "2e2a2084f2aaa9362d9143d7da4dd925e7d99d84f891d6f79c51cad67b7e5a16",
+      "size": 162529658,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/managed-bench.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 95,
+      "schema": 95,
+      "sourceCommit": "2ffcfc9751f9e4ade07ec29f26db207c66313b36",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/managed/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
     },
     {
       "sha256": "2ebb4601ce724af578d43d663eee660b299910c425d1b5e8077f9f0a6df18e31",
@@ -2002,6 +2101,39 @@
       "evidence": [],
       "cloudObjectId": "4c3a9b1f91c90fd72a3403d7226fff2e9c83385d37adc6647b3250675187e198",
       "cloudVerifiedAt": "2026-12-30T20:23:26.791210+00:00"
+    },
+    {
+      "sha256": "4e7686778c85e445825bdd942d74cc155727b42165e64f08d4d46b00f520c4a6",
+      "size": 162529658,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/managed-full.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 96,
+      "schema": 95,
+      "sourceCommit": "d03c0129e384897e1de688c03b682148686ad9a0",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/managed/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
     },
     {
       "sha256": "4fffde37409d9dd43e763c42324a4d76839aaf0d5c39d3f8a640eb8706a42d60",
@@ -5431,6 +5563,39 @@
       "cloudVerifiedAt": "2026-12-30T20:25:09.261075+00:00"
     },
     {
+      "sha256": "e755e192c55ef5cf15c17e33c38d11be664f527df386e22cd3b8c2c9630cc94e",
+      "size": 124923320,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/managed-ordinary-release.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "ordinary",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app",
+      "versionName": "0.5.17",
+      "versionCode": 96,
+      "schema": 95,
+      "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/managed/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "e77c6e69e583b7273a24f0a205dacc6ffa3d03dba144d017611df164b262431c",
       "size": 191930101,
       "paths": [
@@ -5507,6 +5672,39 @@
       "providers": [],
       "evidence": [
         "docs/evidence/m584/continuation/builds.json"
+      ],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "e8790aca147bdbb35cbb496749b51726d79a19cb0e034bf37962d63aec5c5173",
+      "size": 228163412,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/managed-camera.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "fixture",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.17",
+      "versionCode": 96,
+      "schema": 95,
+      "sourceCommit": "8ea9f74afb2cc49aa4cf4047bb407afcf317af0c",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "evidence": [
+        "docs/evidence/m584/managed/builds.json"
       ],
       "cloudObjectId": null,
       "cloudVerifiedAt": null

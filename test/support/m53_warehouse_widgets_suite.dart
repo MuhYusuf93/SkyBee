@@ -242,6 +242,17 @@ void m53WarehouseWidgetsSuite(DatabaseFactory factory) {
           await reveal(tester, sort);
           await tester.tap(sort.hitTestable());
           await tester.pumpAndSettle();
+          expectSync(WarehouseSort.values, [
+            WarehouseSort.stockPriority,
+            WarehouseSort.name,
+            WarehouseSort.modified,
+            WarehouseSort.popularity,
+          ]);
+          expectSync(
+            find.text(entry.$2 == 'id' ? 'Terakhir dikelola' : 'Last managed'),
+            findsWidgets,
+          );
+          expectSync(find.text('Terakhir diubah'), findsNothing);
           final popularity = tr(
             tester.element(find.byType(InventoryBrowseScreen)),
             'm54WarehousePopularity',

@@ -7,8 +7,11 @@
 | M584-A1 | QWERTY simetris, satu edit per kueri, batas produk 4–18 dan pengaturan 4–32, dengan pengecualian pertukaran tiga huruf pengaturan. | Korpus dan regresi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 | M584-A2 | Matching normal, filter, scope, alias tersimpan dan konflik pembelajaran dipertahankan. Scanner dan kode tetap persis. | Matriks fungsi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 | M584-B1 | Kasir Quick/Deep Global dan Scoped mengurutkan satu huruf dengan statistik cache 30 hari sebelum LIMIT. Kode persis, kelayakan, fallback dan cursor terjaga. | Matriks cache, paging dan kinerja di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
-| M584-B2 | Saran lokal Gudang dinilai terpisah. Sort eksplisit, otorisasi serta kontrak LAN/Web tetap berlaku. | Matriks fungsi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
-| M584-G | Baseline dan kandidat pada tiga perangkat, kinerja bertingkat, kepatuhan UI/UX, isolasi, preservasi dan rollout setelah CLOSED. | P6 PASS Quick/Deep Kasir, commit dan integritas ketiganya. FAIL scan Poco 500 dan DV8910 10.002. Belum ada persetujuan toleransi. Rollout BLOCKED. [Ledger perangkat dan pemasangan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-B2 | Quick Gudang lokal satu huruf mendahulukan kode persis lalu waktu pengelolaan sebelum LIMIT. | Uji host kandidat di luar halaman, 1→2→1, kode, transaksi Kasir dan retur. |
+| M584-B3 | Terakhir dikelola / Last managed menggantikan Terakhir diubah di slot lama, arah naik/turun, NULL terakhir, kelompok dan Deep lokal. | PASS keyset dua arah dan [matriks perangkat](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-V95 | Waktu per SKU atomik, perubahan nyata Gudang saja, histori lama kosong. | PASS migrasi serta Restore Aman pada tiga perangkat, rollback dan retry host di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-C | QR fisik, Pindai lagi, Code 128 dan kembali lewat UI Poco. | [PASS +96](evidence/m584/managed/poco-camera2.json), dua SKU masing-masing satu. |
+| M584-G | Tiga perangkat, kinerja bertingkat, UI/UX, isolasi dan rollout setelah CLOSED. | OPEN. P6 Kasir 80/80. Dua pengecualian scan khusus P6 dibatasi delta aslinya. Kasir 79/80, Gudang 35/40. Scan Poco 500 melebihi penerimaan P6. [Gerbang +96](evidence/m584/managed/BENCHMARK.md). Rollout BLOCKED. |
 
 ## Akses pengelolaan tanpa PIN per peran
 

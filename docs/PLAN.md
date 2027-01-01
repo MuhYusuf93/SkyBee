@@ -10,9 +10,13 @@
 4. Terapkan gerbang bertingkat, tiga putaran awal dan maksimal tiga tambahan khusus M5.8.4,
    dan penerimaan otomatis serta visual berdasarkan dampak. Lakukan satu
    pembaruan mandiri Poco F6 setelah status CLOSED.
+5. Finalisasi V95 tanpa putaran ketujuh. Verifikasi saran satu huruf Gudang,
+   Terakhir dikelola pada katalog/kelompok/Deep lokal, migrasi dan restore,
+   QR → Pindai lagi → Code 128 → kembali pada Poco dan tolok ukur tiga perangkat.
 
-Enam putaran selesai. Tidak ada anggaran tersisa. Keputusan Pemilik
-diperlukan untuk tindak lanjut gerbang yang gagal. Kebijakan umum tetap.
+Enam putaran selesai. Dua pengecualian scan P6 terbatas pada Poco 500
+dan DV8910 10.002, sejauh hasil baru tidak lebih buruk. Kebijakan umum tetap.
+Pertahankan OPEN sampai ada keputusan atas tujuh kegagalan +96.
 Jalur ADB Wi-Fi DV8910 sudah terverifikasi. M5.18 ditunda sampai M5.8.4 selesai dan
 dapat diaudit.
 [Matriks dan hasil](M584_ADAPTIVE_SEARCH_REFINEMENT.md).

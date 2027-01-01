@@ -2,15 +2,17 @@
 
 ## M5.8.4 · Adaptive Search Refinement · OPEN
 
-Kandidat `0.5.17+94 / V94` mempertahankan koreksi satu edit QWERTY
-dan ranking satu huruf. Pada 2 Januari 2027 putaran 6 lulus tujuh
-kondisi stress Kasir yang semula gagal. Commit lulus pada ketiganya.
-Scan p95 gagal pada Poco F6 500 SKU (+21,81%, 28,012 ms) dan DV8910
-10.002 SKU (+10,28%, 24,213 ms). Realme C11 lulus batas terukur.
-ADB Wi-Fi DV8910 tetap operasional. Kamera Poco lulus Code 128 fisik.
-Anggaran 3 awal + 3 tambahan habis. Tindak lanjut memerlukan keputusan
-Pemilik atas kedua selisih scan. Tidak ada dispensasi. Pertahankan
-versi mandiri +93/V94 dan tunda M5.18.
+Kandidat `0.5.17+96 / V95` menambahkan waktu pengelolaan per SKU.
+Saran Gudang lokal satu huruf dan pilihan Terakhir dikelola memakai
+kolom ini. Penjualan dan retur Kasir tidak menggeser prioritas.
+Pemilik menerima dua regresi scan P6 dalam batas yang tercatat di laporan.
+Anggaran 6/6 habis. Versi mandiri Poco F6 tetap +93/V94. M5.18 ditunda.
+Urutan dua arah, migrasi dan Restore Aman lulus pada ketiga perangkat.
+QR, Pindai lagi, Code 128 dan tombol kembali lulus di Poco.
+Hasil +96 menunjukkan 79/80 kondisi Kasir dan 35/40 Quick Gudang
+lulus. Pada 10.002 SKU, xabun Gudang gagal di ketiganya, sabun Gudang
+gagal di Realme dan DV, xabun Kasir gagal di Realme. Scan Poco 500
+melampaui pengecualian P6. Perlu keputusan Pemilik.
 [Laporan perangkat, regresi dan gerbang](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Perbaikan akses pengelolaan tanpa PIN per peran · SELESAI

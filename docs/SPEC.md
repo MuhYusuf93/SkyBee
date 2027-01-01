@@ -18,9 +18,24 @@
   belum siap memakai ranking normal. Cursor mengikat revisi cache dan
   generasi basis data. Kode persis dari pemindai, input ≥2 huruf dan Favorit
   mengikuti jalurnya masing-masing.
-- Saran Quick Gudang lokal dapat memakai ranking satu huruf setelah
-  penerimaan. Daftar Gudang dan Deep mengikuti urutan yang dipilih. LAN
-  tetap memakai kapabilitas host tanpa mengirim statistik penjualan.
+- Saran Quick Gudang lokal untuk satu huruf ASCII manual setelah normalisasi
+  memakai kode persis dahulu, lalu `products.last_warehouse_managed_at`
+  menurun, relevansi, nama ternormalisasi dan ID sebelum LIMIT. Waktu yang
+  tidak diketahui di akhir. Tidak membutuhkan cache penjualan.
+- Urutan katalog Gudang adalah Prioritas stok (bawaan), Nama, Terakhir
+  dikelola (Last managed) dan Paling laku. Pilihan ketiga memakai nilai
+  preferensi lama `WarehouseSort.modified`. Katalog, kelompok dan Deep lokal
+  saat pilihan ini aktif mengurutkan waktu naik atau turun, lalu nama dan ID
+  searah, dengan waktu kosong selalu terakhir. Kelompok mengikuti SKU
+  terbaik yang lolos filter. LAN tetap memakai kapabilitas host.
+- V95 menyimpan milidetik jam toko dalam transaksi aksi Gudang per SKU
+  yang berhasil. Pembuatan, perubahan nyata master termasuk impor dan foto,
+  penerimaan, koreksi, opname, retur supplier, pembalikan Gudang, arsip dan
+  pemulihan dihitung. Baca, draf, simpan tanpa perubahan, pembatalan,
+  pengulangan idempoten, aktivitas Kasir termasuk retur, alias otomatis,
+  efek tidak langsung master global dan pemeliharaan tidak dihitung.
+  Data lama tetap NULL. Restore menjaga nilai sumber, tanpa menyalin
+  `updated_at` atau waktu pemulihan.
 - Prapenyaringan ID wajib mencakup semua kecocokan normal dan calon
   koreksi yang sah. Batas shortlist koreksi tidak membatasi hasil normal.
   [Cakupan dan penerimaan](M584_ADAPTIVE_SEARCH_REFINEMENT.md).

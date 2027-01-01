@@ -1,0 +1,482 @@
+[
+  {
+    "schema": 94,
+    "sample": 0,
+    "createUs": 13818,
+    "editUs": 14789,
+    "noopUs": 12821,
+    "receiveUs": 15189
+  },
+  {
+    "schema": 95,
+    "sample": 0,
+    "createUs": 13930,
+    "editUs": 14024,
+    "noopUs": 14054,
+    "receiveUs": 17127
+  },
+  {
+    "schema": 95,
+    "sample": 1,
+    "createUs": 13560,
+    "editUs": 14786,
+    "noopUs": 13549,
+    "receiveUs": 16946
+  },
+  {
+    "schema": 94,
+    "sample": 1,
+    "createUs": 13912,
+    "editUs": 13867,
+    "noopUs": 12997,
+    "receiveUs": 15663
+  },
+  {
+    "schema": 94,
+    "sample": 2,
+    "createUs": 13978,
+    "editUs": 14724,
+    "noopUs": 11874,
+    "receiveUs": 17238
+  },
+  {
+    "schema": 95,
+    "sample": 2,
+    "createUs": 15286,
+    "editUs": 16809,
+    "noopUs": 15965,
+    "receiveUs": 17707
+  },
+  {
+    "schema": 95,
+    "sample": 3,
+    "createUs": 14572,
+    "editUs": 17568,
+    "noopUs": 13975,
+    "receiveUs": 15954
+  },
+  {
+    "schema": 94,
+    "sample": 3,
+    "createUs": 12810,
+    "editUs": 14072,
+    "noopUs": 13511,
+    "receiveUs": 16771
+  },
+  {
+    "schema": 94,
+    "sample": 4,
+    "createUs": 13345,
+    "editUs": 14418,
+    "noopUs": 13970,
+    "receiveUs": 16539
+  },
+  {
+    "schema": 95,
+    "sample": 4,
+    "createUs": 14306,
+    "editUs": 14733,
+    "noopUs": 12911,
+    "receiveUs": 15611
+  },
+  {
+    "schema": 95,
+    "sample": 5,
+    "createUs": 12577,
+    "editUs": 12925,
+    "noopUs": 12844,
+    "receiveUs": 14835
+  },
+  {
+    "schema": 94,
+    "sample": 5,
+    "createUs": 13602,
+    "editUs": 13746,
+    "noopUs": 11971,
+    "receiveUs": 15479
+  },
+  {
+    "schema": 94,
+    "sample": 6,
+    "createUs": 12543,
+    "editUs": 13849,
+    "noopUs": 12233,
+    "receiveUs": 15647
+  },
+  {
+    "schema": 95,
+    "sample": 6,
+    "createUs": 12419,
+    "editUs": 13839,
+    "noopUs": 13809,
+    "receiveUs": 15094
+  },
+  {
+    "schema": 95,
+    "sample": 7,
+    "createUs": 13947,
+    "editUs": 14516,
+    "noopUs": 12950,
+    "receiveUs": 15688
+  },
+  {
+    "schema": 94,
+    "sample": 7,
+    "createUs": 13152,
+    "editUs": 14463,
+    "noopUs": 12624,
+    "receiveUs": 15560
+  },
+  {
+    "schema": 94,
+    "sample": 8,
+    "createUs": 13170,
+    "editUs": 13110,
+    "noopUs": 11985,
+    "receiveUs": 14645
+  },
+  {
+    "schema": 95,
+    "sample": 8,
+    "createUs": 11910,
+    "editUs": 13856,
+    "noopUs": 12391,
+    "receiveUs": 14828
+  },
+  {
+    "schema": 95,
+    "sample": 9,
+    "createUs": 12516,
+    "editUs": 14952,
+    "noopUs": 13873,
+    "receiveUs": 15776
+  },
+  {
+    "schema": 94,
+    "sample": 9,
+    "createUs": 12890,
+    "editUs": 13154,
+    "noopUs": 12760,
+    "receiveUs": 15064
+  },
+  {
+    "schema": 94,
+    "sample": 10,
+    "createUs": 13906,
+    "editUs": 13100,
+    "noopUs": 12892,
+    "receiveUs": 15256
+  },
+  {
+    "schema": 95,
+    "sample": 10,
+    "createUs": 13625,
+    "editUs": 14715,
+    "noopUs": 12345,
+    "receiveUs": 13769
+  },
+  {
+    "schema": 95,
+    "sample": 11,
+    "createUs": 13674,
+    "editUs": 13596,
+    "noopUs": 12361,
+    "receiveUs": 14782
+  },
+  {
+    "schema": 94,
+    "sample": 11,
+    "createUs": 11203,
+    "editUs": 14002,
+    "noopUs": 13020,
+    "receiveUs": 15601
+  },
+  {
+    "schema": 94,
+    "sample": 12,
+    "createUs": 13531,
+    "editUs": 13253,
+    "noopUs": 12498,
+    "receiveUs": 14535
+  },
+  {
+    "schema": 95,
+    "sample": 12,
+    "createUs": 12808,
+    "editUs": 14606,
+    "noopUs": 14516,
+    "receiveUs": 16797
+  },
+  {
+    "schema": 95,
+    "sample": 13,
+    "createUs": 12585,
+    "editUs": 13415,
+    "noopUs": 11064,
+    "receiveUs": 14585
+  },
+  {
+    "schema": 94,
+    "sample": 13,
+    "createUs": 13143,
+    "editUs": 13668,
+    "noopUs": 12315,
+    "receiveUs": 14871
+  },
+  {
+    "schema": 94,
+    "sample": 14,
+    "createUs": 13053,
+    "editUs": 14892,
+    "noopUs": 14488,
+    "receiveUs": 17828
+  },
+  {
+    "schema": 95,
+    "sample": 14,
+    "createUs": 13795,
+    "editUs": 14558,
+    "noopUs": 14517,
+    "receiveUs": 16411
+  },
+  {
+    "schema": 95,
+    "sample": 15,
+    "createUs": 14030,
+    "editUs": 13511,
+    "noopUs": 13826,
+    "receiveUs": 15833
+  },
+  {
+    "schema": 94,
+    "sample": 15,
+    "createUs": 14235,
+    "editUs": 13719,
+    "noopUs": 12115,
+    "receiveUs": 15441
+  },
+  {
+    "schema": 94,
+    "sample": 16,
+    "createUs": 12791,
+    "editUs": 12938,
+    "noopUs": 12272,
+    "receiveUs": 15830
+  },
+  {
+    "schema": 95,
+    "sample": 16,
+    "createUs": 80959,
+    "editUs": 13486,
+    "noopUs": 12118,
+    "receiveUs": 16060
+  },
+  {
+    "schema": 95,
+    "sample": 17,
+    "createUs": 10830,
+    "editUs": 11588,
+    "noopUs": 12580,
+    "receiveUs": 15028
+  },
+  {
+    "schema": 94,
+    "sample": 17,
+    "createUs": 12275,
+    "editUs": 12410,
+    "noopUs": 11639,
+    "receiveUs": 16408
+  },
+  {
+    "schema": 94,
+    "sample": 18,
+    "createUs": 12142,
+    "editUs": 13532,
+    "noopUs": 11484,
+    "receiveUs": 13766
+  },
+  {
+    "schema": 95,
+    "sample": 18,
+    "createUs": 13208,
+    "editUs": 13395,
+    "noopUs": 12235,
+    "receiveUs": 14790
+  },
+  {
+    "schema": 95,
+    "sample": 19,
+    "createUs": 12405,
+    "editUs": 12453,
+    "noopUs": 12095,
+    "receiveUs": 14292
+  },
+  {
+    "schema": 94,
+    "sample": 19,
+    "createUs": 12094,
+    "editUs": 12546,
+    "noopUs": 11144,
+    "receiveUs": 14050
+  },
+  {
+    "schema": 94,
+    "sample": 20,
+    "createUs": 11840,
+    "editUs": 11918,
+    "noopUs": 11348,
+    "receiveUs": 14117
+  },
+  {
+    "schema": 95,
+    "sample": 20,
+    "createUs": 11938,
+    "editUs": 13257,
+    "noopUs": 12190,
+    "receiveUs": 15961
+  },
+  {
+    "schema": 95,
+    "sample": 21,
+    "createUs": 10429,
+    "editUs": 10805,
+    "noopUs": 8058,
+    "receiveUs": 12736
+  },
+  {
+    "schema": 94,
+    "sample": 21,
+    "createUs": 11746,
+    "editUs": 12722,
+    "noopUs": 11987,
+    "receiveUs": 14837
+  },
+  {
+    "schema": 94,
+    "sample": 22,
+    "createUs": 12241,
+    "editUs": 14704,
+    "noopUs": 11163,
+    "receiveUs": 14178
+  },
+  {
+    "schema": 95,
+    "sample": 22,
+    "createUs": 11967,
+    "editUs": 13931,
+    "noopUs": 12450,
+    "receiveUs": 16140
+  },
+  {
+    "schema": 95,
+    "sample": 23,
+    "createUs": 10851,
+    "editUs": 12406,
+    "noopUs": 12904,
+    "receiveUs": 14261
+  },
+  {
+    "schema": 94,
+    "sample": 23,
+    "createUs": 12053,
+    "editUs": 11510,
+    "noopUs": 11642,
+    "receiveUs": 14934
+  },
+  {
+    "schema": 94,
+    "sample": 24,
+    "createUs": 12621,
+    "editUs": 12809,
+    "noopUs": 10246,
+    "receiveUs": 14189
+  },
+  {
+    "schema": 95,
+    "sample": 24,
+    "createUs": 13313,
+    "editUs": 13316,
+    "noopUs": 11606,
+    "receiveUs": 15280
+  },
+  {
+    "schema": 95,
+    "sample": 25,
+    "createUs": 12681,
+    "editUs": 12090,
+    "noopUs": 11865,
+    "receiveUs": 14435
+  },
+  {
+    "schema": 94,
+    "sample": 25,
+    "createUs": 12067,
+    "editUs": 10619,
+    "noopUs": 8149,
+    "receiveUs": 9668
+  },
+  {
+    "schema": 94,
+    "sample": 26,
+    "createUs": 8902,
+    "editUs": 10787,
+    "noopUs": 12131,
+    "receiveUs": 12852
+  },
+  {
+    "schema": 95,
+    "sample": 26,
+    "createUs": 9732,
+    "editUs": 9934,
+    "noopUs": 8520,
+    "receiveUs": 11629
+  },
+  {
+    "schema": 95,
+    "sample": 27,
+    "createUs": 7682,
+    "editUs": 9346,
+    "noopUs": 9321,
+    "receiveUs": 10820
+  },
+  {
+    "schema": 94,
+    "sample": 27,
+    "createUs": 9976,
+    "editUs": 10079,
+    "noopUs": 10225,
+    "receiveUs": 9899
+  },
+  {
+    "schema": 94,
+    "sample": 28,
+    "createUs": 8781,
+    "editUs": 9645,
+    "noopUs": 9180,
+    "receiveUs": 11337
+  },
+  {
+    "schema": 95,
+    "sample": 28,
+    "createUs": 8255,
+    "editUs": 8715,
+    "noopUs": 8905,
+    "receiveUs": 9288
+  },
+  {
+    "schema": 95,
+    "sample": 29,
+    "createUs": 8261,
+    "editUs": 10413,
+    "noopUs": 10189,
+    "receiveUs": 12074
+  },
+  {
+    "schema": 94,
+    "sample": 29,
+    "createUs": 11545,
+    "editUs": 10186,
+    "noopUs": 10504,
+    "receiveUs": 14026
+  }
+]

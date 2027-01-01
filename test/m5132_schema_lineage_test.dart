@@ -79,8 +79,9 @@ void main() {
                   ..remove('store_settings');
                 final newTables = Map.of(current['tables'] as Map)
                   ..remove('store_settings');
-                if (source < productPhotoVersion)
+                if (source < productPhotoVersion) {
                   newTables.remove('product_photos');
+                }
                 if (source == 92) newTables.remove('management_pin_free_entry');
                 expect(newTables, oldTables);
               }

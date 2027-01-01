@@ -1,0 +1,6 @@
+{
+  "device": "poco",
+  "pass": false,
+  "failure": "RuntimeError('Protected app is active; no fixture installed')",
+  "terminalSuccessObserved": false
+}

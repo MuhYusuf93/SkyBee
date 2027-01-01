@@ -422,7 +422,8 @@ penambahan atau penolakan. Aksi membuka Global atau Scoped tetap eksplisit.
 ~~~mermaid
 flowchart TD
   A[Ketik di Kasir atau Gudang] --> Q[Quick dan saran]
-  Q -->|Satu huruf dan cache sah| R1[Peringkat penjualan dan tie-breaker]
+  Q -->|Kasir satu huruf dan cache sah| R1[Peringkat penjualan dan tie-breaker]
+  Q -->|Gudang lokal satu huruf| R2[Kode persis lalu terakhir dikelola]
   A -->|Kode persis dari HID atau kamera| X[Resolusi kode pada route aktif]
   Q -->|Fokus Kasir kembali| V[Baca saran dengan kueri dan filter Kasir]
   V --> Q
@@ -473,15 +474,22 @@ flowchart TD
 - **Urutan dan status.** Kode persis bisa tetap ditampilkan saat barang tidak
   tersedia. Kasir Quick dan Deep mengutamakan jumlah struk lalu jumlah
   unit bersih untuk satu huruf manual jika cache 30 hari sah, di dalam
-  prioritas kode dan kelayakan yang berlaku. Saran Quick Gudang lokal
-  dapat memakai urutan tersebut pada kandidat yang cocok. Saat cache
-  kosong atau kedaluwarsa, ranking normal berlaku. Input dua huruf atau
-  lebih tetap memakai urutan biasa. Label
+  prioritas kode dan kelayakan yang berlaku. Saat cache kosong atau kedaluwarsa,
+  Kasir memakai relevansi biasa. Untuk satu huruf manual a–z, saran Quick
+  Gudang lokal mendahulukan kode persis, lalu SKU cocok yang paling baru
+  dikelola di Gudang. Jika waktunya sama atau belum diketahui, relevansi,
+  nama dan ID menentukan posisi. Input dua huruf atau lebih tetap memakai
+  urutan biasa. Label
   ketersediaan bersama menerangkan stok fisik/bebas, batch dan reservasi yang
   relevan. Keranjang dan checkout memeriksa jual dengan fakta resmi melalui
   `CashierProduct.canSell()` dan validasi service. Gudang menawarkan **Urut
-  berdasarkan → Prioritas stok / Nama / Terakhir diubah / Paling laku** dan arah
-  urutan yang tersedia. Favorit adalah peringkat historis terpisah (KAS-03).
+  berdasarkan → Prioritas stok / Nama / Terakhir dikelola / Paling laku**.
+  **Terakhir dikelola** (EN **Last managed**) juga berlaku di Deep lokal.
+  Arah naik mendahulukan waktu paling lama dan turun paling baru. Produk
+  tanpa riwayat berada di akhir pada kedua arah. Pilihan lama otomatis
+  merujuk ke opsi ketiga ini. Menjual atau menerima retur penjualan tidak
+  mengubah waktunya. Mengedit produk atau memposting penerimaan mengubahnya.
+  Favorit adalah peringkat historis terpisah (KAS-03).
 - **Filter dan facet.** Filter dasar KAS-02 ikut dalam request. Pilihan
   **Kelompok Produk**, **Atribut Varian**, **Berat atau volume** dan
   **Tanpa nilai** muncul sesuai scope/metadata. Pilihan dihitung dari hasil
@@ -1319,7 +1327,7 @@ arsip**, buka detail → **Edit kelompok**, kosongkan centang arsip, lalu
 **INV-GRP-06. Cari dan urutkan.** Mode Per Produk (daftar **Barang**) dan
 **Per Kelompok** memakai cakupan filter Gudang. Per Kelompok menampilkan
 kelompok serta SKU mandiri. Hitungan kelompok dan isi halaman detail
-mengikuti filter aktif; urutan kelompok menurut stok, perubahan atau
+mengikuti filter aktif; urutan kelompok menurut stok, waktu pengelolaan atau
 popularitas mengambil posisi SKU terbaik menurut urutan itu. Stok,
 biaya, harga, expiry, reservasi, transaksi dan izin keuangan melekat pada
 SKU. Label kelompok/varian/ukuran/pembeda dapat masuk snapshot transaksi
@@ -1770,7 +1778,9 @@ tercatat pada [serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 
 ### Foto produk opsional pada Android · KAS-01–06, SRCH-01–02, INV-01–03, BACK-01–02
 
-Alur ini berlaku sejak rilis M5.13.2 `0.5.17+93 / V94`. Pada saat
+Pada V95, pemulihan data V94 membiarkan waktu pengelolaan lama kosong.
+Pemulihan cadangan V95 mempertahankan waktu pengelolaan per SKU.
+Dukungan foto berlaku sejak rilis M5.13.2 `0.5.17+93 / V94`. Pada saat
 pembaruan, pengaturan akses rutin per peran dari V93 tetap tersimpan. Restore
 arsip V93 resmi hanya membawa data bisnis dan kredensial, kemudian kebijakan
 akses rutin dimulai ulang. Arsip V94 mengikuti opsi penyertaan foto yang
@@ -3009,7 +3019,7 @@ Riwayat penerimaan dipertahankan pada laporan tiap milestone.
 
 | Bukti yang dirujuk | Batas interpretasi |
 | --- | --- |
-| [M5.8.4](M584_ADAPTIVE_SEARCH_REFINEMENT.md) | Koreksi QWERTY, satu edit total, ranking satu huruf dan revisi cache. |
+| [M5.8.4](M584_ADAPTIVE_SEARCH_REFINEMENT.md) | Koreksi QWERTY, satu edit total, cache Kasir dan waktu pengelolaan Gudang V95 |
 | [M5.8](M58_FINAL_ACCEPTANCE.md) dan [M5.8.1](M581_VARIANTS.md) | Cakupan kandidat, kelompok, pencarian, peringkat dan pagination. Bagian checkpoint lama pada laporan bersifat historis. |
 | [M5.9](M59_FINAL_REPORT.md) | Transfer katalog, pemilih Android, struk digital dan hasil Web. |
 | [M5.10](M510_FINAL_REPORT.md) | Mesin harga dan alokasi historis. |
