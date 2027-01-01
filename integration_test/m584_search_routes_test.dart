@@ -1,4 +1,11 @@
 import 'dart:convert';
+import 'package:kasir_app/core/domain/product_label_code.dart';
+import 'package:kasir_app/features/inventory/presentation/inventory_screen.dart';
+import 'package:kasir_app/features/inventory/presentation/inventory_provider.dart';
+import 'package:kasir_app/features/inventory/presentation/product_detail_screen.dart';
+import 'package:kasir_app/features/catalog/presentation/live_product_overlay.dart';
+import 'package:kasir_app/features/inventory/application/warehouse_deep_search.dart';
+import 'support/m584_upgrade.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -213,49 +220,66 @@ void main() {
               visible(camera) &&
               tester.widget<IconButton>(camera).onPressed != null,
         );
+        final label = ProductLabelCode.encode(oil);
+        debugPrint('M584_LABEL $label');
         await tester.tap(camera);
         final arm = find.byKey(const ValueKey('barcode-camera-arm'));
+        final accept = find.byKey(const ValueKey('barcode-camera-accept'));
         await waitFor(() => visible(arm));
         await tester.pumpAndSettle();
-        await tester.tap(arm);
-        debugPrint('M584_CAMERA_START');
-        final code = find.byWidgetPredicate(
-          (w) => w is SelectableText && w.data == '00058401',
-        );
-        final timer = Stopwatch()..start();
-        var nextProbe = 10;
-        while (code.evaluate().isEmpty && timer.elapsed.inSeconds < 90) {
-          await Future<void>.delayed(const Duration(milliseconds: 100));
+        Future<void> press(Finder button) async {
+          await tester.ensureVisible(button);
           await tester.pump();
-          if (timer.elapsed.inSeconds >= nextProbe && code.evaluate().isEmpty) {
-            nextProbe += 15;
-            final selected = find.byType(SelectableText).evaluate().isNotEmpty;
-            final enabled =
-                visible(arm) &&
-                tester.widget<FilledButton>(arm).onPressed != null;
-            debugPrint('M584_CAMERA_CHECK enabled=$enabled selected=$selected');
-            if (enabled) await tester.tap(arm);
-          }
+          await waitFor(
+            () =>
+                visible(button) &&
+                tester.widget<FilledButton>(button).onPressed != null,
+          );
+          await tester.tap(button);
+          await tester.pump();
         }
-        expect(code, findsOneWidget);
-        final accept = find.byKey(const ValueKey('barcode-camera-accept'));
-        await tester.ensureVisible(accept);
+
+        Future<void> scan(String expected, String item) async {
+          final code = find.byWidgetPredicate(
+            (w) => w is SelectableText && w.data == expected,
+          );
+          final timer = Stopwatch()..start();
+          while (code.evaluate().isEmpty && timer.elapsed.inSeconds < 65) {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+            await tester.pump();
+          }
+          expect(code, findsOneWidget);
+          await press(accept);
+          await waitFor(
+            () => find.textContaining('$item \u00d71').evaluate().isNotEmpty,
+          );
+          expect(tester.widget<FilledButton>(accept).onPressed, isNull);
+        }
+
+        await press(arm);
+        await scan(label, 'Minyak Sania');
+        debugPrint('M584_SWITCH_CODE128');
+        // Keep the first code out of the field before explicitly rearming.
+        await Future<void>.delayed(const Duration(seconds: 5));
         await tester.pump();
-        await tester.tap(accept);
-        await waitFor(
-          () => find.textContaining('Sabun \u00d71').evaluate().isNotEmpty,
-        );
-        expect(await nav.currentState!.maybePop(), isTrue);
+        expect(find.text('Pindai lagi'), findsOneWidget);
+        await press(arm);
+        expect(find.byType(SelectableText), findsNothing);
+        await scan('00058401', 'Sabun');
+        final back = find.byType(BackButton);
+        await waitFor(() => visible(back));
+        await tester.tap(back);
         await waitFor(() => visible(input));
-        await waitFor(
-          () => find
-              .byKey(ValueKey('cart-row-${soap.value}'))
-              .evaluate()
-              .isNotEmpty,
+        await tester.pumpAndSettle();
+        final lines = (await app.cart.open()).lines;
+        expect(lines, hasLength(2));
+        expect(
+          {for (final l in lines) l.product.id: l.quantity},
+          {soap: 1, oil: 1},
         );
-        expect(find.byKey(ValueKey('cart-row-${oil.value}')), findsNothing);
+        expect(tester.takeException(), isNull);
         debugPrint(
-          'M584_CAMERA_RESULT ${jsonEncode({'schema': db.schemaVersion, 'physicalCamera': true, 'exactLeadingZeros': true, 'soapAdded': true})}',
+          'M584_CAMERA_RESULT ${jsonEncode({'schema': db.schemaVersion, 'physicalQR': true, 'scanAgain': true, 'code128': true, 'backButton': true, 'exactCart': true})}',
         );
         return;
       }
@@ -325,8 +349,102 @@ void main() {
       await tester.enterText(settings, 'fpnt szie');
       await waitFor(() => !visible(font));
       expect(tester.takeException(), isNull);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      expect(await owner.unlock('8417'), isTrue);
+      nav.currentState!.push<void>(
+        MaterialPageRoute(builder: (_) => const InventoryScreen()),
+      );
+      final field = find.descendant(
+        of: find.byType(LiveProductOverlay),
+        matching: find.byType(EditableText),
+      );
+      await waitFor(() => field.evaluate().length == 1);
+      final provider = tester.element(field).read<InventoryProvider>();
+      await waitFor(() => !provider.paging.isLoading);
+      await tester.pumpAndSettle();
+      final sort = find.byKey(const ValueKey(WarehouseSort.stockPriority));
+      await tester.ensureVisible(sort);
+      await tester.pumpAndSettle();
+      await tester.tap(sort);
+      await tester.pumpAndSettle();
+      final option = find.text('Terakhir dikelola').hitTestable();
+      await waitFor(() => option.evaluate().isNotEmpty);
+      await tester.tap(option.last);
+      await tester.pumpAndSettle();
+      await waitFor(
+        () =>
+            provider.paging.filter.sort == WarehouseSort.modified &&
+            !provider.paging.isLoading,
+      );
+      expect(provider.paging.items.first.id, photoIds.last);
+      final direction = find.byKey(const ValueKey('warehouse-sort-direction'));
+      await tester.ensureVisible(direction);
+      await tester.pumpAndSettle();
+      await tester.tap(direction);
+      await waitFor(
+        () => !provider.paging.filter.descending && !provider.paging.isLoading,
+      );
+      expect(provider.paging.items.first.id, soap);
+      final ascending = provider.paging.filter;
+      final request = DeepSearchRequest(query: 's');
+      expect(
+        (await app.inventory.deepPage(request, ascending)).items.first.id,
+        soap,
+      );
+      await tester.tap(direction);
+      await waitFor(
+        () => provider.paging.filter.descending && !provider.paging.isLoading,
+      );
+      expect(
+        (await app.inventory.deepPage(
+          request,
+          provider.paging.filter,
+        )).items.first.id,
+        oil,
+      );
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      Finder tile(EntityId id) =>
+          find.byKey(ValueKey('warehouse-suggestion-${id.value}'));
+      for (final q in ['s', 'mi', 's']) {
+        await tester.enterText(field, q);
+        await waitFor(
+          () => !provider.suggestionsLoading && provider.liveQuery == q,
+        );
+        if (q == 's') {
+          await waitFor(() => visible(tile(oil)));
+          expect(provider.suggestions.first.id, oil);
+        } else {
+          expect(provider.suggestions.map((p) => p.id), [oil]);
+        }
+      }
+      await capture('gudang-terbaru');
+      await app.inventory.receive(
+        soap,
+        1,
+        CostAmount.fromRupiah(Rupiah(1000)),
+        operationKey: 'm584-active-receipt',
+      );
+      await waitFor(
+        () =>
+            provider.suggestions.firstOrNull?.id == soap && visible(tile(soap)),
+      );
+      await tester.tap(tile(soap));
+      await waitFor(
+        () => find.byType(ProductDetailScreen).evaluate().isNotEmpty,
+      );
+      expect(
+        tester.widget<ProductDetailScreen>(find.byType(ProductDetailScreen)).id,
+        soap,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await verifyManagedUpgrade(root);
       debugPrint(
-        'M584_UI_RESULT ${jsonEncode({'schema': db.schemaVersion, 'captures': evidence})}',
+        'M584_UI_RESULT ${jsonEncode({'schema': db.schemaVersion, 'captures': evidence, 'managedSort': true, 'deepBothDirections': true, 'liveReceipt': true, 'migration94': true, 'safeRestore': true})}',
       );
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());

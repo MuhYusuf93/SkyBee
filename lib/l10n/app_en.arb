@@ -7743,9 +7743,9 @@
   "@m54WarehouseStockPriority": {
     "description": "M54: Stock priority"
   },
-  "m54WarehouseModified": "Last modified",
+  "m54WarehouseModified": "Last managed",
   "@m54WarehouseModified": {
-    "description": "M54: Last modified"
+    "description": "M54: Last managed"
   },
   "m54WarehousePopularity": "Best sellers",
   "@m54WarehousePopularity": {

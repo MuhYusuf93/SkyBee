@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
+import '../../../data/database/schema.dart';
 import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
 import '../../../data/repositories/deep_catalog_stages.dart';
@@ -77,6 +78,7 @@ Future<Page<InventoryProduct, DeepWarehousePosition>> deepWarehouseOn(
   SqlQuery? allowedProducts,
   int limit = 24,
   bool includeUnits = false,
+  bool? managedDescending,
 }) async {
   validatePageSize(limit);
   final query = DeepCatalogQuery(
@@ -86,15 +88,29 @@ Future<Page<InventoryProduct, DeepWarehousePosition>> deepWarehouseOn(
     allowedProducts: allowedProducts,
     unitContext: includeUnits ? UnitSearchContext.purchase : null,
   ).matches();
-  const order =
-      'deep_relevance,rank_hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
+  // Local explicit management sort reuses the four-part keyset. The LAN
+  // adapter never requests it, retaining its relevance/hint position.
+  final managed = managedDescending != null;
+  final descending = managedDescending == true;
+  final projection = managed
+      ? '''
+    CASE WHEN last_warehouse_managed_at IS NULL THEN ${descending ? -1 : 1} ELSE 0 END AS position_rank,
+    COALESCE(last_warehouse_managed_at,0) AS rank_hint'''
+      : 'deep_relevance AS position_rank,COALESCE(deep_hint,999) AS rank_hint';
+  const keys = [
+    'position_rank',
+    'rank_hint',
+    'normalized_name COLLATE BINARY',
+    'id COLLATE BINARY',
+  ];
+  final order = keys.map((key) => descending ? '$key DESC' : key).join(',');
   final rows = await db.rawQuery(
     '''
     ${query.sql},warehouse_order AS (
-      SELECT *,COALESCE(deep_hint,999) AS rank_hint FROM deep_matches
+      SELECT *,$projection FROM deep_matches
     )
     SELECT * FROM warehouse_order
-    ${after == null ? '' : 'WHERE ($order)>(?,?,?,?)'}
+    ${after == null ? '' : "WHERE (${keys.join(',')})${descending ? '<' : '>'}(?,?,?,?)"}
     ORDER BY $order LIMIT ?
   ''',
     [...query.arguments, ...?after?.toJson(), limit + 1],
@@ -113,7 +129,7 @@ Future<Page<InventoryProduct, DeepWarehousePosition>> deepWarehouseOn(
     nextCursor: rows.length <= limit || last == null
         ? null
         : (
-            rank: last['deep_relevance'] as int,
+            rank: last['position_rank'] as int,
             hint: last['rank_hint'] as int,
             normalizedName: last['normalized_name'] as String,
             id: EntityId(last['id'] as String),
@@ -146,6 +162,11 @@ extension LocalWarehouseDeepSearch on InventoryService {
       request,
       day,
       after: after?.position,
+      managedDescending:
+          scope.sort == WarehouseSort.modified &&
+              database.schemaVersion >= Schema.warehouseManagedVersion
+          ? scope.descending
+          : null,
       archived: scope.isDeleted,
       allowedProducts: _warehouseScope(scope, day),
       includeUnits: database.schemaVersion >= 68,
@@ -309,6 +330,7 @@ extension LocalWarehouseDeepSearch on InventoryService {
       useSupplierLinks: true,
       reserveStock: true,
       selectionOnly: true,
+      hasManagedTime: database.schemaVersion >= Schema.warehouseManagedVersion,
     );
   }
 }

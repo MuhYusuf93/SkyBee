@@ -11,7 +11,11 @@ import '../../../data/repositories/product_group_labels.dart';
 List<String> warehouseSortColumns(WarehouseSort sort) => switch (sort) {
   WarehouseSort.stockPriority => const ['warehouse_rank', 'created_at'],
   WarehouseSort.name => const ['normalized_name'],
-  WarehouseSort.modified => const ['updated_at'],
+  WarehouseSort.modified => const [
+    'managed_unknown',
+    'managed_time',
+    'normalized_name',
+  ],
   WarehouseSort.popularity => const ['popularity_receipts', 'popularity_units'],
 };
 
@@ -27,6 +31,7 @@ SqlQuery warehouseQuery(
   bool adaptiveSearch = false,
   bool suggestions = false,
   bool managedSuggestions = false,
+  bool hasManagedTime = true,
   bool structuredSize = true,
   bool groupMetadata = false,
   bool groupAliases = false,
@@ -35,6 +40,15 @@ SqlQuery warehouseQuery(
   bool selectionOnly = false,
 }) {
   validatePageSize(pageSize);
+  final managed = !suggestions && filter.sort == WarehouseSort.modified;
+  final stamp = hasManagedTime ? 'p.last_warehouse_managed_at' : 'NULL';
+  // Keep unknown dates last even in ascending order. The separate flag keeps
+  // epoch zero distinct from NULL and the whole cursor tuple non-null.
+  final managedProjection = managed
+      ? '''
+      ,CASE WHEN $stamp IS NULL THEN ${filter.descending ? -1 : 1} ELSE 0 END AS managed_unknown,
+       COALESCE($stamp,0) AS managed_time'''
+      : '';
   final priority = filter.sort == WarehouseSort.stockPriority;
   final popular = !suggestions && filter.sort == WarehouseSort.popularity;
   final direction = filter.descending ? 'DESC' : 'ASC';
@@ -163,7 +177,7 @@ SqlQuery warehouseQuery(
         (p.stock_tracking_enabled=1 AND EXISTS(SELECT 1 FROM stock_batches b
           WHERE b.product_id=p.id AND b.remaining_quantity>0 AND b.expiry_date<=?)) OR
         (p.stock_tracking_enabled=0 AND p.reference_expiry_date<=?)) THEN 0
-      WHEN p.stock_tracking_enabled=1 AND p.stock_quantity=0 THEN 1 ELSE 2 END AS warehouse_rank
+      WHEN p.stock_tracking_enabled=1 AND p.stock_quantity=0 THEN 1 ELSE 2 END AS warehouse_rank $managedProjection
       ${popular ? ',COALESCE(stats.receipts,0) AS popularity_receipts,COALESCE(stats.net_quantity,0) AS popularity_units' : ''}
     FROM products p LEFT JOIN categories c ON c.id=p.category_id
     LEFT JOIN suppliers s ON s.id=p.master_supplier_id

@@ -10,6 +10,7 @@ enum WarehouseStockFilter {
   untracked,
 }
 
+/// Keep the stored modified identifier and ordinal for the Last managed option.
 enum WarehouseSort { stockPriority, name, modified, popularity }
 
 /// Master relations are stable IDs; receipt suppliers never define this filter.

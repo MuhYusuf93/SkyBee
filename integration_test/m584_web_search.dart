@@ -96,6 +96,20 @@ Future<void> main() async {
         (await app.search.scan('00058401')).id != soap) {
       throw StateError('Incorrect typo or exact-code handling');
     }
+    stage = 'managed';
+    await app.inventory.receive(
+      soap,
+      1,
+      CostAmount.fromRupiah(Rupiah(1000)),
+      operationKey: 'public-web-managed',
+    );
+    final ordered = await app.inventory.warehousePage(
+      WarehouseFilter(sort: WarehouseSort.modified),
+      null,
+    );
+    if (ordered.items.first.id != soap || ordered.items.last.id != oil) {
+      throw StateError('Incorrect warehouse management order');
+    }
     stage = 'settings';
     final settings = SettingsSearchIndex();
     bool available(SettingEntry entry) =>

@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
+import 'package:kasir_app/features/inventory/application/warehouse_deep_search.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:kasir_app/app/app_services.dart';
@@ -59,6 +62,172 @@ void m53WarehouseSuite(DatabaseFactory factory) {
     await factory.deleteDatabase(db.databasePath);
   });
   tearDownAll(() async => root.delete());
+  test(
+    'M584 last managed writes are transactional, deliberate and retry safe',
+    () async {
+      final inv = app.inventory;
+      ProductInput input([List<String> aliases = const []]) => ProductInput(
+        name: 'Sabun',
+        sku: 'SOAP95',
+        sellingPrice: Rupiah(3500),
+        aliases: aliases,
+      );
+      final id = await inv.create(input());
+      Future<Object?> stamp() async =>
+          (await inv.detail(id)).row['last_warehouse_managed_at'];
+      final created = await stamp();
+      expect(created, now.millisecondsSinceEpoch);
+      void tick() => now = now.add(const Duration(seconds: 2));
+      tick();
+      await inv.edit(id, input(), (await inv.detail(id)).revision);
+      expect(await stamp(), created);
+      await inv.edit(
+        id,
+        input(['Sabun mandi']),
+        (await inv.detail(id)).revision,
+      );
+      final alias = await stamp();
+      expect(alias, now.millisecondsSinceEpoch);
+      tick();
+      await inv.edit(
+        id,
+        input(['Sabun mandi', 'sabun mandi']),
+        (await inv.detail(id)).revision,
+      );
+      expect(await stamp(), alias);
+      await expectLater(
+        inv.edit(
+          id,
+          input(),
+          (await inv.detail(id)).revision,
+          commitPhoto: (_, _) async => throw StateError('synthetic rollback'),
+        ),
+        throwsStateError,
+      );
+      expect(await stamp(), alias);
+      final archived = await inv.archive(id, (await inv.detail(id)).revision);
+      tick();
+      await inv.undo(archived);
+      expect(await stamp(), now.millisecondsSinceEpoch);
+      tick();
+      Future<EntityId> post() => inv.receive(
+        id,
+        3,
+        CostAmount.fromRupiah(Rupiah(1000)),
+        operationKey: 'managed-receive',
+      );
+      final receipt = await post();
+      final received = await stamp();
+      expect(received, now.millisecondsSinceEpoch);
+      tick();
+      expect(await post(), receipt);
+      expect(await stamp(), received);
+      await inv.adjust(
+        id,
+        2,
+        operationKey: 'managed-correction',
+        reason: 'Public count',
+      );
+      expect(await stamp(), now.millisecondsSinceEpoch);
+    },
+  );
+
+  test(
+    'M584 full candidate order, unknown dates, directions and Deep keyset',
+    () async {
+      final inv = app.inventory;
+      await db.transaction((sql) async {
+        for (var i = 1; i <= 35; i++) {
+          await sql.insert('products', {
+            ...productRow(i, 'Sabun ${i.toString().padLeft(2, '0')}'),
+            'last_warehouse_managed_at': i <= 3 ? null : i ~/ 2,
+            'updated_at': 1000 - i,
+          });
+        }
+        await sql.insert('products', {
+          ...productRow(36, 'Kopi'),
+          'last_warehouse_managed_at': 5000,
+        });
+        await sql.insert('products', {
+          ...productRow(37, 'Kopi lain', barcode: 's'),
+        });
+      });
+      Future<List<String>> suggest(String q) async => (await inv.warehousePage(
+        WarehouseFilter(namePrefix: q),
+        null,
+        adaptiveSearch: true,
+        suggestions: true,
+        rankLiveSuggestions: true,
+        pageSize: 3,
+      )).items.map((p) => p.id.value).toList();
+      expect(await suggest('s'), [37, 34, 35].map(fixtureId));
+      expect(await suggest('sa'), [1, 2, 3].map(fixtureId));
+      expect(await suggest('s'), [37, 34, 35].map(fixtureId));
+      for (final desc in [true, false]) {
+        final filter = WarehouseFilter(
+          namePrefix: 'sa',
+          sort: WarehouseSort.modified,
+          descending: desc,
+        );
+        final ids = <String>[];
+        WarehouseCursor? cursor;
+        do {
+          final page = await inv.warehousePage(
+            filter,
+            cursor,
+            pageSize: 4,
+            adaptiveSearch: true,
+          );
+          ids.addAll(page.items.map((p) => p.id.value));
+          cursor = page.nextCursor;
+        } while (cursor != null && ids.length < 40);
+        final known = List.generate(32, (i) => i + 4);
+        expect(
+          ids,
+          [
+            ...desc ? known.reversed : known,
+            ...desc ? [3, 2, 1] : [1, 2, 3],
+          ].map(fixtureId),
+        );
+        final grouped = await inv.browseProductGroups(
+          filter: filter,
+          pageSize: 4,
+        );
+        expect(grouped.items.map((p) => p.id.value), ids.take(4));
+        final next = await inv.browseProductGroups(
+          filter: filter,
+          pageSize: 4,
+          after: grouped.nextCursor,
+        );
+        expect(next.items.map((p) => p.id.value), ids.skip(4).take(4));
+        final request = DeepSearchRequest(query: 'sa');
+        final deep = await inv.deepPage(request, filter);
+        final tail = await inv.deepPage(
+          request,
+          filter,
+          after: deep.nextCursor,
+        );
+        expect([...deep.items, ...tail.items].map((p) => p.id.value), ids);
+        expect(tail.hasMore, isFalse);
+        final query = warehouseQuery(
+          filter,
+          null,
+          '2026-10-28',
+          12,
+          adaptiveSearch: true,
+        );
+        expect(query.sql, isNot(contains('cashier_product_popularity')));
+        final plan = await db.read(
+          (sql) =>
+              sql.rawQuery('EXPLAIN QUERY PLAN ${query.sql}', query.arguments),
+        );
+        print(
+          'M584_MANAGED_PLAN ${plan.map((row) => row['detail']).join('|')}',
+        );
+      }
+    },
+  );
+
   test(
     'M54 warehouse sorts compose with filters and subtract partial returns',
     () async {
@@ -132,7 +301,11 @@ void m53WarehouseSuite(DatabaseFactory factory) {
         );
       }
 
+      final managedSort = filter(WarehouseSort.modified, descending: true);
+      final originalOrder = await scan(managedSort);
+      now = now.add(const Duration(minutes: 1));
       final sold = await sell(alpha, 4);
+      expect(await scan(managedSort), originalOrder);
       await sell(zulu, 2);
       expect((await scan(byPopularity)).first, alpha);
       await expectLater(
@@ -160,7 +333,9 @@ void m53WarehouseSuite(DatabaseFactory factory) {
         );
       }
 
+      now = now.add(const Duration(minutes: 1));
       await returnUnits(3, 'public-popularity-partial');
+      expect(await scan(managedSort), originalOrder);
       expect(await scan(byPopularity), [zulu, alpha, alphaTie]);
       final score = await db.read(
         (sql) => sql.query(

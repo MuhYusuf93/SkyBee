@@ -8453,7 +8453,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m54WarehouseStockPriority => 'Prioritas stok';
 
   @override
-  String get m54WarehouseModified => 'Terakhir diubah';
+  String get m54WarehouseModified => 'Terakhir dikelola';
 
   @override
   String get m54WarehousePopularity => 'Paling laku';

@@ -652,12 +652,21 @@ extension ProductGroupInventory on InventoryService {
       groupMetadata: true,
       groupAliases: database.schemaVersion >= 60,
       selectionOnly: true,
+      hasManagedTime: database.schemaVersion >= Schema.warehouseManagedVersion,
     );
     final projectGroups = groupId == null;
     final priority = filter.sort == WarehouseSort.stockPriority;
     final sortExpressions = switch (filter.sort) {
       WarehouseSort.stockPriority => ['p.warehouse_rank', '-p.created_at'],
       WarehouseSort.name => [
+        if (projectGroups)
+          'COALESCE(lower(g.name),p.normalized_name)'
+        else
+          'p.normalized_name',
+      ],
+      WarehouseSort.modified => [
+        'p.managed_unknown',
+        'p.managed_time',
         if (projectGroups)
           'COALESCE(lower(g.name),p.normalized_name)'
         else
@@ -690,7 +699,7 @@ extension ProductGroupInventory on InventoryService {
     final emptyGroupKeys = switch (filter.sort) {
       WarehouseSort.stockPriority => '2, 0',
       WarehouseSort.name => 'lower(g.name)',
-      WarehouseSort.modified => '0',
+      WarehouseSort.modified => "${filter.descending ? -1 : 1},0,lower(g.name)",
       WarehouseSort.popularity => '0, 0',
     };
     final rows = await sql.rawQuery(

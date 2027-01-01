@@ -7743,9 +7743,9 @@
   "@m54WarehouseStockPriority": {
     "description": "M54: Stock priority"
   },
-  "m54WarehouseModified": "Terakhir diubah",
+  "m54WarehouseModified": "Terakhir dikelola",
   "@m54WarehouseModified": {
-    "description": "M54: Last modified"
+    "description": "M54: Last managed"
   },
   "m54WarehousePopularity": "Paling laku",
   "@m54WarehousePopularity": {

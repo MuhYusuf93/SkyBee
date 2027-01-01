@@ -360,7 +360,10 @@ void m583DeepSearchSuite(
       await old.close();
       await current.read((sql) async {
         expect(await sql.getVersion(), Schema.version);
-        expect((await sql.query('products')).single, original);
+        expect((await sql.query('products')).single, {
+          ...original,
+          'last_warehouse_managed_at': null,
+        });
         expect((await DeepCatalogStages.context(sql)).membership, 0);
         expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
         expect(

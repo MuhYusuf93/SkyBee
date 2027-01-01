@@ -15188,10 +15188,10 @@ abstract class AppLocalizations {
   /// **'Stock priority'**
   String get m54WarehouseStockPriority;
 
-  /// M54: Last modified
+  /// M54: Last managed
   ///
   /// In en, this message translates to:
-  /// **'Last modified'**
+  /// **'Last managed'**
   String get m54WarehouseModified;
 
   /// M54: Best sellers

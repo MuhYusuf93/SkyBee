@@ -8422,7 +8422,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m54WarehouseStockPriority => 'Stock priority';
 
   @override
-  String get m54WarehouseModified => 'Last modified';
+  String get m54WarehouseModified => 'Last managed';
 
   @override
   String get m54WarehousePopularity => 'Best sellers';

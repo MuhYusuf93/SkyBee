@@ -2402,8 +2402,9 @@ final class InventoryService {
         cacheRevision = window['cache_revision'] as int;
       }
       // Live suggestions are a single top-K, never an explicit-sort page.
-      if (suggestions && after != null)
+      if (suggestions && after != null) {
         throw const AppError('m53WarehouseChanged');
+      }
       final managedSuggestions =
           database.schemaVersion >= Schema.warehouseManagedVersion &&
           suggestions &&
@@ -2420,6 +2421,8 @@ final class InventoryService {
         adaptiveSearch: adaptiveSearch,
         suggestions: suggestions,
         managedSuggestions: managedSuggestions,
+        hasManagedTime:
+            database.schemaVersion >= Schema.warehouseManagedVersion,
         structuredSize: database.schemaVersion >= 56,
         groupMetadata: database.schemaVersion >= 58,
         groupAliases: database.schemaVersion >= 60,
