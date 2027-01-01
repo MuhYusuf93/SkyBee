@@ -201,6 +201,47 @@ void main() {
         (widget) => widget is ListTile && widget.key == ValueKey(id),
       );
       await waitFor(() => visible(input));
+      // Manual optical check only. Never capture the scanner surface or
+      // accept anything other than the exact synthetic barcode.
+      if (const bool.fromEnvironment('KASIR_M584_MANUAL_CAMERA')) {
+        final camera = find.byKey(const ValueKey('cashier-camera'));
+        await waitFor(() => visible(camera));
+        await tester.tap(camera);
+        final arm = find.byKey(const ValueKey('barcode-camera-arm'));
+        await waitFor(() => visible(arm));
+        await tester.pumpAndSettle();
+        await tester.tap(arm);
+        debugPrint('M584_CAMERA_START');
+        final code = find.byWidgetPredicate(
+          (w) => w is SelectableText && w.data == '00058401',
+        );
+        final timer = Stopwatch()..start();
+        while (code.evaluate().isEmpty && timer.elapsed.inSeconds < 90) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          await tester.pump();
+        }
+        expect(code, findsOneWidget);
+        final accept = find.byKey(const ValueKey('barcode-camera-accept'));
+        await tester.ensureVisible(accept);
+        await tester.pump();
+        await tester.tap(accept);
+        await waitFor(
+          () => find.textContaining('Sabun \u00d71').evaluate().isNotEmpty,
+        );
+        await tester.pageBack();
+        await waitFor(() => visible(input));
+        await waitFor(
+          () => find
+              .byKey(ValueKey('cart-row-${soap.value}'))
+              .evaluate()
+              .isNotEmpty,
+        );
+        expect(find.byKey(ValueKey('cart-row-${oil.value}')), findsNothing);
+        debugPrint(
+          'M584_CAMERA_RESULT ${jsonEncode({'schema': db.schemaVersion, 'physicalCamera': true, 'exactLeadingZeros': true, 'soapAdded': true})}',
+        );
+        return;
+      }
       await tester.enterText(input, 's');
       await waitFor(() => visible(row(oil)) && visible(row(soap)));
       expect(
