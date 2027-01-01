@@ -7,7 +7,10 @@ ranking popularitas satu huruf. Pada Poco F6, p95 Quick typo stress turun
 dari 1.420,5 menjadi 931,3 ms. Deep normal melambat dan p95 commit stress
 melebihi target 10% sebesar 0,152 poin persentase. Realme C11 selesai
 baseline dan kandidat dengan empat batas absolut stress terlampaui.
-DV8910 menghasilkan 360 catatan baseline, namun kandidat terhambat ADB.
+Pada 2 Januari 2027, ADB Wi-Fi DV8910 lulus 60/60 probe, transfer dua
+arah dan instalasi APK. Baseline dan kandidat masing-masing 360 sampel
+lulus integritas. Tiga batas pencarian stress DV8910 terlampaui.
+Pengulangan UI Realme lulus.
 Tiga putaran optimasi terpakai. Pemasangan mandiri tetap `+93 / V94`
 dan M5.18 ditunda.
 [Laporan perangkat, regresi dan gerbang](M584_ADAPTIVE_SEARCH_REFINEMENT.md).

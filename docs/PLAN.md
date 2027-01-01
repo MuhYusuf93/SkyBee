@@ -12,8 +12,8 @@
    pembaruan mandiri Poco F6 setelah status CLOSED.
 
 Ketiga putaran optimasi selesai. Tindak lanjut penerimaan memerlukan
-pemulihan ADB DV8910 dan keputusan Pemilik tentang anggaran penyempurnaan
-berdasarkan hasil Realme/Poco. M5.18 ditunda sampai M5.8.4 selesai dan
+keputusan Pemilik tentang anggaran penyempurnaan berdasarkan hasil
+DV8910, Realme dan Poco. Jalur ADB Wi-Fi DV8910 sudah terverifikasi. M5.18 ditunda sampai M5.8.4 selesai dan
 dapat diaudit.
 [Matriks dan hasil](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 

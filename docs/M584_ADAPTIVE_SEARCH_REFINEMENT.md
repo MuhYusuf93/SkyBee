@@ -1,5 +1,9 @@
 # M5.8.4 · Adaptive Search Refinement · OPEN
 
+**Pembaruan 2 Januari 2027.** [Validasi Wi-Fi dan bukti terbaru](#validasi-wi-fi-dan-bukti-terbaru)
+menggantikan status transport sebelumnya. Ketiga perangkat menyelesaikan
+benchmark. Anggaran 3/3 habis dan gerbang kinerja masih gagal.
+
 ## Baseline dan lingkup
 
 GitHub `main` saat mulai adalah `74dead2c4ab62bd29ff2607e89b6ea96d47bb03a`,
@@ -49,7 +53,7 @@ resolver scan tetap memakai jalurnya. Sort eksplisit Gudang dan
 cakupan LAN tetap. Saran Quick Gudang lokal diuji sebagai kandidat;
 statistik tidak disalin ke DTO saran. Penggunaan final menunggu bukti.
 
-## Gerbang, perangkat dan isolasi
+## Riwayat gerbang, perangkat dan isolasi
 
 | Perangkat | APK awal dan percobaan pertama | Benchmark sebanding | Status penerimaan |
 | --- | --- | --- | --- |
@@ -246,11 +250,11 @@ menggantikan pengukuran kandidat.
 
 | Cakupan | Poco F6 | Realme C11 | DV8910 |
 | --- | --- | --- | --- |
-| Paket, UID dan sidik jari sebelum/sesudah | PASS, fixture dan dua paket terlindungi cocok. | PASS baseline dan kandidat lengkap. | PASS isolasi baseline, BLOCKED sebelum pemasangan kandidat. |
-| Korpus tipologi dan ranking sebelum LIMIT | PASS untuk skenario 500/10.002 dan probe UI. | PASS skenario Quick/Deep dan ranking pada dua ukuran. | Baseline terukur parsial; kandidat NOT RUN. |
-| Ambang Quick/Deep absolut | PASS pada skenario terukur di putaran 3. | FAIL, empat kondisi stress. | Baseline terukur parsial; kandidat NOT RUN. |
-| Scan dan commit | PASS scan. FAIL target commit 10% pada stress; toleransi belum disetujui. | PASS scan dan commit pada fixture. | Baseline tercatat; kandidat NOT RUN. |
-| Integritas, baris yang dipilih, hasil UI dan setelan | PASS pada skenario yang terukur. | PASS integritas benchmark. Audit UI terpisah terhambat transport ADB. | Integritas 500 SKU lulus, integritas stress tidak terverifikasi. |
+| Paket, UID dan sidik jari sebelum/sesudah | PASS, fixture dan dua paket terlindungi cocok. | PASS baseline dan kandidat lengkap. | PASS baseline dan kandidat Wi-Fi. |
+| Korpus tipologi dan ranking sebelum LIMIT | PASS untuk skenario 500/10.002 dan probe UI. | PASS skenario Quick/Deep dan ranking pada dua ukuran. | PASS pada dua ukuran. |
+| Ambang Quick/Deep absolut | PASS pada skenario terukur di putaran 3. | FAIL, empat kondisi stress. | FAIL, tiga kondisi stress. |
+| Scan dan commit | PASS scan. FAIL target commit 10% pada stress; toleransi belum disetujui. | PASS scan dan commit pada fixture. | PASS kedua ukuran. |
+| Integritas, baris yang dipilih, hasil UI dan setelan | PASS pada skenario yang terukur. | PASS integritas benchmark dan pengulangan UI. | PASS integritas kedua ukuran dan UI Wi-Fi. |
 | Tap kamera fisik, skenario refresh berat dan penyelesaian facet | NOT RUN dalam fixture benchmark utama. | NOT RUN dalam fixture benchmark utama. | NOT RUN. |
 | Rollout mandiri | BLOCKED karena milestone OPEN. | Tidak berlaku. | Tidak berlaku. |
 
@@ -260,7 +264,9 @@ menghasilkan Quick `xabun` p95 6.053,6 ms pada 10.002 SKU
 melampaui kebijakan bertingkat. Angka dasar ini dipisahkan dari
 hasil kandidat putaran 3 yang selesai.
 
- Setelah reboot yang dikerjakan
+## Riwayat percobaan Ethernet dan USB
+
+Setelah reboot yang dikerjakan
 Pemilik, DV8910 sempat merespons normal dan menampilkan viewer CCTV
 sebagai aktivitas yang dilanjutkan. Satu force-stop berhasil. Pemeriksaan
 direktori data fixture yang sudah ada mengalami timeout sebelum
@@ -343,3 +349,87 @@ secara keseluruhan masih **OPEN** karena pelanggaran batas absolut Realme,
 perlambatan Deep normal di Poco, ambang relatif commit Poco yang terlewati
 tipis serta gerbang DV8910 yang belum lengkap. Toleransi commit saja
 tidak menyelesaikan gerbang lain. APK mandiri `.skybee` belum diperbarui.
+
+## Validasi Wi-Fi dan bukti terbaru
+
+Pada 2 Januari 2027, Kinhank G1 / DV8910 menggunakan Wi-Fi Tenda
+dengan eth0 tanpa carrier sesuai [kebijakan perangkat](../AGENTS.md).
+Sebanyak 60/60 echo lulus, rerata 53,91 ms, p95 63,383 ms, tanpa timeout.
+Shell kompleks, push dan pull 8 MiB dengan SHA-256 identik serta cleanup
+lulus. Push pertama sukses tetapi harness mengharapkan stdout, sementara
+ADB mengirim statistik ke stderr. Hanya transfer diulang setelah koreksi.
+Tidak ada diagnosis Ethernet baru atau klaim stabilitas jangka panjang.
+
+[Bukti baseline Wi-Fi](evidence/m584/dv-base-wifi-run.json) dan
+[kandidat](evidence/m584/dv-final-wifi-run.json) memakai
+[APK profile yang sama dengan dua perangkat lain](evidence/m584/builds.json),
++93 dan +94 skema V94. Instalasi in-place termasuk transfer memerlukan
+202,68 dan 199,42 detik. Startup dingin Android 3.216 dan 3.353 ms.
+UID dan 10.323 fingerprint awal tetap cocok. Paket mandiri dan operasional
+tidak terdaftar pada DV8910. Masing-masing run menghasilkan 360 sampel unik,
+tanpa timeout, tanpa ANR tercatat, dengan quick_check dan foreign_key_check
+lulus pada kedua ukuran serta marker akhir sukses. RSS puncak stress
+288,8 dan 287,4 MiB. Frame >32 ms tercatat 243/33.926 dan 264/34.844.
+
+Pada kandidat, statistik kosong menempatkan Sabun pertama. Sesudah
+pemanasan, Quick dan Deep menempatkan Minyak Sania pertama. Pada 10.002
+SKU, tujuh substitusi tetangga S mengenai Sabun, sedangkan jabun, mabun,
+xabn dan xqbun tidak. Quick xabun membaik namun melewati 1.800 ms.
+Deep sabun memburuk 36,29%. Kedua Deep sabun dan xabun melewati 3.000 ms.
+Quick z naik 101,88% dan sa naik 53,70% walau di bawah batas keras.
+Penerimaan memerlukan keputusan anggaran Pemilik untuk menelusuri biaya
+ranking, jalur hasil pertama dan Deep normal. Tidak ada optimasi baru.
+
+Waktu pada perangkat dalam ms. B/K berarti baseline/kandidat.
+PASS menilai batas absolut pencarian atau kenaikan scan/commit ≤10%.
+Selisih kecil tidak membuktikan percepatan.
+
+| SKU | Jalur | Baseline median / p95 | Kandidat median / p95 | Delta p95 | n dan timeout B/K | Gerbang |
+|---:|---|---:|---:|---:|---|---|
+| 500 | quick `s` | 446.0 / 450.8 | 495.3 / 518.2 | +67.3 (+14.93%) | 30/30, 0/0 | PASS |
+| 500 | deep `s` | 236.9 / 296.1 | 262.5 / 293.1 | -3.0 (-1.01%) | 30/30, 0/0 | PASS |
+| 500 | quick `z` | 419.8 / 440.7 | 466.6 / 495.2 | +54.5 (+12.36%) | 30/30, 0/0 | PASS |
+| 500 | deep `z` | 195.4 / 247.6 | 234.8 / 296.6 | +48.9 (+19.77%) | 30/30, 0/0 | PASS |
+| 500 | quick `sa` | 418.7 / 434.0 | 416.4 / 427.7 | -6.3 (-1.45%) | 30/30, 0/0 | PASS |
+| 500 | deep `sa` | 219.6 / 271.8 | 227.5 / 258.8 | -13.0 (-4.78%) | 30/30, 0/0 | PASS |
+| 500 | quick `sabun` | 411.1 / 433.0 | 410.6 / 436.6 | +3.6 (+0.83%) | 30/30, 0/0 | PASS |
+| 500 | deep `sabun` | 713.8 / 761.0 | 577.9 / 609.4 | -151.6 (-19.92%) | 30/30, 0/0 | PASS |
+| 500 | quick `xabun` | 1175.8 / 1205.8 | 1054.8 / 1089.4 | -116.4 (-9.65%) | 30/30, 0/0 | PASS |
+| 500 | deep `xabun` | 626.2 / 657.9 | 561.8 / 595.4 | -62.5 (-9.50%) | 30/30, 0/0 | PASS |
+| 500 | scan | 222.3 / 269.8 | 206.1 / 254.8 | -15.1 (-5.58%) | 30/30, 0/0 | PASS |
+| 500 | commit | 318.4 / 344.6 | 293.6 / 312.3 | -32.2 (-9.36%) | 30/30, 0/0 | PASS |
+| 10002 | quick `s` | 845.2 / 900.2 | 1098.7 / 1142.3 | +242.1 (+26.89%) | 30/30, 0/0 | PASS |
+| 10002 | deep `s` | 655.9 / 1048.6 | 891.5 / 980.1 | -68.5 (-6.53%) | 30/30, 0/0 | PASS |
+| 10002 | quick `z` | 746.6 / 794.3 | 1517.5 / 1603.6 | +809.3 (+101.88%) | 30/30, 0/0 | PASS |
+| 10002 | deep `z` | 632.2 / 1039.7 | 658.5 / 713.7 | -326.0 (-31.36%) | 30/30, 0/0 | PASS |
+| 10002 | quick `sa` | 661.9 / 724.9 | 1059.3 / 1114.1 | +389.2 (+53.70%) | 30/30, 0/0 | PASS |
+| 10002 | deep `sa` | 792.4 / 1368.8 | 808.1 / 1410.7 | +41.9 (+3.06%) | 30/30, 0/0 | PASS |
+| 10002 | quick `sabun` | 935.6 / 963.3 | 930.9 / 973.3 | +10.1 (+1.04%) | 30/30, 0/0 | PASS |
+| 10002 | deep `sabun` | 2832.8 / 3127.9 | 3996.5 / 4263.1 | +1135.2 (+36.29%) | 30/30, 0/0 | FAIL |
+| 10002 | quick `xabun` | 5095.9 / 5289.1 | 3086.3 / 3229.5 | -2059.5 (-38.94%) | 30/30, 0/0 | FAIL |
+| 10002 | deep `xabun` | 4045.4 / 4147.2 | 4015.4 / 4127.2 | -20.0 (-0.48%) | 30/30, 0/0 | FAIL |
+| 10002 | scan | 207.4 / 235.4 | 212.5 / 234.1 | -1.3 (-0.56%) | 30/30, 0/0 | PASS |
+| 10002 | commit | 289.8 / 303.9 | 289.9 / 314.6 | +10.7 (+3.51%) | 30/30, 0/0 | PASS |
+
+### Kepatuhan UI/UX pada pengulangan
+
+[Realme C11 via USB](evidence/m584/realme-ui-usb.json) dan
+[DV8910 via Wi-Fi](evidence/m584/dv-ui-wifi-run.json) lulus UI v2.
+Bukti terdahulu Poco tetap berlaku pada SHA-256 UI yang sama.
+Pada tema Emerald gelap ID, tampilan potret dan lanskap memperlihatkan
+Minyak Sania di atas Sabun, koreksi xabun ke Sabun dengan penanda
+Kata yang mirip, serta font szie ke Ukuran font. Tidak ada perubahan UI
+pada run ini. Bukti ini terbatas pada skenario yang ditangkap.
+
+| Perangkat | Satu huruf | Typo | Pengaturan |
+|---|---|---|---|
+| Realme | [Urutan](evidence/m584/realme-kasir-satu-huruf.png) | [Saran](evidence/m584/realme-kasir-kata-mirip.png) | [Koreksi](evidence/m584/realme-pengaturan-koreksi.png) |
+| DV8910 | [Urutan](evidence/m584/dv-kasir-satu-huruf.png) | [Saran](evidence/m584/dv-kasir-kata-mirip.png) | [Koreksi](evidence/m584/dv-pengaturan-koreksi.png) |
+
+Instalasi UI Realme dan DV8910 masing-masing 14,287 dan 198,987 detik,
+startup dingin 8.246 dan 3.415 ms. Seluruh fingerprint awal (8.290 dan
+10.323) serta UID cocok. Paket integrasi +94 dipertahankan dan dihentikan.
+DV8910 semula Dreaming. Stay-awake sementara 0 → 7 → 0 terverifikasi.
+Onvier tanpa PID di awal dan akhir, tidak dihentikan atau dibuka.
+Isi tayangan tidak diperiksa. Status M5.8.4 tetap OPEN, rollout tidak
+dijalankan dan versi mandiri Poco tetap +93.

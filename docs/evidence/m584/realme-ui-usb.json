@@ -1,0 +1,35 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 8290,
+  "candidateSha256": "accfeda96ff8de928c86c6694e290b8932d5351326cdb72193617ffa4aa00455",
+  "priorApkSha256": "accfeda96ff8de928c86c6694e290b8932d5351326cdb72193617ffa4aa00455",
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "TotalTime": 8246,
+      "WaitTime": 8262,
+      "LaunchState": "COLD"
+    }
+  ],
+  "facts": {
+    "schema": 94,
+    "captures": [
+      "kasir-satu-huruf",
+      "kasir-kata-mirip",
+      "pengaturan-koreksi"
+    ]
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": true,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "corpus": [],
+  "integrity": [],
+  "terminalSuccessObserved": true,
+  "terminalFailureObserved": false
+}

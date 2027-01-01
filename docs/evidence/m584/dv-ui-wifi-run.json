@@ -1,0 +1,35 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 10323,
+  "candidateSha256": "accfeda96ff8de928c86c6694e290b8932d5351326cdb72193617ffa4aa00455",
+  "priorApkSha256": "0d0b6ea9930dbe303cd9063cb719122c618d99f2a4e2aa38eeb35f784837fae2",
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "TotalTime": 3415,
+      "WaitTime": 3423,
+      "LaunchState": "COLD"
+    }
+  ],
+  "facts": {
+    "schema": 94,
+    "captures": [
+      "kasir-satu-huruf",
+      "kasir-kata-mirip",
+      "pengaturan-koreksi"
+    ]
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "corpus": [],
+  "integrity": [],
+  "terminalSuccessObserved": true,
+  "terminalFailureObserved": false
+}
