@@ -122,16 +122,13 @@ final class DeepCatalogQuery {
       conditions.add(size.sql);
       arguments.addAll(size.arguments);
     }
-    final broadRank =
-        materializeRanking &&
-        measurement == null &&
-        _unfilteredActiveCatalogue &&
-        range == null;
+    final globalScope =
+        measurement == null && _unfilteredActiveCatalogue && range == null;
     final shortlist = request.query.trim().isNotEmpty && includeWeakMatches
         ? engine.typoCandidates(
             'deep_eligible',
             shortlistLimit ?? request.typoBudget,
-            collectAliasIds: broadRank,
+            unrestrictedActive: globalScope,
           )
         : null;
     // Keep the measured eligible set reusable by ranking and the typo
@@ -177,6 +174,7 @@ final class DeepCatalogQuery {
       if (shortlist == null) {
         return const SqlQuery('SELECT id FROM products WHERE 0', []);
       }
+      if (globalScope) return shortlist;
       return SqlQuery('$eligible ${shortlist.sql}', [
         ...eligibleArguments,
         ...shortlist.arguments,

@@ -83,7 +83,7 @@ final class AdaptiveProductQuery {
   SqlQuery? typoCandidates(
     String scope,
     int limit, {
-    bool collectAliasIds = false,
+    bool unrestrictedActive = false,
   }) {
     if (limit <= 0 ||
         raw.length > 200 ||
@@ -101,18 +101,25 @@ final class AdaptiveProductQuery {
     // A broad scope can test the small set of matching alias IDs instead
     // of seeking into the alias index once per catalogue row. Narrow scopes
     // retain the indexed per-SKU lookup.
-    final aliasMatch = collectAliasIds
+    final aliasMatch = unrestrictedActive
         ? 'p.id IN(SELECT a.product_id FROM product_aliases a WHERE ${aliases.sql})'
         : 'EXISTS(SELECT 1 FROM product_aliases a '
               'WHERE a.product_id=p.id AND ${aliases.sql})';
     final metadata = groupMetadata
         ? _groupField((field) => anchors("replace($field,' ','')"))
         : null;
+    // A sparse anchor can exhaust the name index, fetching a wide encrypted
+    // product row for every key in name order. Scan the active global table
+    // sequentially and let SQLite retain the same ordered top K instead.
+    // Filtered, archived and range queries must keep the caller's scope.
+    final source = unrestrictedActive
+        ? 'products p NOT INDEXED WHERE p.is_deleted=0 AND'
+        : '$scope p WHERE';
     return SqlQuery(
-      '''SELECT p.id FROM $scope p WHERE ${names.sql}
+      '''SELECT p.id FROM $source (${names.sql}
        OR $aliasMatch
        ${metadata == null ? '' : 'OR ${metadata.sql}'}
-       ORDER BY p.normalized_name COLLATE BINARY,p.id COLLATE BINARY LIMIT ?''',
+       ) ORDER BY p.normalized_name COLLATE BINARY,p.id COLLATE BINARY LIMIT ?''',
       [
         ...names.arguments,
         ...aliases.arguments,

@@ -80,7 +80,11 @@ SqlQuery pagedProductSearchQuery(
       ? adaptiveQuery?.indexedActiveCandidates()
       : null;
   final shortlist = typo && indexed == null
-      ? adaptiveQuery?.typoCandidates('search_scope', typoLimit)
+      ? adaptiveQuery?.typoCandidates(
+          'search_scope',
+          typoLimit,
+          unrestrictedActive: !filter.active,
+        )
       : null;
   // A caller may restrict verification to the shortlist after finding
   // zero normal rows under the same authorization and database lease.

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/features/cashier/application/cashier_search_trace.dart';
 import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
@@ -44,13 +45,15 @@ void main() {
   }
   testWidgets('M5.8.4 matched search and transaction baseline', (tester) async {
     var samples = 0;
-    for (final size in [500, 10002]) {
+    const tiers = bool.fromEnvironment('KASIR_M584_DIAGNOSTIC')
+        ? [10002]
+        : bool.fromEnvironment('KASIR_M584_TRANSITION')
+        ? [5000]
+        : [500, 10002];
+    for (final size in tiers) {
       samples += await _runTier(tester, size);
     }
-    final result = jsonEncode({
-      'samples': samples,
-      'tiers': [500, 10002],
-    });
+    final result = jsonEncode({'samples': samples, 'tiers': tiers});
     debugPrint('M584_RESULT $result');
   });
 }
@@ -220,6 +223,12 @@ Future<int> _runTier(WidgetTester tester, int size) async {
         expect(await waitFor(() => !visible(results)), isTrue);
         leases.clear();
         final quickWatch = Stopwatch()..start();
+        final trace = <String, int>{};
+        if (CashierSearchTrace.enabled) {
+          CashierSearchTrace.onPhase = (phase) {
+            trace[phase] = quickWatch.elapsedMicroseconds;
+          };
+        }
         await tester.enterText(input, query);
         final quickReady = await waitFor(() => visible(results));
         final sample = <String, Object?>{
@@ -250,6 +259,12 @@ Future<int> _runTier(WidgetTester tester, int size) async {
           }
         } else {
           sample['quickTimeout'] = true;
+        }
+        if (CashierSearchTrace.enabled) {
+          CashierSearchTrace.onPhase = null;
+          debugPrint(
+            'M584_TRACE ${jsonEncode({'q': query, 'i': i, 'us': trace})}',
+          );
         }
         if (i >= 0) debugPrint('M510_SAMPLE ${jsonEncode(sample)}');
       }
