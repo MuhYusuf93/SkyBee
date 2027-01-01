@@ -245,7 +245,7 @@ void main() {
         await waitFor(
           () => find.textContaining('Sabun \u00d71').evaluate().isNotEmpty,
         );
-        await tester.pageBack();
+        expect(await nav.currentState!.maybePop(), isTrue);
         await waitFor(() => visible(input));
         await waitFor(
           () => find
