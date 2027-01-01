@@ -1,3 +1,4 @@
+import '../../../data/database/schema.dart';
 import '../../product_photos/application/product_photo_service.dart';
 import 'dart:convert';
 import '../../../data/repositories/product_code_resolver.dart';
@@ -10,7 +11,7 @@ import '../../suppliers/domain/supplier_invoice.dart';
 import '../../../core/domain/contact_validation.dart';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
@@ -243,7 +244,7 @@ final class InventoryService {
   /// Reconcile only changed master associations within the product CAS. An
   /// existing archived link can remain, while newly chosen suppliers must be
   /// active. Receipt headers keep their original supplier IDs.
-  Future<void> _syncProductSuppliers(
+  Future<bool> _syncProductSuppliers(
     Transaction db,
     EntityId product,
     ProductInput input, {
@@ -254,10 +255,10 @@ final class InventoryService {
       if (links != null) {
         throw const AppError('categoryOrSupplierUnavailableSelectAgain');
       }
-      return;
+      return false;
     }
     final primary = input.masterSupplierId?.value;
-    if (links == null && primary == previousPrimary) return;
+    if (links == null && primary == previousPrimary) return false;
     final existing = {
       for (final row in await db.query(
         'product_suppliers',
@@ -287,6 +288,7 @@ final class InventoryService {
         whereArgs: [product.value, removed],
       );
     }
+    return !setEquals(existing, desired);
   }
 
   Future<Map<String, Object?>> _input(
@@ -612,6 +614,8 @@ final class InventoryService {
         'reference_expiry_date': stockTracking ? null : expiry?.iso,
       },
       'created_at': now,
+      if (database.schemaVersion >= Schema.warehouseManagedVersion)
+        'last_warehouse_managed_at': now,
       'updated_at': now,
     });
     await _syncProductSuppliers(dbTxn, id, input);
@@ -824,6 +828,21 @@ final class InventoryService {
       }
     }
 
+    // Revisions also advance on unchanged saves. Compare the actual master
+    // fields and child values, ignoring alias order and generated revisions.
+    var managed = values.entries.any((e) => old[e.key] != e.value);
+    if (!managed && database.schemaVersion >= Schema.warehouseManagedVersion) {
+      final existing = await dbTxn.query(
+        'product_aliases',
+        columns: ['normalized_alias'],
+        where: 'product_id=?',
+        whereArgs: [id.value],
+      );
+      managed = !setEquals(
+        existing.map((e) => e['normalized_alias'] as String).toSet(),
+        input.aliases.map(normalizeName).where((v) => v.isNotEmpty).toSet(),
+      );
+    }
     final next = expectedRevision + 1;
     final now = access.clock.milliseconds;
     await dbTxn.update(
@@ -832,14 +851,23 @@ final class InventoryService {
       where: 'id=? AND revision=?',
       whereArgs: [id.value, expectedRevision],
     );
-    await _writeUnits(dbTxn, id, input);
-    await _syncProductSuppliers(
+    final unitsChanged = await _writeUnits(dbTxn, id, input);
+    final suppliersChanged = await _syncProductSuppliers(
       dbTxn,
       id,
       input,
       previousPrimary: old['master_supplier_id'] as String?,
     );
     await _aliases(dbTxn, id, input.aliases);
+    if (database.schemaVersion >= Schema.warehouseManagedVersion &&
+        (managed || unitsChanged || suppliersChanged)) {
+      await dbTxn.update(
+        'products',
+        {'last_warehouse_managed_at': now},
+        where: 'id=?',
+        whereArgs: [id.value],
+      );
+    }
     UndoToken? undo;
     if (old['selling_price_rupiah'] != input.sellingPrice.amountMinor) {
       await _priceHistory(
@@ -1073,6 +1101,9 @@ final class InventoryService {
     await dbTxn.update(
       'products',
       {
+        if (database.schemaVersion >= Schema.warehouseManagedVersion &&
+            old['is_deleted'] != (restore ? 0 : 1))
+          'last_warehouse_managed_at': now,
         'is_deleted': restore ? 0 : 1,
         'revision': expectedRevision + 1,
         'updated_at': now,
@@ -1133,6 +1164,14 @@ final class InventoryService {
       {
         'revision': revision,
         'updated_at': access.clock.milliseconds,
+        if (database.schemaVersion >= Schema.warehouseManagedVersion &&
+            ((token.previousPrice != null &&
+                    token.previousPrice != row['selling_price_rupiah']) ||
+                (token.wholesaleChanged &&
+                    token.previousWholesale != row['wholesale_price_minor']) ||
+                (token.previousDeleted != null &&
+                    (token.previousDeleted! ? 1 : 0) != row['is_deleted'])))
+          'last_warehouse_managed_at': access.clock.milliseconds,
         if (token.previousPrice != null)
           'selling_price_rupiah': token.previousPrice,
         if (token.wholesaleChanged)
@@ -1630,6 +1669,8 @@ final class InventoryService {
     final changed = await db.update(
       'products',
       {
+        if (database.schemaVersion >= Schema.warehouseManagedVersion)
+          'last_warehouse_managed_at': access.clock.milliseconds,
         'reference_cost_micros': cost?.micros,
         'cost_complete': cost == null ? 0 : 1,
         'revision': (before['revision'] as int) + 1,
@@ -1697,6 +1738,8 @@ final class InventoryService {
     final affected = await db.update(
       'products',
       {
+        if (database.schemaVersion >= Schema.warehouseManagedVersion)
+          'last_warehouse_managed_at': access.clock.milliseconds,
         'stock_quantity': quantity,
         'inventory_value_micros': value,
         if (database.schemaVersion >= 17)
@@ -2358,17 +2401,15 @@ final class InventoryService {
         }
         cacheRevision = window['cache_revision'] as int;
       }
-      final popularSuggestions =
+      // Live suggestions are a single top-K, never an explicit-sort page.
+      if (suggestions && after != null)
+        throw const AppError('m53WarehouseChanged');
+      final managedSuggestions =
+          database.schemaVersion >= Schema.warehouseManagedVersion &&
           suggestions &&
           adaptiveSearch &&
           rankLiveSuggestions &&
-          ProductPopularityStore.ranksManualQuery(filter.rawQuery) &&
-          await ProductPopularityStore.readRevision(
-                dbTxn,
-                access.clock.milliseconds,
-                context['sale_epoch'] as int,
-              ) !=
-              0;
+          RegExp(r'^[a-z]$').hasMatch(normalizeName(filter.rawQuery));
       final query = warehouseQuery(
         filter,
         after,
@@ -2378,7 +2419,7 @@ final class InventoryService {
         reserveStock: database.schemaVersion >= 47,
         adaptiveSearch: adaptiveSearch,
         suggestions: suggestions,
-        popularSuggestions: popularSuggestions,
+        managedSuggestions: managedSuggestions,
         structuredSize: database.schemaVersion >= 56,
         groupMetadata: database.schemaVersion >= 58,
         groupAliases: database.schemaVersion >= 60,

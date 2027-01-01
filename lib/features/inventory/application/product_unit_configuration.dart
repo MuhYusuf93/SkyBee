@@ -48,17 +48,17 @@ extension ProductUnitConfiguration on InventoryService {
   /// Called from the authorized product writer so the SKU revision, unit edits
   /// and the enclosing operation commit together. Legacy writers keep the
   /// original purchase-only box slot and its ID through the migration trigger.
-  Future<void> _writeUnits(
+  Future<bool> _writeUnits(
     Transaction dbTxn,
     EntityId productId,
     ProductInput input,
   ) async {
-    if (input.units.isEmpty && input.baseUnit == null) return;
+    if (input.units.isEmpty && input.baseUnit == null) return false;
     if (database.schemaVersion < 68 ||
         !(await SettingsService.policyOn(dbTxn)).packaging) {
       throw const AppError('m511UnitsDisabled');
     }
-    if (input.units.isEmpty) return;
+    if (input.units.isEmpty) return false;
     final product = await _product(dbTxn, productId);
     final existing = {
       for (final row in await dbTxn.query(
@@ -148,6 +148,7 @@ extension ProductUnitConfiguration on InventoryService {
         throw const AppError('codeOrBarcodeIsAlreadyUsedBy');
       }
     }
+    var changed = false;
     // Free old unique keys before updating a pair of units in the same SKU.
     // All detached keys are restored or replaced before the transaction ends.
     for (final entry in requested.entries) {
@@ -165,6 +166,7 @@ extension ProductUnitConfiguration on InventoryService {
     for (final entry in requested.entries) {
       final old = existing[entry.key];
       if (old == null) {
+        changed = true;
         await dbTxn.insert('product_units', {
           'id': entry.key,
           'product_id': productId.value,
@@ -173,6 +175,7 @@ extension ProductUnitConfiguration on InventoryService {
       } else if (entry.value.entries.any(
         (value) => old[value.key] != value.value,
       )) {
+        changed = true;
         await dbTxn.update(
           'product_units',
           {...entry.value, 'revision': (old['revision'] as int) + 1},
@@ -181,6 +184,7 @@ extension ProductUnitConfiguration on InventoryService {
         );
       }
     }
+    return changed;
   }
 
   void _requireUnitMargin(

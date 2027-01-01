@@ -1,3 +1,4 @@
+import '../../../data/database/schema.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -88,6 +89,23 @@ final class ProductPhotoService {
                   )).single['product_photos_enabled'] !=
                   1) {
             throw const AppError('productPhotoSaveFailed');
+          }
+          if (database.schemaVersion >= Schema.warehouseManagedVersion &&
+              (edit.remove || ref != null)) {
+            final prior = await db.query(
+              productPhotoTable,
+              columns: ['sha256'],
+              where: 'product_id=?',
+              whereArgs: [id.value],
+            );
+            if (prior.singleOrNull?['sha256'] != ref?.toRow()['sha256']) {
+              await db.update(
+                'products',
+                {'last_warehouse_managed_at': access.clock.milliseconds},
+                where: 'id=?',
+                whereArgs: [id.value],
+              );
+            }
           }
           if (edit.remove || ref != null) {
             await db.delete(

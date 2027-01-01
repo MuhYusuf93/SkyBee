@@ -1,3 +1,4 @@
+import '../../../data/database/schema.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:sqflite/sqflite.dart';
@@ -277,6 +278,8 @@ final class StockTrackingService {
           'cost_complete': tracked || reference != null ? 1 : 0,
           'stock_revision': nextStockRevision,
           'revision': expectedRevision + 1,
+          if (database.schemaVersion >= Schema.warehouseManagedVersion)
+            'last_warehouse_managed_at': now,
           'updated_at': now,
         },
         where: 'id=? AND revision=? AND stock_revision=?',

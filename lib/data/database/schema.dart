@@ -64,7 +64,8 @@ final class Schema {
   static const businessReportsVersion = 80;
   static const businessAnalyticsVersion = 81;
   static const pinFreeManagementVersion = 93;
-  static const version = productPhotoVersion;
+  static const warehouseManagedVersion = 95;
+  static const version = warehouseManagedVersion;
 
   /// A withdrawn candidate and the released database both used V93. Check
   /// their actual objects before any migration or restore can reinterpret them.
@@ -108,7 +109,15 @@ final class Schema {
     final validPhotos = version >= productPhotoVersion
         ? hasExpectedPhotoObjects
         : photo.isEmpty && photoSetting == null;
-    if (!validPin || !validPhotos || settings.isEmpty) {
+    final managed = (await db.rawQuery(
+      'PRAGMA table_info(products)',
+    )).where((r) => r['name'] == 'last_warehouse_managed_at').singleOrNull;
+    final validManaged = version < warehouseManagedVersion
+        ? managed == null
+        : managed?['type'] == 'INTEGER' &&
+              managed?['notnull'] == 0 &&
+              managed?['dflt_value'] == null;
+    if (!validManaged || !validPin || !validPhotos || settings.isEmpty) {
       throw const DatabaseSecurityError('storeSchemaLineageMismatch');
     }
   }
@@ -291,6 +300,12 @@ final class Schema {
             revision INTEGER NOT NULL CHECK(revision>=1))''',
         ],
         productPhotoVersion => productPhotoMigration,
+        // Legacy updated_at includes sales. NULL preserves that uncertainty.
+        warehouseManagedVersion => const [
+          '''ALTER TABLE products ADD COLUMN last_warehouse_managed_at INTEGER
+            CHECK(last_warehouse_managed_at IS NULL OR
+              (typeof(last_warehouse_managed_at)='integer' AND last_warehouse_managed_at>=0))''',
+        ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

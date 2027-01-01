@@ -671,8 +671,16 @@ void m53SearchSuite(DatabaseFactory factory) {
     await product(1, 'Sabun');
     await product(2, 'Minyak Sania');
     await product(3, 'Susu');
-    await fact(1, 3, 10);
-    await fact(2, 3, 3);
+    await fact(1, 1, 10);
+    await fact(2, 1, 3);
+    await db.transaction(
+      (sql) => sql.update(
+        'products',
+        {'last_warehouse_managed_at': 100},
+        where: 'id=?',
+        whereArgs: [fixtureId(3)],
+      ),
+    );
     await app.search.refreshPopularityWhenIdle();
     final scope = WarehouseFilter(
       namePrefix: 's',

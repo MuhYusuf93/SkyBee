@@ -26,7 +26,7 @@ SqlQuery warehouseQuery(
   bool reserveStock = false,
   bool adaptiveSearch = false,
   bool suggestions = false,
-  bool popularSuggestions = false,
+  bool managedSuggestions = false,
   bool structuredSize = true,
   bool groupMetadata = false,
   bool groupAliases = false,
@@ -146,9 +146,11 @@ SqlQuery warehouseQuery(
     values.addAll([...after.sortValues, after.id.value]);
   }
   if (!selectionOnly) values.add(pageSize + 1);
-  final suggestionRanking = popularSuggestions
+  // SQLite sorts unknown (NULL) last under DESC. Preserve exact-code
+  // precedence and the existing order among equally recent matches.
+  final suggestionRanking = managedSuggestions
       ? '''CASE WHEN search_relevance=0 THEN 0 ELSE 1 END,
-        COALESCE(stats.receipts,0) DESC,COALESCE(stats.net_quantity,0) DESC,'''
+        CASE WHEN search_relevance<>0 THEN p.last_warehouse_managed_at END DESC,'''
       : '';
   final sort = suggestions
       ? '${suggestionRanking}search_relevance,p.normalized_name COLLATE BINARY,p.id COLLATE BINARY'
@@ -172,7 +174,6 @@ SqlQuery warehouseQuery(
     ${shortlist == null ? '' : ', search_typos AS(${shortlist.sql})'}
     ${score == null ? '' : ', matches AS (SELECT p.*,${score.sql} AS search_relevance FROM eligible p)'}
     SELECT p.* FROM ${score == null ? 'eligible' : 'matches'} p
-    ${popularSuggestions ? 'LEFT JOIN cashier_product_popularity stats ON stats.product_id=p.id' : ''}
     ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
     ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''', values);
 }

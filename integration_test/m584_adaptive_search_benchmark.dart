@@ -20,6 +20,9 @@ import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/presentation/inventory_screen.dart';
+import 'package:kasir_app/features/inventory/presentation/inventory_provider.dart';
+import 'package:kasir_app/features/catalog/presentation/live_product_overlay.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/settings/presentation/locale_provider.dart';
 import 'package:kasir_app/l10n/localization.dart';
@@ -295,6 +298,75 @@ Future<int> _runTier(WidgetTester tester, int size) async {
       if (i >= 0) debugPrint('M510_SAMPLE ${jsonEncode(sample)}');
       expect(scanReady, isTrue);
     }
+    // Use the production overlay and its actual debounce, authorization and
+    // top twelve. A provider result alone is not a usable rendered row.
+    debugPrint('M584_STAGE warehouse $size');
+    final context = tester.element(input);
+    expect(
+      await context.read<ManagementSessionProvider>().unlock('8417'),
+      isTrue,
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    if (!context.mounted) throw StateError('Cashier unmounted');
+    Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => const InventoryScreen()));
+    final field = find.descendant(
+      of: find.byType(LiveProductOverlay),
+      matching: find.byType(EditableText),
+    );
+    expect(await waitFor(() => field.evaluate().length == 1), isTrue);
+    final state = tester.element(field).read<InventoryProvider>();
+    expect(await waitFor(() => !state.paging.isLoading), isTrue);
+    expect(state.paging.error, isNull);
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    final startFrames = frames, startSlow = slowFrames;
+    for (var i = -1; i < _repetitions; i++) {
+      for (final query in _queries) {
+        await tester.enterText(field, '');
+        await tester.pump();
+        expect(state.suggestions, isEmpty);
+        leases.clear();
+        final watch = Stopwatch()..start();
+        await tester.enterText(field, query);
+        final ready = await waitFor(
+          () =>
+              state.liveQuery == query &&
+              !state.suggestionsLoading &&
+              state.suggestions.isNotEmpty &&
+              visible(
+                find.byKey(
+                  ValueKey(
+                    'warehouse-suggestion-${state.suggestions.first.id.value}',
+                  ),
+                ),
+              ),
+        );
+        final sample = <String, Object?>{
+          'size': size,
+          'query': query,
+          'sample': i,
+          if (ready)
+            'warehouseUs': watch.elapsedMicroseconds
+          else
+            'warehouseTimeout': true,
+          'profile': state.suggestionSchedule.performance.profile.name,
+        };
+        addLeaseStats(sample, 'warehouse', leases);
+        if (i >= 0) debugPrint('M584_WAREHOUSE ${jsonEncode(sample)}');
+        expect(state.suggestionError, isNull);
+        if (ready) {
+          final first = state.suggestions.first.id;
+          if (query == 's') expect(first, oil);
+          if (query.endsWith('abun')) expect(first, soap);
+        }
+      }
+    }
+    debugPrint(
+      'M584_WAREHOUSE_FRAMES ${jsonEncode({'size': size, 'frames': frames - startFrames, 'slow': slowFrames - startSlow})}',
+    );
     if (size == 10002 && !const bool.fromEnvironment('KASIR_M584_DIAGNOSTIC')) {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
@@ -364,6 +436,9 @@ Future<void> _seed(
         final normalized = normalizeName(name);
         batch.insert('products', {
           ...template,
+          'last_warehouse_managed_at': i % 4 == 0
+              ? null
+              : (template['created_at'] as int) - 60000 * (1 + i % 1440),
           'id': id,
           'sku': 'BENCH-$i',
           'barcode': '584${i.toString().padLeft(8, '0')}',

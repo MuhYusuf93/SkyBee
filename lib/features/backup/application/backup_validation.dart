@@ -82,6 +82,14 @@ final class BackupValidation {
         ''')).isNotEmpty) {
       throw const FormatException('backupSessionPolicyInvalid');
     }
+    if (schema >= Schema.warehouseManagedVersion &&
+        (await db.rawQuery(
+          '''SELECT 1 FROM products
+          WHERE last_warehouse_managed_at IS NOT NULL AND
+          (typeof(last_warehouse_managed_at)<>'integer' OR last_warehouse_managed_at<0) LIMIT 1''',
+        )).isNotEmpty) {
+      throw const FormatException('backupProductMetadataInvalid');
+    }
     if (schema >= 65 &&
         (await db.rawQuery('''SELECT 1 FROM product_purchase_references ref
           WHERE NOT EXISTS(SELECT 1 FROM products p WHERE p.id=ref.product_id)

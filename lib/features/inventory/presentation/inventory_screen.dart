@@ -521,6 +521,9 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                           ),
                         for (final product in state.suggestions)
                           ListTile(
+                            key: ValueKey(
+                              'warehouse-suggestion-${product.id.value}',
+                            ),
                             title: highlightedProductName(
                               context,
                               product.displayName,

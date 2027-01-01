@@ -33,7 +33,12 @@ void main() {
     'storeSchemaLineageMismatch',
   );
 
-  for (final source in [0, 92, Schema.pinFreeManagementVersion]) {
+  for (final source in [
+    0,
+    92,
+    Schema.pinFreeManagementVersion,
+    productPhotoVersion,
+  ]) {
     test(
       'V$source to V${Schema.version} uses canonical migration and reopens',
       () async {
@@ -51,7 +56,7 @@ void main() {
           final candidate = open('candidate');
           try {
             await candidate.read((db) async {
-              expect(await db.getVersion(), productPhotoVersion);
+              expect(await db.getVersion(), Schema.version);
               await Schema.verifyReleaseLineage(db, await db.getVersion());
               await DatabaseValidation.integrity(db);
               expect(
@@ -73,8 +78,9 @@ void main() {
                 final oldTables = Map.of(before['tables'] as Map)
                   ..remove('store_settings');
                 final newTables = Map.of(current['tables'] as Map)
-                  ..remove('store_settings')
-                  ..remove('product_photos');
+                  ..remove('store_settings');
+                if (source < productPhotoVersion)
+                  newTables.remove('product_photos');
                 if (source == 92) newTables.remove('management_pin_free_entry');
                 expect(newTables, oldTables);
               }

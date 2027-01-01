@@ -161,6 +161,8 @@ extension ProductGroupInventory on InventoryService {
           'wholesale_price_minor': line.wholesale?.amountMinor,
           ...changes,
           'revision': next,
+          if (database.schemaVersion >= Schema.warehouseManagedVersion)
+            'last_warehouse_managed_at': access.clock.milliseconds,
           'updated_at': access.clock.milliseconds,
         },
         where: 'id=? AND revision=? AND stock_revision=?',
@@ -976,10 +978,14 @@ extension ProductGroupInventory on InventoryService {
         if (!matchesExisting) throw const AppError('m581CreationDisabled');
       }
     }
+    final fields = await _groupValues(dbTxn, groupId, choice);
     await dbTxn.update(
       'products',
       {
-        ...await _groupValues(dbTxn, groupId, choice),
+        ...fields,
+        if (database.schemaVersion >= Schema.warehouseManagedVersion &&
+            fields.entries.any((e) => product[e.key] != e.value))
+          'last_warehouse_managed_at': access.clock.milliseconds,
         'revision': expectedProductRevision + 1,
         'updated_at': access.clock.milliseconds,
       },

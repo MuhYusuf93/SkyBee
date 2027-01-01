@@ -46,7 +46,7 @@ Future<void> additionalSearchEvidence(
   await app.management.unlock('8417');
   for (final q in ['s', 'z', 'sa', 'xabun']) {
     for (var i = 0; i < 6; i++) {
-      for (final popular
+      for (final managed
           in (q.length == 1
               ? (i.isEven ? [true, false] : [false, true])
               : [false])) {
@@ -56,14 +56,14 @@ Future<void> additionalSearchEvidence(
           null,
           adaptiveSearch: true,
           suggestions: true,
-          rankLiveSuggestions: popular,
+          rankLiveSuggestions: managed,
           pageSize: 16,
         );
         expect(page.items, isNotEmpty);
         emit({
           'warehouse': q,
           'sample': i,
-          'rank': popular,
+          'rank': managed,
           'us': w.elapsedMicroseconds,
           'rows': page.items.length,
         });
