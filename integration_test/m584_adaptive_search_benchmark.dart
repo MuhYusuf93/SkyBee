@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ffi';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'support/m5132_benchmark.dart' show addLeaseStats;
+import 'support/m584_extra.dart';
 
 const _repetitions = int.fromEnvironment(
   'KASIR_M584_SAMPLES',
@@ -45,11 +47,9 @@ void main() {
   }
   testWidgets('M5.8.4 matched search and transaction baseline', (tester) async {
     var samples = 0;
-    const tiers = bool.fromEnvironment('KASIR_M584_DIAGNOSTIC')
+    final tiers = const bool.fromEnvironment('KASIR_M584_DIAGNOSTIC')
         ? [10002]
-        : bool.fromEnvironment('KASIR_M584_TRANSITION')
-        ? [5000]
-        : [500, 10002];
+        : [500, 10002, if (Abi.current() == Abi.androidArm) 5000];
     for (final size in tiers) {
       samples += await _runTier(tester, size);
     }
@@ -226,7 +226,7 @@ Future<int> _runTier(WidgetTester tester, int size) async {
         final trace = <String, int>{};
         if (CashierSearchTrace.enabled) {
           CashierSearchTrace.onPhase = (phase) {
-            trace[phase] = quickWatch.elapsedMicroseconds;
+            trace.putIfAbsent(phase, () => quickWatch.elapsedMicroseconds);
           };
         }
         await tester.enterText(input, query);
@@ -294,6 +294,12 @@ Future<int> _runTier(WidgetTester tester, int size) async {
       }
       if (i >= 0) debugPrint('M510_SAMPLE ${jsonEncode(sample)}');
       expect(scanReady, isTrue);
+    }
+    if (size == 10002 && !const bool.fromEnvironment('KASIR_M584_DIAGNOSTIC')) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      debugPrint('M584_STAGE extra $size');
+      await additionalSearchEvidence(app, soap, oil);
     }
     final integrity = await db.read(
       (sql) async => (

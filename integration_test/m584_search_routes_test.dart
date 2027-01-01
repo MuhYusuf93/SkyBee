@@ -3,6 +3,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as image;
+import 'package:kasir_app/features/product_photos/application/photo_encoding.dart';
+import 'package:kasir_app/features/product_photos/application/product_photo_files.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -104,6 +107,25 @@ void main() {
           );
       final soap = await create('Sabun', '00058401');
       final oil = await create('Minyak Sania', '00058402');
+      // Distinct encrypted files keep the first decode cold, without
+      // collecting a camera frame or touching a personal gallery.
+      final photos = app.productPhotos!;
+      await photos.setEnabled(true);
+      final photoIds = <EntityId>[];
+      final source = image.Image(width: 640, height: 480);
+      for (final pixel in source) {
+        pixel.setRgb(pixel.x % 251, pixel.y % 241, (pixel.x + pixel.y) % 239);
+      }
+      final prepared = encodeProductPhoto(image.encodePng(source));
+      for (var i = 0; i < 30; i++) {
+        final id = await create('Foto ${88100 + i}', '000${88100 + i}');
+        photoIds.add(id);
+        final ref = ProductPhotoRef.create(id.value, prepared);
+        await photos.files.publish(ref, prepared.jpeg);
+        await db.transaction(
+          (sql) => sql.insert(productPhotoTable, ref.toRow()),
+        );
+      }
       final draft = await app.cart.open();
       final selected = await app.cart.add(draft.id, oil, units: 3);
       await app.checkout.submit(
@@ -186,6 +208,14 @@ void main() {
         lessThan(tester.getTopLeft(row(soap)).dy),
       );
       await capture('kasir-satu-huruf');
+      await tester.enterText(input, 'mi');
+      await waitFor(() => visible(row(oil)) && !visible(row(soap)));
+      await tester.enterText(input, 's');
+      await waitFor(() => visible(row(oil)) && visible(row(soap)));
+      expect(
+        tester.getTopLeft(row(oil)).dy,
+        lessThan(tester.getTopLeft(row(soap)).dy),
+      );
       await tester.enterText(input, 'sa');
       await tester.enterText(input, 'xabun');
       await waitFor(() => visible(row(soap)) && !visible(row(oil)));
@@ -199,6 +229,24 @@ void main() {
       );
       expect(find.byKey(ValueKey('cart-row-${oil.value}')), findsNothing);
 
+      // Follow the M5.13.2 visible-row to decoded-thumbnail boundary.
+      for (var i = 0; i < photoIds.length; i++) {
+        final id = photoIds[i];
+        final photo = find.byKey(ValueKey('product-photo-${id.value}'));
+        final sample = <String, Object>{'sample': i};
+        for (final state in ['cold', 'warm']) {
+          await tester.enterText(input, '');
+          await waitFor(() => !visible(row(id)));
+          await tester.enterText(input, 'Foto ${88100 + i}');
+          await waitFor(() => visible(row(id)));
+          final watch = Stopwatch()..start();
+          await waitFor(() => visible(photo));
+          sample['${state}Us'] = watch.elapsedMicroseconds;
+          expect(tester.widget<RawImage>(photo).image, isNotNull);
+        }
+        debugPrint('M5132_THUMBNAIL_SAMPLE ${jsonEncode(sample)}');
+      }
+      await tester.enterText(input, '');
       nav.currentState!.push<void>(
         MaterialPageRoute(builder: (_) => const SettingsScreen()),
       );
@@ -231,6 +279,7 @@ void main() {
       await db.close();
       await root.delete(recursive: true);
       await platform.removeSecret('m584-ui');
+      await platform.removeSecret('product-photos-v1');
     }
   });
 }

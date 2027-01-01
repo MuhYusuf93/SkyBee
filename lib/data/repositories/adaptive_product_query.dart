@@ -300,6 +300,9 @@ final class AdaptiveProductQuery {
   /// UNION deduplicates before fetching wide rows. No LIMIT is allowed here.
   SqlQuery? activeWordIds({String? typoTable}) {
     if (!RegExp(r'^[a-z]{1,18}$').hasMatch(phrase)) return null;
+    // UNION may otherwise choose the ID index for its merge order, reading
+    // every wide product even when there are no groups. The partial index
+    // contains exactly the non-null memberships plus the ID since schema 58.
     final boundary = phrase.length < 3 ? '[ ${_wordSeparators.join()}]' : '';
     final pattern = '*$boundary${phrase.split('').join('*')}*';
     final units = unitContext == null
@@ -320,7 +323,7 @@ final class AdaptiveProductQuery {
         WHERE (' '||normalized_alias) GLOB ?
       UNION SELECT id FROM products WHERE category_id IN(
         SELECT id FROM categories WHERE is_deleted=0 AND (' '||normalized_name) GLOB ?)
-      ${groupMetadata || groupAliases ? 'UNION SELECT id FROM products WHERE product_group_id IS NOT NULL' : ''}
+      ${groupMetadata || groupAliases ? 'UNION SELECT id FROM products INDEXED BY products_group_browse WHERE product_group_id IS NOT NULL' : ''}
       ${units == null ? '' : 'UNION SELECT product_id FROM ($_unitCode) UNION SELECT product_id FROM (${units.sql})'}
       ${typoTable == null ? '' : 'UNION SELECT id FROM $typoTable'}
     ''',
