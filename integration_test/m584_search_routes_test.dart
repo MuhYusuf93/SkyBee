@@ -205,7 +205,14 @@ void main() {
       // accept anything other than the exact synthetic barcode.
       if (const bool.fromEnvironment('KASIR_M584_MANUAL_CAMERA')) {
         final camera = find.byKey(const ValueKey('cashier-camera'));
-        await waitFor(() => visible(camera));
+        await tester.pumpAndSettle();
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await waitFor(
+          () =>
+              visible(camera) &&
+              tester.widget<IconButton>(camera).onPressed != null,
+        );
         await tester.tap(camera);
         final arm = find.byKey(const ValueKey('barcode-camera-arm'));
         await waitFor(() => visible(arm));
@@ -216,9 +223,19 @@ void main() {
           (w) => w is SelectableText && w.data == '00058401',
         );
         final timer = Stopwatch()..start();
+        var nextProbe = 10;
         while (code.evaluate().isEmpty && timer.elapsed.inSeconds < 90) {
           await Future<void>.delayed(const Duration(milliseconds: 100));
           await tester.pump();
+          if (timer.elapsed.inSeconds >= nextProbe && code.evaluate().isEmpty) {
+            nextProbe += 15;
+            final selected = find.byType(SelectableText).evaluate().isNotEmpty;
+            final enabled =
+                visible(arm) &&
+                tester.widget<FilledButton>(arm).onPressed != null;
+            debugPrint('M584_CAMERA_CHECK enabled=$enabled selected=$selected');
+            if (enabled) await tester.tap(arm);
+          }
         }
         expect(code, findsOneWidget);
         final accept = find.byKey(const ValueKey('barcode-camera-accept'));
