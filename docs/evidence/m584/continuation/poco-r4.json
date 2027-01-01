@@ -1,0 +1,1274 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 3589,
+  "candidateSha256": "44182bd61abda4a3ede51b10e0a000f73fa28f43e5f86c4ab55b1fd9597139f0",
+  "priorApkSha256": "accfeda96ff8de928c86c6694e290b8932d5351326cdb72193617ffa4aa00455",
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "TotalTime": 1180,
+      "WaitTime": 1203,
+      "LaunchState": "COLD"
+    }
+  ],
+  "facts": {
+    "samples": 24,
+    "tiers": [
+      10002
+    ]
+  },
+  "samples": [
+    {
+      "size": 10002,
+      "query": "s",
+      "sample": 0,
+      "quickUs": 513655,
+      "quickLeases": [
+        3,
+        99643,
+        7468,
+        243774
+      ],
+      "deepUs": 212307,
+      "deepLeases": [
+        1,
+        174,
+        30454,
+        112394
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "z",
+      "sample": 0,
+      "quickUs": 504262,
+      "quickLeases": [
+        4,
+        86595,
+        13447,
+        266536
+      ],
+      "deepUs": 152390,
+      "deepLeases": [
+        1,
+        163,
+        6653,
+        97362
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sa",
+      "sample": 0,
+      "quickUs": 384096,
+      "quickLeases": [
+        3,
+        51914,
+        6298,
+        153416
+      ],
+      "deepUs": 223069,
+      "deepLeases": [
+        2,
+        57046,
+        1537,
+        234345
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "xabun",
+      "sample": 0,
+      "quickUs": 599192,
+      "quickLeases": [
+        4,
+        76781,
+        14790,
+        373263
+      ],
+      "deepUs": 226665,
+      "deepLeases": [
+        1,
+        11,
+        7625,
+        164779
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sabun",
+      "sample": 0,
+      "quickUs": 432762,
+      "quickLeases": [
+        6,
+        302546,
+        17729,
+        375332
+      ],
+      "deepUs": 227292,
+      "deepLeases": [
+        2,
+        26483,
+        13301,
+        238895
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "operations",
+      "sample": 0,
+      "scanUs": 95647,
+      "scanLeases": [
+        2,
+        50,
+        6093,
+        68469
+      ],
+      "commitUs": 122763,
+      "commitLeases": [
+        1,
+        3,
+        700,
+        121138
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "s",
+      "sample": 1,
+      "quickUs": 514320,
+      "quickLeases": [
+        3,
+        99221,
+        14372,
+        230215
+      ],
+      "deepUs": 198946,
+      "deepLeases": [
+        1,
+        212,
+        36221,
+        91033
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "z",
+      "sample": 1,
+      "quickUs": 483527,
+      "quickLeases": [
+        4,
+        100564,
+        16720,
+        250203
+      ],
+      "deepUs": 207711,
+      "deepLeases": [
+        1,
+        259,
+        20713,
+        126261
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sa",
+      "sample": 1,
+      "quickUs": 420108,
+      "quickLeases": [
+        4,
+        85588,
+        18317,
+        180178
+      ],
+      "deepUs": 242829,
+      "deepLeases": [
+        2,
+        69192,
+        1762,
+        255745
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "xabun",
+      "sample": 1,
+      "quickUs": 647943,
+      "quickLeases": [
+        4,
+        92704,
+        18098,
+        425173
+      ],
+      "deepUs": 251751,
+      "deepLeases": [
+        1,
+        14,
+        8883,
+        174758
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sabun",
+      "sample": 1,
+      "quickUs": 422632,
+      "quickLeases": [
+        6,
+        360490,
+        25653,
+        426746
+      ],
+      "deepUs": 256355,
+      "deepLeases": [
+        2,
+        33524,
+        8796,
+        255116
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "operations",
+      "sample": 1,
+      "scanUs": 75579,
+      "scanLeases": [
+        2,
+        34,
+        2164,
+        45478
+      ],
+      "commitUs": 106876,
+      "commitLeases": [
+        1,
+        3,
+        720,
+        105388
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "s",
+      "sample": 2,
+      "quickUs": 501795,
+      "quickLeases": [
+        3,
+        79980,
+        6808,
+        209033
+      ],
+      "deepUs": 241256,
+      "deepLeases": [
+        1,
+        423,
+        25971,
+        110599
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "z",
+      "sample": 2,
+      "quickUs": 501469,
+      "quickLeases": [
+        4,
+        82269,
+        13448,
+        250168
+      ],
+      "deepUs": 184976,
+      "deepLeases": [
+        1,
+        213,
+        20403,
+        113117
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sa",
+      "sample": 2,
+      "quickUs": 427404,
+      "quickLeases": [
+        3,
+        58566,
+        9398,
+        196268
+      ],
+      "deepUs": 231804,
+      "deepLeases": [
+        2,
+        57857,
+        2409,
+        244710
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "xabun",
+      "sample": 2,
+      "quickUs": 588588,
+      "quickLeases": [
+        4,
+        83440,
+        12943,
+        365720
+      ],
+      "deepUs": 266134,
+      "deepLeases": [
+        1,
+        13,
+        16712,
+        172709
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sabun",
+      "sample": 2,
+      "quickUs": 432219,
+      "quickLeases": [
+        5,
+        331755,
+        21979,
+        167829
+      ],
+      "deepUs": 211640,
+      "deepLeases": [
+        2,
+        25419,
+        8380,
+        220120
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "operations",
+      "sample": 2,
+      "scanUs": 110011,
+      "scanLeases": [
+        2,
+        64,
+        5734,
+        85267
+      ],
+      "commitUs": 109168,
+      "commitLeases": [
+        1,
+        3,
+        729,
+        107424
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "s",
+      "sample": 3,
+      "quickUs": 497085,
+      "quickLeases": [
+        3,
+        81241,
+        11854,
+        217348
+      ],
+      "deepUs": 150154,
+      "deepLeases": [
+        1,
+        149,
+        5556,
+        88921
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "z",
+      "sample": 3,
+      "quickUs": 468633,
+      "quickLeases": [
+        3,
+        49669,
+        7439,
+        222244
+      ],
+      "deepUs": 164204,
+      "deepLeases": [
+        1,
+        137,
+        36397,
+        80659
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sa",
+      "sample": 3,
+      "quickUs": 385809,
+      "quickLeases": [
+        5,
+        85944,
+        9626,
+        149654
+      ],
+      "deepUs": 202630,
+      "deepLeases": [
+        2,
+        60787,
+        1624,
+        204138
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "xabun",
+      "sample": 3,
+      "quickUs": 592139,
+      "quickLeases": [
+        4,
+        32269,
+        10252,
+        324640
+      ],
+      "deepUs": 189232,
+      "deepLeases": [
+        1,
+        16,
+        6361,
+        134440
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "sabun",
+      "sample": 3,
+      "quickUs": 386275,
+      "quickLeases": [
+        6,
+        293437,
+        9242,
+        353967
+      ],
+      "deepUs": 209991,
+      "deepLeases": [
+        2,
+        8551,
+        1346,
+        215661
+      ]
+    },
+    {
+      "size": 10002,
+      "query": "operations",
+      "sample": 3,
+      "scanUs": 167072,
+      "scanLeases": [
+        3,
+        13376,
+        10753,
+        112619
+      ],
+      "commitUs": 135840,
+      "commitLeases": [
+        1,
+        3,
+        847,
+        133721
+      ]
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 180,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "corpus": [
+    {
+      "size": 10002,
+      "schema": 94,
+      "empty": [
+        "Sabun",
+        "Sereal Display 10001",
+        "Sereal Display 101",
+        "Sereal Display 1011",
+        "Sereal Display 1021"
+      ],
+      "warm": [
+        "Minyak Sania",
+        "Sabun",
+        "Sereal Display 10001",
+        "Sereal Display 101",
+        "Sereal Display 1011"
+      ],
+      "deep": [
+        "Minyak Sania",
+        "Sabun",
+        "Sereal Display 10001",
+        "Sereal Display 101",
+        "Sereal Display 1011"
+      ],
+      "positives": {
+        "sabun": 1,
+        "sabu": 1,
+        "bun": 1,
+        "aabun": 1,
+        "wabun": 1,
+        "dabun": 1,
+        "xabun": 1,
+        "zabun": 1,
+        "eabun": 1,
+        "qabun": 1,
+        "sbaun": 1,
+        "sabbun": 1,
+        "sabn": 1
+      },
+      "negatives": {
+        "jabun": 0,
+        "mabun": 0,
+        "xabn": 0,
+        "xqbun": 0
+      }
+    }
+  ],
+  "integrity": [
+    {
+      "size": 10002,
+      "frames": 2336,
+      "framesOver32ms": 6,
+      "peakRssBytes": 393510912
+    }
+  ],
+  "trace": [
+    {
+      "q": "s",
+      "i": -1,
+      "us": {
+        "quick.request": 16945,
+        "quick.start": 627734,
+        "quick.index.queue": 627736,
+        "quick.full.lease": 636326,
+        "quick.full.sql.start": 654158,
+        "quick.full.sql.end": 750450,
+        "quick.full.project.end": 754087,
+        "quick.index.end": 756519,
+        "quick.full.end": 756522,
+        "quick.full.publish": 756605,
+        "quick.blur": 456808,
+        "deep.lease": 504101,
+        "deep.sql.start": 509418,
+        "deep.sql.end": 588021,
+        "deep.project.end": 592452,
+        "deep.publish": 594311,
+        "quick.focus": 624386,
+        "quick.refocus": 624394
+      }
+    },
+    {
+      "q": "z",
+      "i": -1,
+      "us": {
+        "quick.request": 14850,
+        "quick.start": 633123,
+        "quick.index.queue": 633124,
+        "quick.full.lease": 634627,
+        "quick.full.sql.start": 640598,
+        "quick.full.sql.end": 728608,
+        "quick.full.project.end": 734672,
+        "quick.index.end": 737144,
+        "quick.full.end": 737147,
+        "quick.full.publish": 737170,
+        "quick.blur": 424078,
+        "deep.lease": 478960,
+        "deep.sql.start": 491580,
+        "deep.sql.end": 589601,
+        "deep.project.end": 592389,
+        "deep.publish": 594535,
+        "quick.focus": 628295,
+        "quick.refocus": 628311,
+        "facet.request": 759096
+      }
+    },
+    {
+      "q": "sa",
+      "i": -1,
+      "us": {
+        "quick.request": 23762,
+        "quick.start": 597225,
+        "quick.index.queue": 597227,
+        "quick.index.lease": 600728,
+        "quick.index.sql.start": 626004,
+        "quick.index.sql.end": 640184,
+        "quick.index.project.end": 643031,
+        "quick.index.end": 646427,
+        "quick.index.publish": 646434,
+        "quick.full.queue": 646440,
+        "quick.full.lease": 662479,
+        "quick.full.sql.start": 676922,
+        "quick.blur": 340974,
+        "quick.full.sql.end": 805463,
+        "deep.lease": 441457,
+        "deep.sql.start": 444573,
+        "deep.sql.end": 548221,
+        "deep.project.end": 550349,
+        "deep.publish": 554893,
+        "quick.focus": 591082,
+        "quick.refocus": 591090,
+        "facet.request": 728743,
+        "quick.full.project.end": 807176,
+        "quick.full.end": 809131,
+        "quick.full.publish": 809160
+      }
+    },
+    {
+      "q": "xabun",
+      "i": -1,
+      "us": {
+        "quick.request": 22424,
+        "quick.start": 752451,
+        "quick.index.queue": 752452,
+        "quick.index.lease": 756708,
+        "quick.index.sql.start": 760527,
+        "quick.index.sql.end": 785110,
+        "quick.full.reuse": 785115,
+        "quick.full.sql.start": 785389,
+        "quick.full.sql.end": 844564,
+        "quick.typo.sql.start": 845619,
+        "quick.typo.sql.end": 508960,
+        "quick.typo.project.end": 510776,
+        "quick.index.end": 512821,
+        "quick.full.end": 512824,
+        "quick.full.publish": 512856,
+        "quick.blur": 539462,
+        "deep.lease": 578759,
+        "deep.sql.start": 599460,
+        "deep.sql.end": 727349,
+        "deep.project.end": 728879,
+        "deep.publish": 730740,
+        "quick.focus": 748676,
+        "quick.refocus": 748680,
+        "facet.request": 892256
+      }
+    },
+    {
+      "q": "sabun",
+      "i": -1,
+      "us": {
+        "quick.typo.sql.end": 7528,
+        "quick.request": 24362,
+        "quick.start": 675431,
+        "quick.index.queue": 675432,
+        "quick.index.lease": 677382,
+        "quick.index.sql.start": 697042,
+        "quick.index.sql.end": 718879,
+        "quick.index.project.end": 720609,
+        "quick.index.end": 722935,
+        "quick.index.publish": 722940,
+        "quick.full.queue": 722944,
+        "quick.full.lease": 727220,
+        "quick.full.sql.start": 730199,
+        "quick.blur": 421439,
+        "quick.full.sql.end": 784809,
+        "deep.lease": 491657,
+        "deep.sql.start": 508793,
+        "deep.sql.end": 637075,
+        "deep.project.end": 638571,
+        "deep.publish": 640371,
+        "quick.focus": 671552,
+        "quick.refocus": 671556,
+        "quick.full.project.end": 786237,
+        "quick.full.end": 787976,
+        "quick.full.publish": 787999,
+        "facet.request": 812525
+      }
+    },
+    {
+      "q": "s",
+      "i": 0,
+      "us": {
+        "quick.request": 14611,
+        "quick.start": 735786,
+        "quick.index.queue": 735787,
+        "quick.full.lease": 738214,
+        "quick.full.sql.start": 741861,
+        "quick.full.sql.end": 822954,
+        "quick.full.project.end": 826152,
+        "quick.index.end": 834117,
+        "quick.full.end": 834120,
+        "quick.full.publish": 834200,
+        "quick.blur": 521237,
+        "deep.lease": 587894,
+        "deep.sql.start": 593415,
+        "deep.sql.end": 688224,
+        "deep.project.end": 692999,
+        "deep.publish": 702990,
+        "quick.focus": 732044,
+        "quick.refocus": 732053,
+        "facet.request": 876287
+      }
+    },
+    {
+      "q": "z",
+      "i": 0,
+      "us": {
+        "quick.request": 20561,
+        "quick.start": 665257,
+        "quick.index.queue": 665258,
+        "quick.full.lease": 690200,
+        "quick.full.sql.start": 694613,
+        "quick.full.sql.end": 787789,
+        "quick.full.project.end": 790611,
+        "quick.index.end": 792920,
+        "quick.full.end": 792923,
+        "quick.full.publish": 792942,
+        "quick.blur": 512243,
+        "deep.lease": 541907,
+        "deep.sql.start": 547976,
+        "deep.sql.end": 636551,
+        "deep.project.end": 638184,
+        "deep.publish": 639880,
+        "quick.focus": 661963,
+        "quick.refocus": 661972
+      }
+    },
+    {
+      "q": "sa",
+      "i": 0,
+      "us": {
+        "quick.request": 14167,
+        "quick.start": 623584,
+        "quick.index.queue": 623586,
+        "quick.index.lease": 626269,
+        "quick.index.sql.start": 655439,
+        "quick.index.sql.end": 666971,
+        "quick.index.project.end": 669209,
+        "quick.index.end": 671535,
+        "quick.index.publish": 671541,
+        "quick.full.queue": 671547,
+        "quick.full.lease": 675706,
+        "quick.full.sql.start": 690046,
+        "quick.blur": 387410,
+        "quick.full.sql.end": 815971,
+        "deep.lease": 468576,
+        "deep.sql.start": 472575,
+        "deep.sql.end": 580426,
+        "deep.project.end": 582894,
+        "deep.publish": 584512,
+        "quick.focus": 617685,
+        "quick.refocus": 617692,
+        "facet.request": 754191,
+        "quick.full.project.end": 817936,
+        "quick.full.end": 819833,
+        "quick.full.publish": 819862
+      }
+    },
+    {
+      "q": "xabun",
+      "i": 0,
+      "us": {
+        "quick.request": 21398,
+        "quick.start": 835390,
+        "quick.index.queue": 835392,
+        "quick.index.lease": 837059,
+        "quick.index.sql.start": 840493,
+        "quick.index.sql.end": 864515,
+        "quick.full.reuse": 864520,
+        "quick.full.sql.start": 864772,
+        "quick.full.sql.end": 922488,
+        "quick.typo.sql.start": 923369,
+        "quick.typo.sql.end": 569902,
+        "quick.typo.project.end": 571503,
+        "quick.index.end": 573332,
+        "quick.full.end": 573334,
+        "quick.full.publish": 573351,
+        "quick.blur": 606658,
+        "deep.lease": 649123,
+        "deep.sql.start": 680573,
+        "deep.sql.end": 810891,
+        "deep.project.end": 812486,
+        "deep.publish": 814533,
+        "quick.focus": 831755,
+        "quick.refocus": 831759,
+        "facet.request": 975697
+      }
+    },
+    {
+      "q": "sabun",
+      "i": 0,
+      "us": {
+        "quick.typo.sql.end": 3185,
+        "quick.request": 25264,
+        "quick.start": 673294,
+        "quick.index.queue": 673296,
+        "quick.index.lease": 675629,
+        "quick.index.sql.start": 680420,
+        "quick.index.sql.end": 709400,
+        "quick.index.project.end": 711710,
+        "quick.index.end": 718239,
+        "quick.index.publish": 718246,
+        "quick.full.queue": 718251,
+        "quick.full.lease": 721901,
+        "quick.full.sql.start": 726311,
+        "quick.blur": 436287,
+        "quick.full.sql.end": 792988,
+        "deep.lease": 488094,
+        "deep.sql.start": 504815,
+        "deep.sql.end": 635861,
+        "deep.project.end": 637357,
+        "deep.publish": 639025,
+        "quick.focus": 667929,
+        "quick.refocus": 667936,
+        "quick.full.project.end": 794392,
+        "quick.full.end": 796182,
+        "quick.full.publish": 796202,
+        "facet.request": 807713
+      }
+    },
+    {
+      "q": "s",
+      "i": 1,
+      "us": {
+        "quick.request": 14058,
+        "quick.start": 726602,
+        "quick.index.queue": 726604,
+        "quick.full.lease": 728874,
+        "quick.full.sql.start": 733349,
+        "quick.full.sql.end": 821553,
+        "quick.full.project.end": 824634,
+        "quick.index.end": 832457,
+        "quick.full.end": 832460,
+        "quick.full.publish": 832606,
+        "quick.blur": 522430,
+        "deep.lease": 595802,
+        "deep.sql.start": 600511,
+        "deep.sql.end": 681126,
+        "deep.project.end": 685493,
+        "deep.publish": 687706,
+        "quick.focus": 721701,
+        "quick.refocus": 721711,
+        "facet.request": 869855
+      }
+    },
+    {
+      "q": "z",
+      "i": 1,
+      "us": {
+        "quick.request": 20506,
+        "quick.start": 702186,
+        "quick.index.queue": 702188,
+        "quick.full.lease": 736243,
+        "quick.full.sql.start": 740304,
+        "quick.full.sql.end": 818678,
+        "quick.full.project.end": 820135,
+        "quick.index.end": 822179,
+        "quick.full.end": 822182,
+        "quick.full.publish": 822206,
+        "quick.blur": 487322,
+        "deep.lease": 545798,
+        "deep.sql.start": 555791,
+        "deep.sql.end": 662070,
+        "deep.project.end": 670312,
+        "deep.publish": 673224,
+        "quick.focus": 697776,
+        "quick.refocus": 697789,
+        "facet.request": 848214
+      }
+    },
+    {
+      "q": "sa",
+      "i": 1,
+      "us": {
+        "quick.request": 19792,
+        "quick.start": 677770,
+        "quick.index.queue": 677771,
+        "quick.index.lease": 680238,
+        "quick.index.sql.start": 714296,
+        "quick.index.sql.end": 727075,
+        "quick.index.project.end": 729786,
+        "quick.index.end": 732964,
+        "quick.index.publish": 732969,
+        "quick.full.queue": 732973,
+        "quick.full.lease": 743065,
+        "quick.full.sql.start": 746402,
+        "quick.blur": 423568,
+        "quick.full.sql.end": 864064,
+        "deep.lease": 515749,
+        "deep.sql.start": 524056,
+        "deep.sql.end": 631509,
+        "deep.project.end": 635493,
+        "deep.publish": 637505,
+        "quick.focus": 671732,
+        "quick.refocus": 671739,
+        "facet.request": 809997,
+        "quick.full.project.end": 873313,
+        "quick.full.end": 876124,
+        "quick.full.publish": 876154
+      }
+    },
+    {
+      "q": "xabun",
+      "i": 1,
+      "us": {
+        "quick.request": 22172,
+        "quick.start": 916772,
+        "quick.index.queue": 916773,
+        "quick.index.lease": 919629,
+        "quick.index.sql.start": 924955,
+        "quick.index.sql.end": 958878,
+        "quick.full.reuse": 958887,
+        "quick.full.sql.start": 959169,
+        "quick.full.sql.end": 1038000,
+        "quick.typo.sql.start": 1038844,
+        "quick.typo.sql.end": 615227,
+        "quick.typo.project.end": 616719,
+        "quick.index.end": 619724,
+        "quick.full.end": 619726,
+        "quick.full.publish": 619742,
+        "quick.blur": 654611,
+        "deep.lease": 699919,
+        "deep.sql.start": 731323,
+        "deep.sql.end": 872232,
+        "deep.project.end": 873641,
+        "deep.publish": 875186,
+        "quick.focus": 910475,
+        "quick.refocus": 910482,
+        "facet.request": 1046807
+      }
+    },
+    {
+      "q": "sabun",
+      "i": 1,
+      "us": {
+        "quick.typo.sql.end": 1148,
+        "quick.request": 27320,
+        "quick.start": 694284,
+        "quick.index.queue": 694285,
+        "quick.index.lease": 696700,
+        "quick.index.sql.start": 727398,
+        "quick.index.sql.end": 744387,
+        "quick.index.project.end": 746339,
+        "quick.index.end": 752610,
+        "quick.index.publish": 752616,
+        "quick.full.queue": 752622,
+        "quick.full.lease": 755594,
+        "quick.full.sql.start": 759559,
+        "quick.blur": 425171,
+        "quick.full.sql.end": 826544,
+        "deep.lease": 479106,
+        "deep.sql.start": 502972,
+        "deep.sql.end": 644924,
+        "deep.project.end": 646378,
+        "deep.publish": 650332,
+        "quick.focus": 689333,
+        "quick.refocus": 689340,
+        "facet.request": 825517,
+        "quick.full.project.end": 828037,
+        "quick.full.end": 829829,
+        "quick.full.publish": 829864
+      }
+    },
+    {
+      "q": "s",
+      "i": 2,
+      "us": {
+        "quick.request": 13480,
+        "quick.start": 757986,
+        "quick.index.queue": 757987,
+        "quick.full.lease": 759610,
+        "quick.full.sql.start": 789645,
+        "quick.full.sql.end": 884378,
+        "quick.full.project.end": 887301,
+        "quick.index.end": 889221,
+        "quick.full.end": 889223,
+        "quick.full.publish": 889284,
+        "quick.blur": 510149,
+        "deep.lease": 581764,
+        "deep.sql.start": 587180,
+        "deep.sql.end": 674511,
+        "deep.project.end": 689662,
+        "deep.publish": 694939,
+        "quick.focus": 753318,
+        "quick.refocus": 753336,
+        "facet.request": 908069
+      }
+    },
+    {
+      "q": "z",
+      "i": 2,
+      "us": {
+        "quick.request": 18611,
+        "quick.start": 694410,
+        "quick.index.queue": 694412,
+        "quick.full.lease": 724447,
+        "quick.full.sql.start": 729674,
+        "quick.full.sql.end": 812343,
+        "quick.full.project.end": 813745,
+        "quick.index.end": 825058,
+        "quick.full.end": 825061,
+        "quick.full.publish": 825091,
+        "quick.blur": 509392,
+        "deep.lease": 562122,
+        "deep.sql.start": 572182,
+        "deep.sql.end": 672709,
+        "deep.project.end": 674154,
+        "deep.publish": 676016,
+        "quick.focus": 691547,
+        "quick.refocus": 691556,
+        "facet.request": 848470
+      }
+    },
+    {
+      "q": "sa",
+      "i": 2,
+      "us": {
+        "quick.request": 13102,
+        "quick.start": 676036,
+        "quick.index.queue": 676039,
+        "quick.index.lease": 679407,
+        "quick.index.sql.start": 685460,
+        "quick.index.sql.end": 712217,
+        "quick.index.project.end": 717050,
+        "quick.index.end": 720451,
+        "quick.index.publish": 720461,
+        "quick.full.queue": 720469,
+        "quick.full.lease": 724390,
+        "quick.full.sql.start": 748501,
+        "quick.blur": 430459,
+        "quick.full.sql.end": 870719,
+        "deep.lease": 514330,
+        "deep.sql.start": 517999,
+        "deep.sql.end": 623254,
+        "deep.project.end": 625241,
+        "deep.publish": 630459,
+        "quick.focus": 668960,
+        "quick.refocus": 668967,
+        "facet.request": 805380,
+        "quick.full.project.end": 872293,
+        "quick.full.end": 874278,
+        "quick.full.publish": 874304
+      }
+    },
+    {
+      "q": "xabun",
+      "i": 2,
+      "us": {
+        "quick.request": 24281,
+        "quick.start": 872430,
+        "quick.index.queue": 872431,
+        "quick.index.lease": 876102,
+        "quick.index.sql.start": 881941,
+        "quick.index.sql.end": 910424,
+        "quick.full.reuse": 910436,
+        "quick.full.sql.start": 911028,
+        "quick.full.sql.end": 990117,
+        "quick.typo.sql.start": 992180,
+        "quick.typo.sql.end": 554792,
+        "quick.typo.project.end": 556361,
+        "quick.index.end": 558401,
+        "quick.full.end": 558404,
+        "quick.full.publish": 558424,
+        "quick.blur": 594721,
+        "deep.lease": 645990,
+        "deep.sql.start": 669085,
+        "deep.sql.end": 816220,
+        "deep.project.end": 817646,
+        "deep.publish": 822282,
+        "quick.focus": 866652,
+        "quick.refocus": 866657,
+        "facet.request": 1001692
+      }
+    },
+    {
+      "q": "sabun",
+      "i": 2,
+      "us": {
+        "quick.index.end": 703658,
+        "quick.request": 27924,
+        "quick.start": 656452,
+        "quick.index.queue": 656454,
+        "quick.index.lease": 659050,
+        "quick.index.sql.start": 673434,
+        "quick.index.sql.end": 694638,
+        "quick.index.project.end": 701070,
+        "quick.index.publish": 703664,
+        "quick.full.queue": 703669,
+        "quick.full.lease": 707248,
+        "quick.full.sql.start": 710215,
+        "quick.blur": 435893,
+        "quick.full.sql.end": 778948,
+        "deep.lease": 486533,
+        "deep.sql.start": 503310,
+        "deep.sql.end": 623867,
+        "deep.project.end": 625174,
+        "deep.publish": 627136,
+        "quick.focus": 651572,
+        "quick.refocus": 651578,
+        "quick.full.project.end": 784824,
+        "quick.full.end": 787535,
+        "quick.full.publish": 787564,
+        "facet.request": 791085
+      }
+    },
+    {
+      "q": "s",
+      "i": 3,
+      "us": {
+        "quick.request": 15302,
+        "quick.start": 655314,
+        "quick.index.queue": 655314,
+        "quick.full.lease": 656302,
+        "quick.full.sql.start": 659650,
+        "quick.full.sql.end": 735068,
+        "quick.full.project.end": 737867,
+        "quick.index.end": 739759,
+        "quick.full.end": 739761,
+        "quick.full.publish": 739820,
+        "quick.blur": 501629,
+        "deep.lease": 533665,
+        "deep.sql.start": 537592,
+        "deep.sql.end": 607338,
+        "deep.project.end": 611637,
+        "deep.publish": 623692,
+        "quick.focus": 652639,
+        "quick.refocus": 652649,
+        "facet.request": 790811
+      }
+    },
+    {
+      "q": "z",
+      "i": 3,
+      "us": {
+        "quick.request": 11923,
+        "quick.start": 640955,
+        "quick.index.queue": 640956,
+        "quick.full.lease": 642315,
+        "quick.full.sql.start": 656830,
+        "quick.full.sql.end": 722794,
+        "quick.full.project.end": 724197,
+        "quick.index.end": 725735,
+        "quick.full.end": 725736,
+        "quick.full.publish": 725761,
+        "quick.blur": 476155,
+        "deep.lease": 545154,
+        "deep.sql.start": 548000,
+        "deep.sql.end": 623275,
+        "deep.project.end": 624712,
+        "deep.publish": 626399,
+        "quick.focus": 637782,
+        "quick.refocus": 637791,
+        "facet.request": 782784
+      }
+    },
+    {
+      "q": "sa",
+      "i": 3,
+      "us": {
+        "quick.request": 15501,
+        "quick.start": 595986,
+        "quick.index.queue": 595987,
+        "quick.index.lease": 597300,
+        "quick.index.sql.start": 610160,
+        "quick.index.sql.end": 619734,
+        "quick.index.project.end": 621602,
+        "quick.index.end": 623460,
+        "quick.index.publish": 623464,
+        "quick.full.queue": 623468,
+        "quick.full.lease": 627187,
+        "quick.full.sql.start": 630141,
+        "quick.blur": 388720,
+        "quick.full.sql.end": 718832,
+        "deep.lease": 471137,
+        "deep.sql.start": 474636,
+        "deep.sql.end": 562661,
+        "deep.project.end": 566540,
+        "deep.publish": 568216,
+        "quick.focus": 592833,
+        "quick.refocus": 592836,
+        "quick.full.project.end": 720193,
+        "quick.full.end": 721837,
+        "quick.full.publish": 721860,
+        "facet.request": 741066
+      }
+    },
+    {
+      "q": "xabun",
+      "i": 3,
+      "us": {
+        "quick.request": 10521,
+        "quick.start": 791722,
+        "quick.index.queue": 791724,
+        "quick.index.lease": 793943,
+        "quick.index.sql.start": 797676,
+        "quick.index.sql.end": 824052,
+        "quick.full.reuse": 824060,
+        "quick.full.sql.start": 824413,
+        "quick.full.sql.end": 900172,
+        "quick.typo.sql.start": 901034,
+        "quick.typo.sql.end": 565382,
+        "quick.typo.project.end": 566774,
+        "quick.index.end": 568534,
+        "quick.full.end": 568537,
+        "quick.full.publish": 568551,
+        "quick.blur": 599131,
+        "deep.lease": 635785,
+        "deep.sql.start": 654257,
+        "deep.sql.end": 767975,
+        "deep.project.end": 769275,
+        "deep.publish": 770894,
+        "quick.focus": 788326,
+        "quick.refocus": 788330,
+        "facet.request": 931012
+      }
+    },
+    {
+      "q": "sabun",
+      "i": 3,
+      "us": {
+        "quick.request": 20050,
+        "quick.typo.sql.end": 22769,
+        "quick.start": 610579,
+        "quick.index.queue": 610581,
+        "quick.index.lease": 614165,
+        "quick.index.sql.start": 639561,
+        "quick.index.sql.end": 661110,
+        "quick.index.project.end": 662758,
+        "quick.index.end": 680231,
+        "quick.index.publish": 680238,
+        "quick.full.queue": 680245,
+        "quick.full.lease": 694937,
+        "quick.full.sql.start": 710292,
+        "quick.blur": 389537,
+        "quick.full.sql.end": 774087,
+        "deep.lease": 421209,
+        "deep.sql.start": 437571,
+        "deep.sql.end": 562252,
+        "deep.project.end": 563673,
+        "deep.publish": 568266,
+        "quick.focus": 604576,
+        "quick.refocus": 604583,
+        "facet.request": 743850,
+        "quick.full.project.end": 775375,
+        "quick.full.end": 777375,
+        "quick.full.publish": 777398
+      }
+    }
+  ],
+  "extra": [],
+  "terminalSuccessObserved": true
+}

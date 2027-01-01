@@ -1,5 +1,222 @@
 # M5.8.4 · Adaptive Search Refinement · OPEN
 
+## Keputusan putaran 4–6 · 2 Januari 2027
+
+**OPEN.** Anggaran tambahan 3/3 dan kumulatif 6/6 terpakai. Tidak ada
+putaran ketujuh, perubahan ambang atau pengecualian. Cabang
+`m584-adaptive-search` menyimpan kandidat penelitian +94/V94. Rilis
+mandiri Poco F6 tetap +93/V94. Tidak ada integrasi ke main, pemasangan
+mandiri, publikasi Play Store atau deploy Web. M5.18 tetap ditunda.
+
+[Tabel lengkap](evidence/m584/continuation/BENCHMARK.md) memuat seluruh
+kueri, median/p95, delta ms dan persen, timeout, antrean, RSS, frame,
+instalasi, startup, tautan JSON dan tangkapan layar. Status di bagian
+ini menggantikan keputusan sementara putaran 1–3 di bawah.
+
+### Hasil P6 dibanding P3
+
+Ketujuh pelanggaran absolut stress P3 kini lulus. P95 Quick xabun Realme
+3.570,7 → 1.774,4 ms dan DV8910 3.229,5 → 1.679,8 ms masih di atas
+sasaran 1.500 namun di bawah batas 1.800. Quick z Realme 2.115,3 →
+1.318,5. Deep sabun/xabun Realme 4.954,2/4.987,7 → 1.371,4/1.350,3
+dan DV8910 4.263,1/4.127,2 → 1.262,5/1.244,5. Pada Poco, Deep sabun
+559,8 → 264,5 dan commit stress 165,217 → 139,2 ms (dasar 149,990).
+Tidak ada timeout pada 1.440 baris final. Satu baris memuat pasangan
+Quick/Deep atau scan/commit.
+
+| Cakupan | Poco F6 | Realme C11 | DV8910 |
+|---|---|---|---|
+| Quick/Deep Kasir 500 dan 10.002 | PASS | PASS | PASS |
+| Quick/Deep Kasir 5.000 | NOT RUN, profil tinggi | PASS | PASS |
+| Scan 500 / 10.002 | FAIL / PASS | PASS / PASS | PASS / FAIL |
+| Commit 500 / 10.002 | PASS | PASS | PASS |
+| Korpus, overlap refresh, halaman dan facet layanan | PASS | PASS | PASS |
+| Integritas, UID, preservasi dan terminal benchmark | PASS | PASS | PASS |
+| UI, pemilihan, ID/EN dan thumbnail | PASS | PASS | PASS |
+| Kamera fisik pada fixture | PASS Code 128 | NOT RUN | NOT RUN |
+| Rollout mandiri | BLOCKED | Di luar sasaran | Di luar sasaran |
+
+**Dua kegagalan relatif** memerlukan keputusan eksplisit Pemilik.
+Pada Poco 500, p95 scan 128,460 → 156,472 ms (+28,012 ms, +21,81%),
+median 110,2 → 112,1. Dua lease pada sampel p95, durasi aktif
+100,9 → 109,6 ms dengan antrean <1 ms. Tiga scan terlambat masing-masing
+≥156 ms. Pada DV8910 10.002, p95 235,446 → 259,659 (+24,213 ms,
++10,28%), median 207,4 → 212,0. Enam lease pada sampel p95, waktu
+antrean 168,0 → 222,6 ms dan gate 51,4 → 63,1 ms meski waktu aktif
+turun. Variasi terjadi juga di luar koneksi. Resolver tidak berubah.
+Tidak cukup bukti untuk menyalahkan satu tahap atau membuang sampel.
+Keduanya dalam rentang pertimbangan ≤50 ms, belum disetujui.
+
+Quick s/z masih lebih lambat dari +93 pada stress. Delta p95 Poco
++10,19/+6,67%, Realme +10,99/+22,16%, DV8910 +17,02/+36,54%.
+Satu halaman otoritatif menggantikan pratinjau cepat. Kuantitas ID
+berbeda jauh namun kueri langka tetap memeriksa indeks dan perlu
+menunggu pekerjaan lain. Kontrol sa tanpa statistik turun terhadap
++93 pada Realme dan DV8910. Tidak menguji perubahan relevansi dahulu
+karena dapat mengubah urutan Minyak Sania dan belum ada bukti bahwa
+JOIN sendiri penyebab utama. Tidak ada perubahan preferensi pengguna.
+
+Median tambahan saran Gudang satu huruf 0,3–25,5 ms (0,33–4,45%).
+Pertahankan kandidat lokal pada branch. Probe layanan belum menjamin
+p95 UI Gudang. Kontrol xabun tanpa ranking satu huruf masih mahal,
+p95 layanan Realme 4.602,3 dan DV8910 3.950,6 ms. Jangan menyatakan
+semua jalur Gudang lulus berdasarkan hasil Kasir. Penyelesaian semua
+facet juga dapat melampaui 3 detik meski halaman pertama sudah siap.
+Bukti dense memverifikasi 3.046 total hitungan struk per SKU di setiap
+perangkat. Refresh selesai 48,1/164,5/301,6 ms (Poco/Realme/DV8910).
+Bukti ini tidak menghapus risiko antrean pada toko dengan beban lain.
+
+### Diagnosis dan ledger
+
+Acuan branch sebelum pekerjaan `fdfcd8c`, runtime P3 `b1ad05e`.
+[Plan SQLite host](evidence/m584/continuation/plans.json) membantu
+memilih perubahan. Bukti perangkat memakai SQLCipher. Plan host tidak
+membuktikan plan identik pada perangkat. Pada 10.002 SKU median waktu
+koneksi aktif Deep `sabun` +93 → P3 naik 305,1 → 524,4 ms pada Poco,
+3.247,5 → 4.521,8 pada Realme dan 2.764,5 → 3.933,4 pada DV8910.
+Pada Realme P3 jumlah median antrean per aksi Quick `z` dan `sa`
+mencapai 4.416 dan 4.653,4 ms. Ini mencakup pekerjaan yang tumpang
+tindih. Cap fase diagnostik bisa melintasi fokus ulang. Tidak ada
+atribusi tunggal ke SQL, JOIN statistik, render atau debounce.
+
+| Putaran dan waktu commit WIB | Hipotesis, intervensi dan hasil p95 stress (ms) | Keputusan dan sisa |
+|---|---|---|
+| 4 · `ed27cbf` · 02.22 | Shortlist Global jarang cocok, namun traversal indeks katalog membaca baris lebar hingga akhir. Baca tabel berurutan dengan `NOT INDEXED`, kumpulkan ID alias lalu urutkan dengan tie-breaker sama sebelum LIMIT. Deep sabun P3 → P4 Poco 559,8 → 256,4 dan Realme 4.954,2 → 3.372,0. Quick xabun Realme 3.570,7 → 1.958,8. | Pertahankan. Risiko biaya sort saat kecocokan padat. Masih di atas batas Realme. Sisa 2. |
+| 5 · `d02d88f` · 02.31 | Kurangi pemanggilan skor penuh atas ID yang mustahil cocok. Untuk kata ASCII 1–18 tanpa filter aktif, gabungkan ID berdasarkan urutan huruf melalui indeks nama, alias, kategori, kode, satuan, anggota kelompok dan shortlist. Realme Quick z 1.784,9, sa 1.151,0, Deep sabun 2.387,6 dan xabun 2.190,1. Quick xabun 2.006,9 dan Deep sabun Poco 311,4 memburuk terhadap P4. | Pertahankan dengan verifikasi diferensial. Risiko kehilangan kandidat dan kerja tambahan UNION saat banyak yang cocok. Sisa 1. |
+| 6 · `4053a3b` · 02.39 | Plan UNION P5 memindai indeks ID produk bahkan ketika tak ada kelompok. Pakai indeks parsial `products_group_browse` yang ada sejak V58 untuk semua anggota non-null. Uji plan dan hasil pada 10.002 SKU. Hasil perangkat di matriks dan lampiran. | Simpan di branch. Keuntungan tergantung distribusi kelompok. Sisa 0. |
+
+P4–5 menyentuh `adaptive_product_query.dart`, `deep_catalog_query.dart`
+dan `product_search_queries.dart`. P6 hanya mengubah file pertama pada
+runtime. P4–5 masing-masing 24 baris diagnostik per perangkat pada Poco
+dan Realme, empat pengulangan dan satu pemanasan. P95 diagnostik sama
+dengan maksimum, sehingga selisih kecil bukan dasar keputusan. Tidak
+ada timeout diagnostik. P6 memakai kampanye penuh. Penambahan probe,
+perbaikan data sintetis stok awal agar valid dan koreksi kurung kurawal
+test plan untuk analyzer merupakan verifikasi. Biaya instalasi aktual
+terpisah dari pengukuran aplikasi di lampiran.
+
+### Kebenaran dan cakupan
+
+- Prapenyaringan hanya memberi himpunan calon. Kata pendek memerlukan
+  awal kata. Kode persis, kelayakan, skor lengkap, aturan satu edit,
+  pengelompokan dan ranking sebelum LIMIT tetap berjalan. Pada host
+  jumlah ID normal s/z/sa/sabun/xabun adalah 2.002/1/2.002/1/0.
+  Shortlist sabun/xabun 3/2 menghasilkan masing-masing satu hasil Deep.
+  Uji pembanding dengan penilaian seluruh baris mencakup pemisah kata,
+  huruf berulang, jalur bertahap dan langsung. Tidak ada pengurangan
+  batas calon atau perubahan aturan alias.
+- Saat cache kosong, urutan normal diawali Sabun. Sesudah cache siap,
+  Minyak Sania pertama untuk Quick dan Deep satu huruf. Pratinjau
+  indeks lama tidak dipulihkan karena bagian awal indeks belum tentu
+  memuat SKU terlaris dan revisi dapat berganti sebelum halaman akhir.
+  Fallback normal memakai snapshot yang sesuai. Kedaluwarsa TTL,
+  revisi penjualan, rollback, perubahan katalog, zona dan hari diuji
+  di host. Tidak ada distribusi p95 terpisah untuk cache kedaluwarsa.
+- Fixture menguji 13 positif di posisi pertama dan empat negatif tanpa
+  hasil untuk Sabun. Uji host melengkapi alias, filter, Global/Scoped,
+  satuan, otorisasi, penguncian, cursor, pembatalan, facet, pengaturan,
+  scanner, stok, checkout/retur, rekonstruksi cache dan Gudang/LAN.
+  Tidak ada perubahan protokol atau pengurutan eksplisit Gudang.
+- Formatter 9 file bersih, analyze bersih. P4 25 lulus/1 dilewati,
+  P5 34/1. P6 35/1 untuk plan, histori padat, pencarian dan Deep serta
+  151/1 regresi terkait. Rerun plan setelah lint lulus, tidak dihitung
+  dua kali. [Chromium lokal](evidence/m584/continuation/chromium.json)
+  selesai pada V94. Tidak mengulang migrasi penuh, Drive, printer atau
+  soak karena skema, format, layanan tersebut dan kontrak backup tetap.
+
+### Metode dan Kepatuhan UI/UX
+
+Quick dari input terakhir hingga hasil terlihat termasuk debounce,
+antrean dan render. Deep dari ketukan hingga rute serta hasil terlihat.
+Scan memakai aksi kode hingga baris keranjang, commit dari layanan
+checkout. Waktu diukur dalam aplikasi. Fixture sama dengan P3 pada 500
+dan 10.002, profil Global tanpa filter, campuran stok dan alias sintetis,
+12 struk awal, Favorit menyegarkan cache sebelum setiap siklus dan
+penjualan kontrol menginvalidasinya. Waktu rolling mengikuti perangkat.
+5.000 dijalankan terakhir pada perangkat terbatas tanpa baseline pasangan.
+Tidak ada foto pada beban utama. Suhu dan beban tidak dikunci.
+
+Probe lanjutan 10.002 dijalankan setelah loop utama. Halaman dan tiga
+facet berurutan dicatat kumulatif sejak awal layanan, sekali per kata
+tanpa render. Gudang lokal memakai 16 baris, enam pasangan per huruf
+dengan giliran urutan ON/OFF, kontrol sa dan xabun tanpa ranking.
+Histori ditambah 3.000 struk sintetis satu baris dalam jendela 30 hari.
+Satu refresh per perangkat. Scan dan pencarian s dikirim setelah cache
+dikosongkan sebelum agregat selesai. Waktu penyelesaian diamati setelah
+menunggu refresh lalu scan. Ini menguji tumpang tindih permintaan,
+belum mengukur p95 toko padat atau commit bersamaan.
+
+Rute UI menguji s → mi → s, lalu sa → xabun, pemilihan hasil dan
+Pengaturan ID/EN. Sampel foto pada 32 SKU memakai 30 identitas berbeda
+dengan aset sintetis sama, terenkripsi, sampai RawImage siap, lalu
+pengulangan hangat. Batas p95 1.500/500 ms. Tidak mengekstrapolasi ke
+10.002 foto. Warna, tata letak, label, peran, skala dan komponen
+bersama tetap. Acuan tema dan aksesibilitas memakai bukti sebelumnya untuk
+bagian yang sama serta regresi widget baru. Tidak mengklaim seluruh
+kombinasi palet diuji fisik. TalkBack fisik DEFERRED. Kamera fisik diuji khusus Poco F6 atas bantuan Pemilik.
+
+### Isolasi dan arsip
+
+[Manifest](evidence/m584/continuation/builds.json) menyimpan SHA-256,
+source, ukuran, paket, sertifikat, ABI dan mode delapan APK. Build melalui
+`tools/test_android.ps1 -PrepareOnly` untuk fixture profile terisolasi,
+runner ADB in-place dengan verifikasi paket dan APK sebelumnya.
+Pemeriksaan release biasa dan fixture mencakup tiga ABI serta alignment
+16 KiB. T1 lokal tersimpan terpisah dan katalog diperbarui. Tidak ada
+penghapusan artefak, reset data atau perubahan skema V94.
+
+
+Runner membandingkan UID sebelum dan sesudah tanpa mengekspor nomor
+UID Poco. UID dan seluruh fingerprint awal cocok dalam setiap run
+lengkap. Poco juga mempertahankan 6 file operasional dan 180 mandiri.
+Tidak ada paket terlindungi yang terdeteksi pada dua perangkat lain.
+Semua tier lulus quick_check, foreign_key_check, terminal dan korpus.
+Tidak tercatat ANR kandidat. Fixture +94 dipertahankan lalu dihentikan.
+[Percobaan USB Realme](evidence/m584/continuation/realme-interrupted.json)
+terputus setelah 159 baris, dengan verifikasi akhir cocok. Saat USB
+tersedia kembali, kampanye diulang penuh tanpa menggabungkan sampel.
+
+Pada awal dan akhir benchmark, load average satu menit dan suhu baterai
+mentah masing-masing Poco 4,16 → 8,51 dan 348 → 367, Realme 4,99 →
+6,22 dan 390 → 409, DV8910 3,36 → 4,96 dan 40 → 40. Nilai STB tidak
+ditafsirkan sebagai suhu CPU. DV8910 / AX810 / DV8947-KIX Android 11
+tetap satu target Wi-Fi `192.168.0.113:5555` terverifikasi. Tidak ada
+investigasi transport baru. Dreaming, stay-awake 0 → 7 → 0 dibaca
+kembali. Onvier tanpa PID sebelum dan sesudah, tidak dihentikan
+atau dibuka. Status tayangan tidak diperiksa.
+
+### Kamera Poco dan batas verifikasi
+
+Fixture tambahan hanya dengan `KASIR_M584_MANUAL_CAMERA=true` pada
+paket integrasi. Tidak ada perubahan runtime setelah P6. Build awal
+bermasalah encoding disisihkan sebelum instalasi. Hash lokal
+`aa38a541dfbb97d979fa0cdfd1bde6f9cac141d18877abfbb0d13afcc3be8567`
+tidak dipakai sebagai bukti. Hanya harness pengujian kamera yang
+berubah pada `a14de5a`, `1b281b7` dan `20038b1`. Analisis terarah
+tambahan bersih. [QR](evidence/m584/continuation/poco-camera-qr.json)
+tidak memperoleh kode yang diharapkan dalam 90 detik. Pemilik melaporkan
+Pindai lagi tidak dapat ditekan dalam sesi otomatis. Penyebab belum
+terisolasi. [Percobaan berikutnya](evidence/m584/continuation/poco-camera-focus.json)
+berhenti sebelum tombol kamera tersedia. Fixture diperbaiki untuk
+melepas fokus pencarian dan mencoba kembali tombol bila perlu.
+[Code 128](evidence/m584/continuation/poco-optical.json) membaca
+`00058401` dan menampilkan Sabun ×1, tetapi pencarian tombol kembali
+oleh tester gagal. [Verifikasi terakhir](evidence/m584/continuation/poco-confirm.json)
+memakai Navigator dan lulus sampai baris Sabun tampil di keranjang,
+tanpa baris Minyak Sania. Pemilik mengarahkan kamera ke layar PC.
+Tidak menyimpan frame. Hasil ini terbatas pada Code 128 fisik,
+tidak membuktikan keberhasilan QR atau interaksi manual Pindai lagi.
+
+### Keputusan yang tersisa
+
+Pemilik perlu menilai dua regresi scan secara terpisah. Anggaran
+optimasi baru memerlukan instruksi baru. Jika Pemilik menerima kedua
+selisih, tinjau kembali cakupan saran Gudang dan batas bukti kamera
+sebelum keputusan penutupan. Jangan memasang kandidat dari branch ini
+sebagai rilis mandiri selama status OPEN.
+
+## Riwayat penerimaan sampai putaran 3
+
 **Pembaruan 2 Januari 2027.** [Validasi Wi-Fi dan bukti terbaru](#validasi-wi-fi-dan-bukti-terbaru)
 menggantikan status transport sebelumnya. Ketiga perangkat menyelesaikan
 benchmark. Anggaran 3/3 habis dan gerbang kinerja masih gagal.
@@ -321,7 +538,7 @@ Pada stress Realme, Quick `z` (2.115,3 ms) dan `xabun` (3.570,7 ms)
 melampaui ambang 1.800 ms. Deep `sabun` (4.954,2 ms) dan `xabun`
 (4.987,7 ms) melampaui ambang 3.000 ms. P95 scan dan commit tidak
 melampaui baseline. Quick `sa` tetap di bawah batas absolut, namun naik
-609,8 ms pada p95 dengan median tidak mencerminkan kenaikan yang sama.
+609,8 ms pada p95. Median juga naik dari 825,1 ke 1.420,6 ms.
 Puncak RSS baseline 240,2 MiB dan kandidat 241,3 MiB. Pada stress,
 frame >32 ms 797/37.488 dan 763/39.147.
 

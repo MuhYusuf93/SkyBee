@@ -21,6 +21,8 @@
 - Saran Quick Gudang lokal dapat memakai ranking satu huruf setelah
   penerimaan. Daftar Gudang dan Deep mengikuti urutan yang dipilih. LAN
   tetap memakai kapabilitas host tanpa mengirim statistik penjualan.
+- Prapenyaringan ID wajib mencakup semua kecocokan normal dan calon
+  koreksi yang sah. Batas shortlist koreksi tidak membatasi hasil normal.
   [Cakupan dan penerimaan](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Akses rutin pengelolaan tanpa PIN per peran

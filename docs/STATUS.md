@@ -2,17 +2,15 @@
 
 ## M5.8.4 · Adaptive Search Refinement · OPEN
 
-Kandidat `0.5.17+94 / V94` menerapkan koreksi QWERTY satu edit dan
-ranking popularitas satu huruf. Pada Poco F6, p95 Quick typo stress turun
-dari 1.420,5 menjadi 931,3 ms. Deep normal melambat dan p95 commit stress
-melebihi target 10% sebesar 0,152 poin persentase. Realme C11 selesai
-baseline dan kandidat dengan empat batas absolut stress terlampaui.
-Pada 2 Januari 2027, ADB Wi-Fi DV8910 lulus 60/60 probe, transfer dua
-arah dan instalasi APK. Baseline dan kandidat masing-masing 360 sampel
-lulus integritas. Tiga batas pencarian stress DV8910 terlampaui.
-Pengulangan UI Realme lulus.
-Tiga putaran optimasi terpakai. Pemasangan mandiri tetap `+93 / V94`
-dan M5.18 ditunda.
+Kandidat `0.5.17+94 / V94` mempertahankan koreksi satu edit QWERTY
+dan ranking satu huruf. Pada 2 Januari 2027 putaran 6 lulus tujuh
+kondisi stress Kasir yang semula gagal. Commit lulus pada ketiganya.
+Scan p95 gagal pada Poco F6 500 SKU (+21,81%, 28,012 ms) dan DV8910
+10.002 SKU (+10,28%, 24,213 ms). Realme C11 lulus batas terukur.
+ADB Wi-Fi DV8910 tetap operasional. Kamera Poco lulus Code 128 fisik.
+Anggaran 3 awal + 3 tambahan habis. Tindak lanjut memerlukan keputusan
+Pemilik atas kedua selisih scan. Tidak ada dispensasi. Pertahankan
+versi mandiri +93/V94 dan tunda M5.18.
 [Laporan perangkat, regresi dan gerbang](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Perbaikan akses pengelolaan tanpa PIN per peran · SELESAI

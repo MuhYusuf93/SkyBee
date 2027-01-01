@@ -7,13 +7,13 @@
    pembelajaran alias, filter, satuan, scope, peran dan resolver persis.
 3. Bandingkan ranking satu huruf sebelum LIMIT, cache dan cursor. Pertahankan
    sort eksplisit Gudang dan kontrak LAN/Web.
-4. Terapkan gerbang bertingkat, maksimum tiga putaran optimasi gabungan,
+4. Terapkan gerbang bertingkat, tiga putaran awal dan maksimal tiga tambahan khusus M5.8.4,
    dan penerimaan otomatis serta visual berdasarkan dampak. Lakukan satu
    pembaruan mandiri Poco F6 setelah status CLOSED.
 
-Ketiga putaran optimasi selesai. Tindak lanjut penerimaan memerlukan
-keputusan Pemilik tentang anggaran penyempurnaan berdasarkan hasil
-DV8910, Realme dan Poco. Jalur ADB Wi-Fi DV8910 sudah terverifikasi. M5.18 ditunda sampai M5.8.4 selesai dan
+Enam putaran selesai. Tidak ada anggaran tersisa. Keputusan Pemilik
+diperlukan untuk tindak lanjut gerbang yang gagal. Kebijakan umum tetap.
+Jalur ADB Wi-Fi DV8910 sudah terverifikasi. M5.18 ditunda sampai M5.8.4 selesai dan
 dapat diaudit.
 [Matriks dan hasil](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 

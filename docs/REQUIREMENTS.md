@@ -8,7 +8,7 @@
 | M584-A2 | Matching normal, filter, scope, alias tersimpan dan konflik pembelajaran dipertahankan. Scanner dan kode tetap persis. | Matriks fungsi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 | M584-B1 | Kasir Quick/Deep Global dan Scoped mengurutkan satu huruf dengan statistik cache 30 hari sebelum LIMIT. Kode persis, kelayakan, fallback dan cursor terjaga. | Matriks cache, paging dan kinerja di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 | M584-B2 | Saran lokal Gudang dinilai terpisah. Sort eksplisit, otorisasi serta kontrak LAN/Web tetap berlaku. | Matriks fungsi di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
-| M584-G | Baseline dan kandidat pada tiga perangkat, kinerja bertingkat, kepatuhan UI/UX, isolasi, preservasi dan rollout setelah CLOSED. | FAIL kinerja stress Realme (4) dan DV8910 (3). PASS integritas benchmark ketiga perangkat. Toleransi commit Poco belum ada. [Ledger perangkat dan pemasangan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-G | Baseline dan kandidat pada tiga perangkat, kinerja bertingkat, kepatuhan UI/UX, isolasi, preservasi dan rollout setelah CLOSED. | P6 PASS Quick/Deep Kasir, commit dan integritas ketiganya. FAIL scan Poco 500 dan DV8910 10.002. Belum ada persetujuan toleransi. Rollout BLOCKED. [Ledger perangkat dan pemasangan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 
 ## Akses pengelolaan tanpa PIN per peran
 

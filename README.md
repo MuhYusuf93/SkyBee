@@ -4,9 +4,9 @@
 `0.5.17+94 / V94` memperketat koreksi salah ketik serta memakai statistik
 30 hari untuk mengurutkan hasil Kasir pada input satu huruf. Rilis mandiri
 yang terverifikasi tetap `0.5.17+93 / V94`. ADB Wi-Fi DV8910 lulus.
-Kinerja stress gagal pada DV8910 dan Realme, sedangkan commit Poco
-melampaui target 10%. M5.18 menunggu penerimaan
-M5.8.4 dan instruksi Pemilik.
+Putaran 6 lulus batas Quick/Deep Kasir. Scan Poco pada 500 SKU dan
+DV8910 pada 10.002 SKU melampaui batas relatif. Enam putaran terpakai.
+M5.18 menunggu penerimaan M5.8.4 dan instruksi Pemilik.
 [Laporan dan gerbang](docs/M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 **M5.13.2 · Foto produk · CLOSED.** Rilis Android `0.5.17+93 / V94`

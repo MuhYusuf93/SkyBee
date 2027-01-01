@@ -40,11 +40,12 @@ void main() {
                 barcode: '584${i.toString().padLeft(8, '0')}',
               );
               b.insert('products', row);
-              if (i > 2 && i % 13 == 0)
+              if (i > 2 && i % 13 == 0) {
                 b.insert('product_aliases', {
                   'product_id': row['id'],
                   'normalized_alias': 'market choice $i',
                 });
+              }
             }
             await b.apply(noResult: true);
           }
