@@ -3021,7 +3021,7 @@ Riwayat penerimaan dipertahankan pada laporan tiap milestone.
 
 | Bukti yang dirujuk | Batas interpretasi |
 | --- | --- |
-| [M5.8.4](M584_ADAPTIVE_SEARCH_REFINEMENT.md) | Koreksi QWERTY, satu edit total, cache Kasir dan waktu pengelolaan Gudang V95. P8 +98 diterima Pemilik dan menunggu verifikasi pemasangan. |
+| [M5.8.4](M584_ADAPTIVE_SEARCH_REFINEMENT.md) | Koreksi QWERTY, satu edit total, cache Kasir dan waktu pengelolaan Gudang V95. P8 +98 diterima Pemilik dan terpasang di Poco F6. |
 | [M5.8](M58_FINAL_ACCEPTANCE.md) dan [M5.8.1](M581_VARIANTS.md) | Cakupan kandidat, kelompok, pencarian, peringkat dan pagination. Bagian checkpoint lama pada laporan bersifat historis. |
 | [M5.9](M59_FINAL_REPORT.md) | Transfer katalog, pemilih Android, struk digital dan hasil Web. |
 | [M5.10](M510_FINAL_REPORT.md) | Mesin harga dan alokasi historis. |

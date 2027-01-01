@@ -1,4 +1,4 @@
-# M5.8.4 · Adaptive Search Refinement · FINALISASI
+# M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
 
 ## Keputusan penerimaan Pemilik · 2 Januari 2027
 
@@ -25,7 +25,27 @@ APK mandiri 3c3f2b9165047f0fde68610c0b29d34f9e220e26a782c5577a061603e07c96f1, se
 launcher .skybee dengan audit startup yang sudah ada. Disimpan lokal
 T1 dalam arsip APK. [Verifikasi APK](evidence/m584/closure/skybee-apk.json).
 
-Pemasangan mandiri Poco F6 berstatus PENDING. Penutupan resmi mengikuti verifikasi instalasi, migrasi, integritas dan smoke test. M5.18 memerlukan instruksi terpisah dan belum dimulai.
+Poco F6 menyelesaikan pemasangan in-place, migrasi dan pemeriksaan singkat Kasir serta Gudang.
+Integrasi kandidat ke main melalui fast-forward 5060cd1368b8aca275d296cc40e1e912592b5878.
+Identitas APK terpasang, penandatangan dan UID Android user 0 cocok.
+Checkpoint lokal terenkripsi mencakup 187 berkas.
+Seluruh hash snapshot cocok dan pembacaan balik DPAPI berhasil. Cadangan
+mencakup SQLCipher, berkas kunci, pengaturan dan APK +93 terverifikasi.
+Artefak privat tetap di penyimpanan lokal yang dibatasi akun Windows.
+Prosedur pemulihan memakai checkpoint pra-migrasi sesuai otorisasi terpisah.
+
+Peluncur menjalankan migrasi normal V94→V95. Audit membandingkan data
+lama pada 265 tabel. quick_check menghasilkan
+ok, foreign_key_check kosong dan Kasir tampil. Sebanyak
+61 berkas aplikasi persisten cocok, termasuk
+pengaturan dan berkas kunci. Penanda ProfileInstaller dan dua sidecar WorkManager
+diperbarui saat startup. Metadata foto dan berkas foto bernilai nol
+sebelum dan sesudah pada instalasi ini. Cakupan dengan foto tetap memakai
+bukti fixture tiga perangkat. [Bukti pemasangan](evidence/m584/closure/poco-rollout.json).
+
+Pemilik mengamati saran SKU di Poco melalui akses yang sudah berlaku.
+Pilihan Terakhir dikelola terlihat pada hierarki UI perangkat.
+ M5.18 memerlukan instruksi terpisah dan belum dimulai.
 Bagian di bawah mencatat keadaan sebelum keputusan penerimaan ini.
 
 ## Putaran khusus Quick Gudang · 2 Januari 2027

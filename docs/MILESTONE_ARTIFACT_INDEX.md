@@ -6,7 +6,7 @@ pada satu path tersedia lewat `find` dari [panduan arsip](ARCHIVE_POLICY.md).
 
 | Riwayat | Artefak dan ketergantungan | Cara memakai |
 | --- | --- | --- |
-| M5.8.4 · FINALISASI · 0.5.17+98 / V95 | [APK mandiri](evidence/m584/closure/skybee-apk.json) | T1 lokal. Pemasangan PENDING. |
+| M5.8.4 · CLOSED — ACCEPTED BY OWNER · 0.5.17+98 / V95 | [APK mandiri](evidence/m584/closure/skybee-apk.json) | T1 lokal. +98 terpasang in-place di Poco F6. |
 | M5.8.4 · Kandidat teruji · `0.5.17+98 / V95` | [P7 +97](evidence/m584/targeted/builds.json) dan [P8 +98](evidence/m584/targeted8/builds.json) | T1 lokal, profile integrasi dan release biasa. Verifikasi setiap SHA-256. |
 | M5.8.4 · histori `0.5.17+96 / V95` | [Finalisasi V95](evidence/m584/managed/builds.json) | T1 lokal. Bedakan APK +95 dan +96 serta mode dan SHA-256. |
 | M5.8.4 · histori `0.5.17+94 / V94` | [Dasar dan kandidat awal](evidence/m584/builds.json) · [Putaran 4–6, UI, kamera dan release](evidence/m584/continuation/builds.json) | T1 lokal. Cocokkan hash, karena beberapa APK berbeda memakai +94. Hanya paket integrasi untuk uji. |

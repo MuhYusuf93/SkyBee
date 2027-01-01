@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.8.4 · Adaptive Search Refinement · FINALISASI
+## M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
 
 1. Ukur baseline rilis V94 dan gunakan fixture yang sama pada tiga perangkat.
 2. Uji substitusi QWERTY dan satu edit total. Verifikasi jalur normal,
@@ -21,7 +21,7 @@
 
 Delapan putaran selesai. Quick Gudang 40/40. Kebijakan umum tetap.
 Pemilik menerima tiga kondisi 10.002 SKU dan mempertahankan toleransi Poco 500.
-Pemasangan mandiri Poco F6 berstatus PENDING. Penutupan resmi mengikuti verifikasi instalasi, migrasi, integritas dan smoke test.
+Poco F6 menyelesaikan pemasangan in-place, migrasi dan pemeriksaan singkat Kasir serta Gudang.
 Jalur ADB Wi-Fi DV8910 sudah terverifikasi. M5.18 ditunda sampai M5.8.4 selesai dan
 dapat diaudit.
 [Matriks dan hasil](M584_ADAPTIVE_SEARCH_REFINEMENT.md).

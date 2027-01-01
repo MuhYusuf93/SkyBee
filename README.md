@@ -1,8 +1,8 @@
 # SkyBee Kasir
 
-**M5.8.4 · FINALISASI.** Android 0.5.17+98 / V95. Quick Gudang lulus
+**M5.8.4 · CLOSED — ACCEPTED BY OWNER.** Android 0.5.17+98 / V95. Quick Gudang lulus
 40/40. Pemilik menerima empat kondisi di luar ambang numerik.
-Pemasangan mandiri Poco F6 berstatus PENDING. Penutupan resmi mengikuti verifikasi instalasi, migrasi, integritas dan smoke test. [Laporan dan gerbang](docs/M584_ADAPTIVE_SEARCH_REFINEMENT.md).
+Poco F6 menyelesaikan pemasangan in-place, migrasi dan pemeriksaan singkat Kasir serta Gudang. [Laporan dan gerbang](docs/M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 **M5.13.2 · Foto produk · CLOSED.** Rilis Android `0.5.17+93 / V94`
 menggunakan foto opsional per identitas produk dengan bawaan Mati. Cadangan

@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.8.4 · Adaptive Search Refinement · FINALISASI
+## M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
 
 | ID | Kontrak | Verifikasi |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | M584-V95 | Waktu per SKU atomik, perubahan nyata Gudang saja, histori lama kosong. | PASS migrasi serta Restore Aman pada tiga perangkat, rollback dan retry host di [laporan](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 | M584-C | QR fisik, Pindai lagi, Code 128 dan kembali lewat UI Poco. | [PASS +96](evidence/m584/managed/poco-camera2.json), dua SKU masing-masing satu. |
 | M584-B4 | Saran Gudang tanpa filter mempertahankan ID, skor, urutan, kode persis serta batas koreksi dan halaman. | PASS diferensial [10.002 dan 96 SKU](../test/m584_warehouse_plan_test.dart), termasuk jalur penuh untuk arsip dan filter. |
-| M584-G | Tiga perangkat, kinerja bertingkat, UI/UX, isolasi dan rollout terverifikasi. | Gudang 40/40. Empat kondisi ACCEPTED BY OWNER khusus +98. Rollout PENDING. [Rincian](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
+| M584-G | Tiga perangkat, kinerja bertingkat, UI/UX, isolasi dan rollout terverifikasi. | Gudang 40/40. Empat kondisi ACCEPTED BY OWNER khusus +98. Poco F6 menyelesaikan pemasangan in-place, migrasi dan pemeriksaan singkat Kasir serta Gudang. [Rincian](M584_ADAPTIVE_SEARCH_REFINEMENT.md). |
 
 ## Akses pengelolaan tanpa PIN per peran
 
