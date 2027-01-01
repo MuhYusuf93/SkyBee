@@ -356,7 +356,10 @@ void main() {
         MaterialPageRoute(builder: (_) => const InventoryScreen()),
       );
       final field = find.descendant(
-        of: find.byType(LiveProductOverlay),
+        of: find.descendant(
+          of: find.byType(InventoryScreen),
+          matching: find.byType(LiveProductOverlay),
+        ),
         matching: find.byType(EditableText),
       );
       await waitFor(() => field.evaluate().length == 1);

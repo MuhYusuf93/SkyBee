@@ -313,7 +313,10 @@ Future<int> _runTier(WidgetTester tester, int size) async {
       context,
     ).push<void>(MaterialPageRoute(builder: (_) => const InventoryScreen()));
     final field = find.descendant(
-      of: find.byType(LiveProductOverlay),
+      of: find.descendant(
+        of: find.byType(InventoryScreen),
+        matching: find.byType(LiveProductOverlay),
+      ),
       matching: find.byType(EditableText),
     );
     expect(await waitFor(() => field.evaluate().length == 1), isTrue);
