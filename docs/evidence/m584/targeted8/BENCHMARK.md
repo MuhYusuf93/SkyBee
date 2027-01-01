@@ -6,7 +6,11 @@ hasil siap disentuh termasuk debounce. Deep dari aksi sampai hasil terlihat.
 Batas Poco Quick/Deep 1000/2000. Realme dan DV 1200/2000 pada 500 SKU,
 1500/2500 pada 5000, 1800/3000 pada 10002 (ideal Quick 1500).
 Scan dan commit maksimum 110% dari +93 berpasangan. Khusus scan Poco 500
-dan DV 10002, pengecualian Pemilik terbatas sampai 156,472 dan 259,659 ms.
+dan DV 10002, batas pengecualian P6 adalah 156,472 dan 259,659 ms.
+Keputusan akhir Pemilik menerima Poco 500 dalam batas P6. Pemilik juga
+menerima Quick Kasir xabun Realme 10.002 dan scan Poco serta DV 10.002
+pada angka +98. Kolom Gerbang mempertahankan penilaian historis.
+[Keputusan final dan delta](../../../M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 Tanda — berarti tidak ada pembanding. P6 tidak mengukur UI Quick Gudang.
 Pengukuran Gudang dilakukan setelah blok Kasir masing-masing tier.
 Kolom terakhir adalah median antrean proses / gerbang / lease aktif, bukan

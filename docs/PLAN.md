@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.8.4 · Adaptive Search Refinement · OPEN
+## M5.8.4 · Adaptive Search Refinement · FINALISASI
 
 1. Ukur baseline rilis V94 dan gunakan fixture yang sama pada tiga perangkat.
 2. Uji substitusi QWERTY dan satu edit total. Verifikasi jalur normal,
@@ -9,7 +9,7 @@
    sort eksplisit Gudang dan kontrak LAN/Web.
 4. Terapkan gerbang bertingkat, tiga putaran awal dan maksimal tiga tambahan khusus M5.8.4,
    dan penerimaan otomatis serta visual berdasarkan dampak. Lakukan satu
-   pembaruan mandiri Poco F6 setelah status CLOSED.
+   pembaruan mandiri Poco F6 sesuai mandat final. Status CLOSED menyusul verifikasi pemasangan.
 5. Finalisasi kontrak fungsional V95. Verifikasi saran satu huruf Gudang,
    Terakhir dikelola pada katalog/kelompok/Deep lokal, migrasi dan restore,
    QR → Pindai lagi → Code 128 → kembali pada Poco dan tolok ukur tiga perangkat.
@@ -20,8 +20,8 @@
    Tidak ada putaran kesembilan.
 
 Delapan putaran selesai. Quick Gudang 40/40. Kebijakan umum tetap.
-Pertahankan OPEN sampai keputusan atas tiga kegagalan +98 pada 10.002 SKU,
-yaitu Quick Kasir Realme dan scan Poco serta DV8910.
+Pemilik menerima tiga kondisi 10.002 SKU dan mempertahankan toleransi Poco 500.
+Pemasangan mandiri Poco F6 berstatus PENDING. Penutupan resmi mengikuti verifikasi instalasi, migrasi, integritas dan smoke test.
 Jalur ADB Wi-Fi DV8910 sudah terverifikasi. M5.18 ditunda sampai M5.8.4 selesai dan
 dapat diaudit.
 [Matriks dan hasil](M584_ADAPTIVE_SEARCH_REFINEMENT.md).

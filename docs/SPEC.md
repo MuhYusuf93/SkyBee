@@ -42,6 +42,7 @@
   huruf dapat memakai gabungan ID sebelum penilaian. Pemeriksaan akhir
   tetap memakai skor lengkap. Kueri arsip, filter, satuan majemuk dan
   masukan non-ASCII mempertahankan jalur cakupan penuh.
+  Penerimaan khusus +98 merekam empat pengecualian kandidat. Ambang permanen tetap berlaku.
   [Cakupan dan penerimaan](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Akses rutin pengelolaan tanpa PIN per peran

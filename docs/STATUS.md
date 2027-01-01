@@ -1,16 +1,10 @@
 # Status proyek
 
-## M5.8.4 · Adaptive Search Refinement · OPEN
+## M5.8.4 · Adaptive Search Refinement · FINALISASI
 
-Kandidat `0.5.17+98 / V95` di cabang `m584-adaptive-search` mempertahankan
-Terakhir dikelola dan ranking satu huruf. P7 dan P8 khusus Quick Gudang
-selesai, anggaran 8/8 terpakai. Gudang 40/40 dan Kasir 79/80. Perlu
-keputusan Pemilik untuk tiga kegagalan pada 10.002 SKU, yaitu Quick
-Kasir xabun Realme (1854,576 ms), scan Poco (164,893 ms) dan scan DV
-(261,714 ms). Hanya scan Poco 500 menggunakan penerimaan terbatas P6.
-Bukti kamera fisik +96 tetap berlaku. Tidak ada merge atau rollout.
-Versi mandiri Poco F6 tetap +93/V94. M5.18 ditunda.
-[Laporan perangkat, regresi dan gerbang](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
+Versi 0.5.17+98 / V95. Penerimaan fungsional lulus pada tiga perangkat. Quick Gudang 40/40, Quick Kasir 39/40 numerik, Deep Kasir 40/40 dan commit 6/6. Empat kondisi diterima Pemilik secara khusus. P7/P8 menuntaskan 8/8 putaran. Finalisasi memakai 0 putaran dan 0 benchmark ulang.
+Pemasangan mandiri Poco F6 berstatus PENDING. Penutupan resmi mengikuti verifikasi instalasi, migrasi, integritas dan smoke test. M5.18 belum dimulai.
+[Laporan penerimaan](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Perbaikan akses pengelolaan tanpa PIN per peran · SELESAI
 

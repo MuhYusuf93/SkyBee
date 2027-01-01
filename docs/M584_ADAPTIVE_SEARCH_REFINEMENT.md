@@ -1,4 +1,32 @@
-# M5.8.4 · Adaptive Search Refinement · OPEN
+# M5.8.4 · Adaptive Search Refinement · FINALISASI
+
+## Keputusan penerimaan Pemilik · 2 Januari 2027
+
+Kandidat final 0.5.17+98 / V95 memakai runtime P8 1792d9a60e57df7916797c08ae4b7e7507355fbd.
+Penerimaan fungsional lulus pada tiga perangkat. Quick Gudang 40/40, Quick Kasir 39/40 numerik, Deep Kasir 40/40 dan commit 6/6. Empat kondisi diterima Pemilik secara khusus. P7/P8 menuntaskan 8/8 putaran. Finalisasi memakai 0 putaran dan 0 benchmark ulang. Kebijakan kinerja bertingkat dan baseline +93 tetap menjadi
+pembanding. Penerimaan ini khusus M5.8.4 dan angka yang tercantum.
+
+| Kondisi | Baseline / batas asli (ms) | P95 +98 (ms) | Selisih | Penerimaan |
+|---|---|---:|---|---|
+| Realme Quick Kasir xabun, 10.002 SKU | Batas 1.800 | 1.854,576 | +54,576 ms (+3,03%) dari batas | ACCEPTED BY OWNER · pengecualian absolut |
+| Poco scan, 500 SKU | +93 128,460, batas +10% 141,306, toleransi P6 156,472 | 150,354 | +21,894 ms (+17,04%) dari +93 | ACCEPTED BY OWNER · toleransi P6 |
+| Poco scan, 10.002 SKU | +93 140,680, batas +10% 154,748 | 164,893 | +24,213 ms (+17,21%) dari +93 | ACCEPTED BY OWNER · toleransi khusus |
+| DV8910 scan, 10.002 SKU | +93 235,446, batas +10% 258,991, toleransi P6 259,659 | 261,714 | +26,268 ms (+11,16%) dari +93, +2,055 ms dari toleransi P6 | ACCEPTED BY OWNER · menggantikan toleransi P6 pada kondisi ini |
+
+Gerbang numerik pada empat baris tersebut tetap terlampaui. Tiga scan
+lain lulus numerik, yaitu Realme 500 dan 10.002 serta DV8910 500.
+Scan dan commit 5.000 SKU Realme dan DV tanpa pasangan +93. P8 memakai
+kampanye lengkap pengganti pada Realme setelah gangguan USB. Bukti +96
+kamera fisik Poco, pengujian host, UI, backup/restore, Chromium dan
+hasil integritas ketiga perangkat digunakan kembali sesuai cakupannya.
+[Benchmark P8 dan sampel](evidence/m584/targeted8/BENCHMARK.md).
+
+APK mandiri 3c3f2b9165047f0fde68610c0b29d34f9e220e26a782c5577a061603e07c96f1, sertifikat 002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c. Build debug melalui
+launcher .skybee dengan audit startup yang sudah ada. Disimpan lokal
+T1 dalam arsip APK. [Verifikasi APK](evidence/m584/closure/skybee-apk.json).
+
+Pemasangan mandiri Poco F6 berstatus PENDING. Penutupan resmi mengikuti verifikasi instalasi, migrasi, integritas dan smoke test. M5.18 memerlukan instruksi terpisah dan belum dimulai.
+Bagian di bawah mencatat keadaan sebelum keputusan penerimaan ini.
 
 ## Putaran khusus Quick Gudang · 2 Januari 2027
 

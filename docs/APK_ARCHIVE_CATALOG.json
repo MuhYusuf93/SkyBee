@@ -1554,6 +1554,39 @@
       "cloudVerifiedAt": "2026-12-30T20:29:01.080757+00:00"
     },
     {
+      "sha256": "3c3f2b9165047f0fde68610c0b29d34f9e220e26a782c5577a061603e07c96f1",
+      "tier": "T1",
+      "role": "accepted-release",
+      "milestones": [
+        "M5.8.4"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "size": 193894093,
+      "evidence": [
+        "docs/evidence/m584/closure/skybee-apk.json"
+      ],
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m584-evidence/m584-final-skybee.apk"
+        }
+      ],
+      "package": "com.example.kasir_app.skybee",
+      "versionName": "0.5.17",
+      "versionCode": 98,
+      "schema": 95,
+      "sourceCommit": "1792d9a60e57df7916797c08ae4b7e7507355fbd",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": null,
+      "providers": [],
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
       "sha256": "3d90d87fa763371e7d135cea9dff0a0c89954926d3132fa7e75aaa00a7818127",
       "size": 39443034,
       "paths": [
