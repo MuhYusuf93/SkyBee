@@ -8,6 +8,7 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/schema.dart';
+import 'package:kasir_app/data/repositories/adaptive_product_query.dart';
 import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/backup/domain/backup_manifest.dart';
 import 'package:kasir_app/features/cashier/application/cashier_store.dart';
@@ -480,6 +481,81 @@ void m53SearchSuite(DatabaseFactory factory) {
       expect(ids(await quick(size: 5)), [4, 5, 1, 2, 3].map(fixtureId));
     },
   );
+
+  test('M584 indexed word candidates cover every normal score', () async {
+    for (final (i, separator) in [
+      ' ',
+      '/',
+      '(',
+      ')',
+      '_',
+      '+',
+      '.',
+      ',',
+      '-',
+    ].indexed) {
+      await product(i + 1, 'Kopi${separator}Susu${separator}Alam');
+    }
+    await product(10, 'Lemon', barcode: 'SA');
+    await product(11, 'Kopi');
+    await product(12, 'Le Minerale');
+    await product(13, 'Sabun');
+    await db.transaction((sql) async {
+      await sql.insert('product_aliases', {
+        'product_id': fixtureId(11),
+        'normalized_alias': 'kopi-sari',
+      });
+    });
+    for (final q in [
+      's',
+      'SA',
+      'su',
+      'sual',
+      'ksa',
+      'susu',
+      'usu',
+      'lemin',
+      'sar',
+      'kopi',
+      'sabun',
+      'z',
+    ]) {
+      final score = AdaptiveProductQuery(
+        q,
+        groupMetadata: true,
+        groupAliases: true,
+        unitContext: UnitSearchContext.sale,
+      ).score(typo: false);
+      final all = await db.read(
+        (sql) => sql.rawQuery(
+          'SELECT p.id FROM products p WHERE p.is_deleted=0 AND (${score.sql}) IS NOT NULL',
+          score.arguments,
+        ),
+      );
+      final expected = all.map((row) => row['id']).toSet();
+      final page = await search.page(
+        q,
+        order: ProductSearchOrder.adaptive,
+        includeTypos: false,
+      );
+      expect(ids(page).toSet(), expected, reason: q);
+      final deep = await search.deepPage(
+        DeepSearchRequest(query: q, typoBudget: 0),
+      );
+      expect(
+        deep.items.map((item) => item.id.value).toSet(),
+        expected,
+        reason: q,
+      );
+    }
+    for (final staged in [true, false]) {
+      final deep = await search.deepPage(
+        DeepSearchRequest(query: 'xabun'),
+        useStages: staged,
+      );
+      expect(deep.items.single.id.value, fixtureId(13));
+    }
+  });
 
   test('M584 reversed pairs cannot crowd short typo candidates', () async {
     for (var i = 1; i <= 12; i++) {

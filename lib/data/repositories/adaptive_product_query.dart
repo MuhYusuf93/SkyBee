@@ -280,6 +280,61 @@ final class AdaptiveProductQuery {
     );
   }
 
+  SqlQuery _unitSelector(List<String> variants, String usage) {
+    final marks = List.filled(variants.length, '?').join(',');
+    final selector =
+        '''SELECT product_id FROM product_units WHERE active=1 AND $usage=1
+        AND lower(trim(label)) IN($marks) UNION ALL
+        SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND alias IS NOT NULL
+        AND lower(trim(alias)) IN($marks) UNION ALL
+        SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND lower(trim(label)) GLOB '* [0-9]*'
+        AND rtrim(rtrim(lower(trim(label)),'0123456789')) IN($marks)''';
+    final arguments = [...variants, ...variants, ...variants];
+    return SqlQuery(selector, arguments);
+  }
+
+  /// A lossless prefilter for one ASCII word. Normal matches must contain
+  /// every letter in order, even across separators and abbreviations. For
+  /// short terms the first letter also starts a word. Codes, units, groups,
+  /// category matches and the frozen typo budget are independent sources.
+  /// UNION deduplicates before fetching wide rows. No LIMIT is allowed here.
+  SqlQuery? activeWordIds({String? typoTable}) {
+    if (!RegExp(r'^[a-z]{1,18}$').hasMatch(phrase)) return null;
+    final boundary = phrase.length < 3 ? '[ ${_wordSeparators.join()}]' : '';
+    final pattern = '*$boundary${phrase.split('').join('*')}*';
+    final units = unitContext == null
+        ? null
+        : _unitSelector(
+            unitSearchAlternatives(phrase),
+            unitContext == UnitSearchContext.sale
+                ? 'sale_enabled'
+                : 'purchase_enabled',
+          );
+    return SqlQuery(
+      '''
+      SELECT id FROM products WHERE barcode=?
+      UNION SELECT id FROM products WHERE sku=?
+      UNION SELECT id FROM products INDEXED BY products_catalog
+        WHERE is_deleted=0 AND (' '||normalized_name) GLOB ?
+      UNION SELECT product_id FROM product_aliases
+        WHERE (' '||normalized_alias) GLOB ?
+      UNION SELECT id FROM products WHERE category_id IN(
+        SELECT id FROM categories WHERE is_deleted=0 AND (' '||normalized_name) GLOB ?)
+      ${groupMetadata || groupAliases ? 'UNION SELECT id FROM products WHERE product_group_id IS NOT NULL' : ''}
+      ${units == null ? '' : 'UNION SELECT product_id FROM ($_unitCode) UNION SELECT product_id FROM (${units.sql})'}
+      ${typoTable == null ? '' : 'UNION SELECT id FROM $typoTable'}
+    ''',
+      [
+        raw,
+        raw,
+        pattern,
+        pattern,
+        pattern,
+        if (units != null) ...[raw, ...units.arguments],
+      ],
+    );
+  }
+
   SqlQuery? _unitMatch(
     UnitSearchContext context, {
     required bool structuredSize,
@@ -291,14 +346,8 @@ final class AdaptiveProductQuery {
     for (final split in unitSearchSplits(phrase)) {
       final variants = unitSearchAlternatives(split.unit);
       final marks = List.filled(variants.length, '?').join(',');
-      final selector =
-          '''SELECT product_id FROM product_units WHERE active=1 AND $usage=1
-        AND lower(trim(label)) IN($marks) UNION ALL
-        SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND alias IS NOT NULL
-        AND lower(trim(alias)) IN($marks) UNION ALL
-        SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND lower(trim(label)) GLOB '* [0-9]*'
-        AND rtrim(rtrim(lower(trim(label)),'0123456789')) IN($marks)''';
-      final arguments = [...variants, ...variants, ...variants];
+      final unit = _unitSelector(variants, usage);
+      final selector = unit.sql, arguments = unit.arguments;
       if (split.prefix.isNotEmpty) {
         final prefix = AdaptiveProductQuery(
           split.prefix,

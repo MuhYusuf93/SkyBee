@@ -100,6 +100,14 @@ SqlQuery pagedProductSearchQuery(
               : const SqlQuery('p.id IN (SELECT id FROM search_typos)', []),
         )
       : null;
+  final ids = score != null && !filter.active && !shortlistOnly
+      ? adaptiveQuery?.activeWordIds(
+          typoTable: shortlist == null ? null : 'search_typos',
+        )
+      : null;
+  final source = ids == null
+      ? 'products p'
+      : '(${ids.sql}) seeds CROSS JOIN products p ON p.id=seeds.id';
   final tuple =
       '''code_tier,eligibility,${popular ? '-receipts,-net_quantity,' : ''}
     relevance,normalized_name COLLATE BINARY,id COLLATE BINARY''';
@@ -113,7 +121,7 @@ SqlQuery pagedProductSearchQuery(
         : score != null
         ? '''matched AS (
     SELECT p.id AS product_id,${score.sql} AS relevance
-    ${shortlistOnly ? 'FROM search_typos t CROSS JOIN products p ON p.id=t.id' : 'FROM products p WHERE p.is_deleted=0 AND ${selection.sql}'})'''
+    ${shortlistOnly ? 'FROM search_typos t CROSS JOIN products p ON p.id=t.id' : 'FROM $source WHERE p.is_deleted=0 AND ${selection.sql}'})'''
         : '''candidates AS (
     ${raw.isEmpty ? 'SELECT p.id AS product_id,1 AS priority FROM products p WHERE p.is_deleted=0 AND ${selection.sql}' : '''SELECT id AS product_id,0 AS priority FROM products WHERE is_deleted=0 AND barcode=?
     UNION ALL SELECT id,0 FROM products WHERE is_deleted=0 AND sku=?
@@ -141,6 +149,7 @@ SqlQuery pagedProductSearchQuery(
       if (indexed != null) ...indexed.arguments,
       if (score != null) ...[
         ...score.arguments,
+        ...?ids?.arguments,
         if (!shortlistOnly) ...selection.arguments,
       ],
       if (!adaptive && raw.isEmpty) ...selection.arguments,

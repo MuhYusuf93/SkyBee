@@ -153,6 +153,19 @@ final class DeepCatalogQuery {
       request.rankingHint,
       groupMetadata: true,
     ).score(typo: false);
+    // Only a global shortlist is independent of deep_eligible. A staged
+    // strong range can use the same necessary conditions within its bounds.
+    final ids =
+        !shortlistOnly &&
+            _unfilteredActiveCatalogue &&
+            (globalScope || !includeWeakMatches)
+        ? engine.activeWordIds(
+            typoTable: shortlist == null ? null : 'deep_typos',
+          )
+        : null;
+    final source = ids != null
+        ? '(${ids.sql}) seeds CROSS JOIN products p ON p.id=seeds.id'
+        : "products p ${range == null ? '' : 'INDEXED BY products_catalog'}";
     final eligible =
         '''
       WITH deep_eligible AS (
@@ -161,7 +174,7 @@ final class DeepCatalogQuery {
           v.id AS deep_variant_id,v.label AS deep_variant_name,
           ${selectionDimensionSql('p.')} AS deep_size_dimension,
           ${selectionSizeSql('p.')} AS deep_size_milli
-        FROM products p ${range == null ? '' : 'INDEXED BY products_catalog'}
+        FROM $source
         LEFT JOIN product_groups g ON g.id=p.product_group_id AND g.archived=0
         LEFT JOIN product_group_variants v
           ON v.id=p.product_group_variant_id AND v.group_id=g.id
@@ -169,7 +182,11 @@ final class DeepCatalogQuery {
         ${reusableScope ? 'LIMIT -1 OFFSET 0' : ''}
       )
       ''';
-    final eligibleArguments = [archived ? 1 : 0, ...arguments];
+    final eligibleArguments = [
+      ...?ids?.arguments,
+      archived ? 1 : 0,
+      ...arguments,
+    ];
     if (shortlistOnly) {
       if (shortlist == null) {
         return const SqlQuery('SELECT id FROM products WHERE 0', []);
