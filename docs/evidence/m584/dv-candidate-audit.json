@@ -1,0 +1,20 @@
+{
+  "serial": "192.168.0.102:5555",
+  "attempt": "candidate after baseline timings and fingerprint audit",
+  "results": {
+    "round3": {
+      "device": "dv",
+      "pass": false,
+      "failure": "ADB transport timeout"
+    }
+  },
+  "viewerStopVerified": true,
+  "uptimeSeconds": 1482.93,
+  "viewerWasRunning": true,
+  "fixtureSandboxEntryCount": 8,
+  "baselineUidAndFingerprintsVerified": true,
+  "failureStage": "matched benchmark",
+  "failure": "DV round3 runner failed: 1",
+  "viewerRelaunchRequested": true,
+  "viewerRelaunchError": "TimeoutExpired"
+}

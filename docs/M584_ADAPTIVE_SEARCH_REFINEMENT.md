@@ -54,8 +54,8 @@ statistik tidak disalin ke DTO saran. Penggunaan final menunggu bukti.
 | Perangkat | APK awal dan percobaan pertama | Benchmark sebanding | Status penerimaan |
 | --- | --- | --- | --- |
 | Poco F6 | Baseline pertama gagal sebelum ukur karena seed stok sintetis. UID dan sidik jari awal cocok, termasuk 6 file operasional dan 180 file mandiri. | Baseline dan kandidat awal selesai, 360 sampel masing-masing. Putaran 1 (72 sampel), putaran 2 dan 3 (masing-masing 360), serta probe rute akhir lulus sebagai eksekusi fixture. | OPEN |
-| Realme C11 | Kegagalan seed yang sama; UID dan 8.290 fingerprint fixture cocok. Paket operasional dan mandiri absen. | Baseline terputus setelah 89 sampel pada 500 SKU. Transport menolak respons shell dan audit run itu belum lengkap. ADB pulih dan baseline ulang selesai 360 sampel tanpa timeout. Audit fixture, UID dan APK awal lulus. Kandidat putaran 3 berjalan. | BERJALAN |
-| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | `192.168.0.102:5555` terotorisasi saat pemeriksaan awal. Penarikan APK awal habis waktu sebelum instalasi. | Setelah reboot oleh Pemilik, ADB kembali merespons dan launcher CCTV aktif. Satu force-stop viewer lulus sesuai izin. ADB kembali timeout pada audit `run-as … ls` sebelum pemasangan baseline. Perintah membuka viewer habis waktu. Pada reboot kedua oleh Pemilik, uptime 37,46 detik dicatat, Onvier dihentikan segera, audit data fixture lulus dan pengukuran baseline berjalan. | BERJALAN |
+| Realme C11 | Kegagalan seed yang sama; UID dan 8.290 fingerprint fixture cocok. Paket operasional dan mandiri absen. | Baseline terputus setelah 89 sampel pada 500 SKU. Transport menolak respons shell dan audit run itu belum lengkap. ADB pulih dan baseline ulang selesai 360 sampel tanpa timeout. Audit fixture, UID dan APK awal lulus. Kandidat selesai 360 sampel dan verifikasi isolasi lulus. Empat kondisi stress melampaui batas absolut. | FAIL kinerja |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | `192.168.0.102:5555` terotorisasi saat pemeriksaan awal. Penarikan APK awal habis waktu sebelum instalasi. | Setelah reboot oleh Pemilik, ADB kembali merespons dan launcher CCTV aktif. Satu force-stop viewer lulus sesuai izin. ADB kembali timeout pada audit `run-as … ls` sebelum pemasangan baseline. Perintah membuka viewer habis waktu. Pada reboot kedua oleh Pemilik, uptime 37,46 detik dicatat, Onvier dihentikan segera, audit data fixture lulus. Seluruh 360 sampel baseline direkam, namun marker terminal dan integritas stress hilang saat ADB terputus. Putaran 3 terhambat oleh timeout hash APK awal sebelum pemasangan. | BLOCKED |
 
 Build melalui `tools/test_android.ps1 -PrepareOnly` dan runner ADB dengan
 pemeriksaan signer, package, SHA-256, UID dan sidik jari. Paket dan data
@@ -178,7 +178,7 @@ alias 3,41/3,48 ms. Probe ini tidak menggantikan pengukuran UI Android.
   distribusi kinerja refresh konkuren pada tiga perangkat.
 - APK operasional `0.5.17+94` berhasil dibangun. Pemeriksaan package,
   tanda tangan, tiga ABI dan alignment 16 KiB lulus untuk build putaran 2
-  dan putaran 3. Tahap instalasi
+  dan putaran 3. [Pemeriksaan APK](evidence/m584/ordinary-round3-check.json). Tahap instalasi
   mandiri masih menunggu status CLOSED.
 ## Hasil putaran 3 dan keputusan kandidat
 
@@ -188,8 +188,9 @@ popularitas yang dinilai, dengan tiga putaran optimasi terpakai. Tidak
 ada perubahan skema. Scan stress membaik terhadap putaran 2 dan berada
 dalam target +10% pada putaran 3; pembacaan ini tidak membuktikan sebab
 kausal antar perubahan. Deep normal `sabun` masih lebih lambat secara
-material dari baseline. Putaran 3 dipilih sebagai kandidat terukur untuk
-gerbang berikutnya, dan **belum merupakan rilis yang diterima**.
+material dari baseline. Putaran 3 disimpan sebagai kandidat terbaik yang terukur. Bukti
+menunjukkan batas kinerja belum lulus, sehingga produksi tetap di
+rilis `0.5.17+93 / V94`.
 
 | SKU | Kueri/operasi | Baseline median / p95 | Putaran 3 median / p95 | Δ p95 ms (%) |
 | ---: | --- | ---: | ---: | ---: |
@@ -237,7 +238,7 @@ di Poco berada dalam batas absolut. [Bukti putaran 3](evidence/m584/poco-round3.
 Riwayat benchmark 500–10.002 menggunakan katalog sintetis terkontrol.
 Benchmark refresh cold pada transaksi padat, performa Gudang Quick pada
 ARM32, pengukuran penyelesaian facet, dan kamera fisik pada kandidat
-masih harus dicatat jika menjadi gerbang penutupan. Bukti historis M5.8,
+belum diukur. Cakupan wajib yang terdampak tetap menjadi gerbang penutupan. Bukti historis M5.8,
 M5.11 dan M5.13.2 dipakai sebagai cakupan regresi historis, tanpa
 menggantikan pengukuran kandidat.
 
@@ -245,11 +246,11 @@ menggantikan pengukuran kandidat.
 
 | Cakupan | Poco F6 | Realme C11 | DV8910 |
 | --- | --- | --- | --- |
-| Paket, UID dan sidik jari sebelum/sesudah | PASS, fixture dan dua paket terlindungi cocok. | PASS percobaan seed pertama; audit pada run yang terputus kemudian belum lengkap. | BLOCKED sebelum pemasangan baseline. |
-| Korpus tipologi dan ranking sebelum LIMIT | PASS untuk skenario 500/10.002 dan probe UI. | BERJALAN pada firmware RMX3231. | NOT RUN karena ADB tidak stabil. |
-| Ambang Quick/Deep absolut | PASS pada skenario terukur di putaran 3. | BERJALAN. | NOT RUN. |
-| Scan dan commit | PASS scan. FAIL target commit 10% pada stress; toleransi belum disetujui. | BERJALAN. | NOT RUN. |
-| Integritas, baris yang dipilih, hasil UI dan setelan | PASS pada skenario yang terukur. | BERJALAN. | NOT RUN. |
+| Paket, UID dan sidik jari sebelum/sesudah | PASS, fixture dan dua paket terlindungi cocok. | PASS baseline dan kandidat lengkap. | PASS isolasi baseline, BLOCKED sebelum pemasangan kandidat. |
+| Korpus tipologi dan ranking sebelum LIMIT | PASS untuk skenario 500/10.002 dan probe UI. | PASS skenario Quick/Deep dan ranking pada dua ukuran. | Baseline terukur parsial; kandidat NOT RUN. |
+| Ambang Quick/Deep absolut | PASS pada skenario terukur di putaran 3. | FAIL, empat kondisi stress. | Baseline terukur parsial; kandidat NOT RUN. |
+| Scan dan commit | PASS scan. FAIL target commit 10% pada stress; toleransi belum disetujui. | PASS scan dan commit pada fixture. | Baseline tercatat; kandidat NOT RUN. |
+| Integritas, baris yang dipilih, hasil UI dan setelan | PASS pada skenario yang terukur. | PASS integritas benchmark. Audit UI terpisah terhambat transport ADB. | Integritas 500 SKU lulus, integritas stress tidak terverifikasi. |
 | Tap kamera fisik, skenario refresh berat dan penyelesaian facet | NOT RUN dalam fixture benchmark utama. | NOT RUN dalam fixture benchmark utama. | NOT RUN. |
 | Rollout mandiri | BLOCKED karena milestone OPEN. | Tidak berlaku. | Tidak berlaku. |
 
@@ -257,7 +258,7 @@ Gerbang perangkat wajib tetap berlaku. Baseline ulang Realme
 menghasilkan Quick `xabun` p95 6.053,6 ms pada 10.002 SKU
 (median 6.015,5 ms) serta Deep `xabun` 4.790,7 ms p95. Kedua angka
 melampaui kebijakan bertingkat. Angka dasar ini dipisahkan dari
-hasil kandidat putaran 3 yang masih berjalan.
+hasil kandidat putaran 3 yang selesai.
 
  Setelah reboot yang dikerjakan
 Pemilik, DV8910 sempat merespons normal dan menampilkan viewer CCTV
@@ -269,3 +270,76 @@ secara lokal. Pemilik kemudian meminta agar Onvier tidak perlu dibuka
 selama pengujian dan mengizinkan force-stop langsung setelah reboot
 kedua. Uptime 37,46 detik dan penghentian terverifikasi; fixture baseline
 mencapai eksekusi uji. [Audit CCTV awal](evidence/m584/dv-cctv-audit.json).
+## Penerimaan Realme C11 dan DV8910
+
+Baseline dan kandidat Realme adalah kombinasi fixture dan mode build yang
+sama, masing-masing dengan 360 sampel. Tidak ada timeout pada kedua run
+lengkap. UID dan 8.290 sidik jari awal paket integrasi cocok, dan paket
+operasional maupun mandiri absen. Tidak ada ANR pada PID fixture benchmark yang tercatat. Quick check dan foreign key lulus pada kedua ukuran. Kandidat
+mempertahankan 13/13 target di posisi satu, dan menolak keempat input
+negatif. `Minyak Sania` berada di posisi pertama ketika cache siap.
+[Bukti baseline](evidence/m584/realme-baseline.json) ·
+[Bukti kandidat](evidence/m584/realme-round3.json).
+Uji UI Realme terpisah berhasil memasang dan meluncurkan fixture. ADB
+putus sebelum marker hasil dan audit akhir, sehingga uji UI **BLOCKED**.
+[Audit uji UI Realme](evidence/m584/realme-routes.json).
+
+| SKU | Kueri/operasi | Baseline median / p95 | Kandidat median / p95 | Δ p95 ms (%) |
+| ---: | --- | ---: | ---: | ---: |
+| 500 | scan | 297,2 / 416,6 | 303,9 / 378,1 | -38,6 (-9,3%) |
+| 500 | commit | 377,6 / 401,4 | 323,5 / 350,1 | -51,4 (-12,8%) |
+| 500 | Quick `s` | 446,4 / 457,9 | 496,8 / 509,4 | 51,4 (11,2%) |
+| 500 | Deep `s` | 304,4 / 363,3 | 318,0 / 358,1 | -5,2 (-1,4%) |
+| 500 | Quick `sa` | 414,2 / 428,5 | 414,5 / 434,3 | 5,9 (1,4%) |
+| 500 | Deep `sa` | 285,9 / 314,5 | 282,7 / 319,5 | 5,0 (1,6%) |
+| 500 | Quick `sabun` | 441,4 / 457,5 | 437,7 / 463,0 | 5,5 (1,2%) |
+| 500 | Deep `sabun` | 727,4 / 815,9 | 541,6 / 587,9 | -228,0 (-27,9%) |
+| 500 | Quick `xabun` | 1102,6 / 1136,5 | 968,5 / 981,5 | -155,0 (-13,6%) |
+| 500 | Deep `xabun` | 558,0 / 623,9 | 522,8 / 540,0 | -83,8 (-13,4%) |
+| 500 | Quick `z` | 415,0 / 430,5 | 479,6 / 498,0 | 67,5 (15,7%) |
+| 500 | Deep `z` | 259,2 / 292,3 | 267,0 / 307,8 | 15,5 (5,3%) |
+| 10.002 | scan | 328,0 / 378,8 | 326,5 / 363,6 | -15,2 (-4,0%) |
+| 10.002 | commit | 342,6 / 393,6 | 340,5 / 389,8 | -3,8 (-1,0%) |
+| 10.002 | Quick `s` | 1003,9 / 1056,7 | 1320,5 / 1432,5 | 375,9 (35,6%) |
+| 10.002 | Deep `s` | 1072,0 / 1160,8 | 1116,7 / 1303,1 | 142,3 (12,3%) |
+| 10.002 | Quick `sa` | 825,1 / 846,3 | 1420,6 / 1456,1 | 609,8 (72,0%) |
+| 10.002 | Deep `sa` | 2087,3 / 2107,4 | 1178,7 / 2091,5 | -15,8 (-0,8%) |
+| 10.002 | Quick `sabun` | 789,6 / 821,3 | 778,9 / 841,5 | 20,1 (2,4%) |
+| 10.002 | Deep `sabun` | 3341,1 / 3628,4 | 4646,7 / 4954,2 | 1325,8 (36,5%) |
+| 10.002 | Quick `xabun` | 6015,5 / 6053,6 | 3523,1 / 3570,7 | -2482,9 (-41,0%) |
+| 10.002 | Deep `xabun` | 4752,6 / 4790,7 | 4672,1 / 4987,7 | 197,0 (4,1%) |
+| 10.002 | Quick `z` | 1011,2 / 1079,3 | 2025,6 / 2115,3 | 1036,0 (96,0%) |
+| 10.002 | Deep `z` | 854,4 / 1450,7 | 888,3 / 924,3 | -526,3 (-36,3%) |
+
+Pada stress Realme, Quick `z` (2.115,3 ms) dan `xabun` (3.570,7 ms)
+melampaui ambang 1.800 ms. Deep `sabun` (4.954,2 ms) dan `xabun`
+(4.987,7 ms) melampaui ambang 3.000 ms. P95 scan dan commit tidak
+melampaui baseline. Quick `sa` tetap di bawah batas absolut, namun naik
+609,8 ms pada p95 dengan median tidak mencerminkan kenaikan yang sama.
+Puncak RSS baseline 240,2 MiB dan kandidat 241,3 MiB. Pada stress,
+frame >32 ms 797/37.488 dan 763/39.147.
+
+DV8910 menyelesaikan 360 catatan timing baseline; integritas 500 SKU
+tercatat lulus. Untuk stress, marker `quick_check` dan akhir uji tidak
+terambil. P95 baseline Quick/Deep `xabun` masing-masing 5.858,6 dan
+4.151,8 ms. Setelah koneksi pulih, UID, hash APK dan 10.323 fingerprint
+awal cocok. Pada upaya kandidat berikutnya, ADB macet saat membaca SHA-256
+APK yang terpasang dan tidak mencapai instalasi. Tanpa kandidat DV8910
+tidak ada perbandingan performa yang sah. Baseline dicatat sebagai bukti
+terukur parsial. [Baseline DV8910](evidence/m584/dv-baseline.json) ·
+[Audit reboot kedua](evidence/m584/dv-reboot-retry.json) ·
+[Audit pemulihan ADB baseline DV8910](evidence/m584/dv-baseline-reconnect.json) ·
+[Audit upaya kandidat](evidence/m584/dv-candidate-audit.json).
+
+Viewer CCTV aktif sebelum baseline dan berhasil dihentikan sesuai arahan.
+Setelah baseline, aktivitas Onvier teramati aktif lagi. Pada uji kandidat
+viewer dihentikan sekali saat aktif. ADB timeout pada permintaan membuka
+kembali viewer, sehingga aktivitas/tayangan setelah upaya kandidat belum
+terverifikasi. Tidak ada perubahan konfigurasi perangkat oleh Codex.
+
+Tiga putaran optimasi telah terpakai. Kandidat Pengaturan dan ranking
+menunjukkan hasil yang dimaksud untuk kasus terukur. Penerimaan kandidat
+secara keseluruhan masih **OPEN** karena pelanggaran batas absolut Realme,
+perlambatan Deep normal di Poco, ambang relatif commit Poco yang terlewati
+tipis serta gerbang DV8910 yang belum lengkap. Toleransi commit saja
+tidak menyelesaikan gerbang lain. APK mandiri `.skybee` belum diperbarui.

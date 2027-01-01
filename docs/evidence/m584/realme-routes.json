@@ -1,0 +1,25 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 8290,
+  "candidateSha256": "accfeda96ff8de928c86c6694e290b8932d5351326cdb72193617ffa4aa00455",
+  "priorApkSha256": "0d0b6ea9930dbe303cd9063cb719122c618d99f2a4e2aa38eeb35f784837fae2",
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "TotalTime": 8344,
+      "WaitTime": 8362,
+      "LaunchState": "COLD"
+    }
+  ],
+  "pidReadTimeouts": 7,
+  "candidateExitReasonsBeforeCleanup": null,
+  "candidateAnrEventsBeforeCleanup": null,
+  "failure": "RuntimeError('adb.exe exited 1')",
+  "corpus": [],
+  "integrity": [],
+  "summary": [],
+  "terminalSuccessObserved": false,
+  "terminalFailureObserved": false,
+  "failureStage": "after fixture install and launch, before terminal UI evidence or post-run fingerprint audit"
+}

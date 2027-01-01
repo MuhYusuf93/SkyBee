@@ -11,7 +11,10 @@
    dan penerimaan otomatis serta visual berdasarkan dampak. Lakukan satu
    pembaruan mandiri Poco F6 setelah status CLOSED.
 
-M5.18 ditunda sampai M5.8.4 selesai dan dapat diaudit.
+Ketiga putaran optimasi selesai. Tindak lanjut penerimaan memerlukan
+pemulihan ADB DV8910 dan keputusan Pemilik tentang anggaran penyempurnaan
+berdasarkan hasil Realme/Poco. M5.18 ditunda sampai M5.8.4 selesai dan
+dapat diaudit.
 [Matriks dan hasil](M584_ADAPTIVE_SEARCH_REFINEMENT.md).
 
 ## Rekonsiliasi skema M5.13.2 · CLOSED

@@ -1,0 +1,8 @@
+{
+  "device": "dv",
+  "pass": false,
+  "failure": "ADB transport timeout; package audit incomplete",
+  "corpus": [],
+  "integrity": [],
+  "summary": []
+}

@@ -1,0 +1,39 @@
+{
+  "serial": "192.168.0.102:5555",
+  "attempt": "owner reboot and immediate Onvier stop",
+  "results": {
+    "baseline": {
+      "device": "dv",
+      "pass": false,
+      "beforeFileCount": 10323,
+      "candidateSha256": "f959e16457cb05f3e7e290f007d2c666a1da9112a2639ceebf7fc631981c8d85",
+      "priorApkSha256": "024b9ac75d3560b33b642aa9574b2fe61a5f4c53a088894b86d67957a8867714",
+      "androidLaunch": [
+        {
+          "phase": "initial",
+          "TotalTime": 3458,
+          "WaitTime": 3470,
+          "LaunchState": "COLD"
+        }
+      ],
+      "pidReadTimeouts": 7,
+      "candidateExitReasonsBeforeCleanup": null,
+      "candidateAnrEventsBeforeCleanup": null,
+      "priorApkRestored": false,
+      "candidateRetained": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "failure": "RuntimeError('adb.exe exited 1')"
+    }
+  },
+  "viewerStopVerified": true,
+  "uptimeSeconds": 37.46,
+  "viewerWasRunning": true,
+  "fixtureSandboxEntryCount": 8,
+  "failureStage": "matched benchmark",
+  "failure": "DV baseline runner failed: 1",
+  "viewerRelaunchRequested": true,
+  "viewerResumedAfter": true
+}

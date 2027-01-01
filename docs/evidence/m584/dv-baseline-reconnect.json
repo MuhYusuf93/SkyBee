@@ -1,0 +1,7 @@
+{
+  "serial": "192.168.0.102:5555",
+  "phase": "baseline stress recovery",
+  "reconnect": "reconnecting 192.168.0.102:5555 [device]",
+  "connect": "connected to 192.168.0.102:5555",
+  "shellVerified": true
+}
