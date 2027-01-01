@@ -108,6 +108,10 @@ void main() {
               if (entry.key == 'full') original = rows;
               if (entry.key == 'current') {
                 expect(rows, original);
+                if (q.endsWith('abun')) {
+                  // Ensure one source even when a row qualifies both ways.
+                  expect(stmt.sql, contains('MAX(can_correct)'));
+                }
                 if (q.endsWith('abun')) expect(rows, hasLength(1));
               }
               debugPrint(

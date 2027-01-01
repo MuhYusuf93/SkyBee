@@ -86,21 +86,21 @@ SqlQuery warehouseQuery(
     typoLimit,
     unrestrictedActive: globalWord,
   );
-  final ids = globalWord && shortlist != null
-      ? search!.activeWordIds(typoTable: 'search_typos')
-      : null;
+  final ids = globalWord && shortlist != null ? search!.activeWordIds() : null;
   final score = search?.score(
     typo: shortlist != null,
     structuredSize: structuredSize,
-    typoScope: const SqlQuery('p.id IN (SELECT id FROM search_typos)', []),
+    typoScope: ids == null
+        ? const SqlQuery('p.id IN (SELECT id FROM search_typos)', [])
+        : const SqlQuery('seeds.can_correct=1', []),
   );
   // SQL parameters follow CTE order. A CROSS JOIN drives wide row
   // lookups from the deduplicated IDs, never a Dart list or a second top K.
   final values = <Object?>[
     if (ids != null) ...shortlist!.arguments,
-    day,
-    day,
     ...?ids?.arguments,
+    day,
+    day,
     filter.isDeleted ? 1 : 0,
   ];
   final selection = selectionWhere(filter.selection);
@@ -201,8 +201,23 @@ SqlQuery warehouseQuery(
       : priority
       ? 'warehouse_rank ASC,created_at DESC,id COLLATE BINARY DESC'
       : columns.map((column) => '$column $direction').join(',');
-  return SqlQuery(
-    '''WITH ${ids == null ? '' : 'search_typos AS (${shortlist!.sql}),'} ranked AS (
+  // The shortlist has one consumer. An ID present in both sources keeps
+  // permission to try a correction only after normal scoring fails. OFFSET
+  // prevents flattening from evaluating that score again for WHERE/ORDER BY.
+  final seeds = ids == null
+      ? ''
+      : '''
+    search_typos AS (${shortlist!.sql}),
+    search_seeds AS (
+      SELECT id,MAX(can_correct) AS can_correct FROM (
+        SELECT id,1 AS can_correct FROM search_typos
+        UNION ALL SELECT id,0 FROM (${ids.sql})
+      ) GROUP BY id
+    ),''';
+  final verification = ids == null
+      ? 'eligible p'
+      : 'search_seeds seeds CROSS JOIN eligible p ON p.id=seeds.id LIMIT -1 OFFSET 0';
+  return SqlQuery('''WITH $seeds ranked AS (
     SELECT p.*,c.name AS category_name,s.name AS master_supplier_name,
       CASE WHEN p.expiry_enabled=1 AND (
         (p.stock_tracking_enabled=1 AND EXISTS(SELECT 1 FROM stock_batches b
@@ -210,19 +225,17 @@ SqlQuery warehouseQuery(
         (p.stock_tracking_enabled=0 AND p.reference_expiry_date<=?)) THEN 0
       WHEN p.stock_tracking_enabled=1 AND p.stock_quantity=0 THEN 1 ELSE 2 END AS warehouse_rank $managedProjection
       ${popular ? ',COALESCE(stats.receipts,0) AS popularity_receipts,COALESCE(stats.net_quantity,0) AS popularity_units' : ''}
-    FROM ${ids == null ? 'products p' : '(${ids.sql}) seeds CROSS JOIN products p ON p.id=seeds.id'} LEFT JOIN categories c ON c.id=p.category_id
+    FROM products p LEFT JOIN categories c ON c.id=p.category_id
     LEFT JOIN suppliers s ON s.id=p.master_supplier_id
     ${popular ? 'LEFT JOIN cashier_product_popularity stats ON stats.product_id=p.id' : ''}
     WHERE ${conditions.join(' AND ')}
     ), eligible AS (SELECT * FROM ranked
       ${stockRules.isEmpty ? '' : 'WHERE ${stockRules.join(' AND ')}'})
     ${shortlist == null || ids != null ? '' : ', search_typos AS(${shortlist.sql})'}
-    ${score == null ? '' : ', matches AS (SELECT p.*,${score.sql} AS search_relevance FROM eligible p)'}
+    ${score == null ? '' : ', matches AS (SELECT p.*,${score.sql} AS search_relevance FROM $verification)'}
     SELECT p.* FROM ${score == null ? 'eligible' : 'matches'} p
     ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
-    ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''',
-    values,
-  );
+    ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''', values);
 }
 
 String _expiryCutoff(String day) => DateTime.parse(
