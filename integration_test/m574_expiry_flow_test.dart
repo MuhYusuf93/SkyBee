@@ -159,6 +159,9 @@ void main() {
           2,
         );
 
+        // Restoring an independent installation can outlast the source
+        // management session on lower-powered devices. Enter it afresh.
+        expect(await session.unlock('8417'), isTrue);
         await tester.pumpWidget(
           MultiProvider(
             providers: [
@@ -177,16 +180,27 @@ void main() {
             ),
           ),
         );
-        expect(await app.inventory.expiryTrackingVisible(), isTrue);
-        // Populate the warehouse page before opening the snapshot-based popup.
-        // A settled frame alone does not await the encrypted DB on slower CPUs.
-        await waitFor(find.text('Roti Campur'));
         final menu = find.byKey(const ValueKey('inventory-more'));
-        await waitFor(menu.hitTestable());
-        await tester.tap(menu);
-        await tester.pumpAndSettle();
         final expiry = find.byKey(const ValueKey('inventory-expiry-handling'));
-        await waitFor(expiry);
+        await waitFor(menu.hitTestable());
+        expect(await app.inventory.expiryTrackingVisible(), isTrue);
+        // The popup snapshots its entries at open. Allow the asynchronous
+        // policy read to finish, without assuming a product row fits in the
+        // first viewport on a TV with a horizontal filter header.
+        final timer = Stopwatch()..start();
+        while (true) {
+          await tester.pumpAndSettle();
+          await tester.tap(menu);
+          await tester.pumpAndSettle();
+          if (expiry.evaluate().isNotEmpty) break;
+          if (timer.elapsed > const Duration(seconds: 15)) {
+            await capture('menu-timeout');
+            fail('Warehouse popup never displayed the enabled expiry route');
+          }
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
         await tester.tap(expiry);
         await waitFor(
           find.text('Pilih semua batch yang tersedia di halaman ini'),
