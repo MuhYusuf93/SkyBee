@@ -1,8 +1,9 @@
 # SkyBee Kasir
 
-**M5.7.4 · OPEN.** Kandidat Android 0.5.17+99 / V96 menambah
-Penanganan Kedaluwarsa di Gudang dan penyempurnaan pendataan opsional.
-Versi mandiri terakhir yang terverifikasi di Poco F6 adalah 0.5.17+98 / V95.
+**M5.7.4 · CLOSED.** Android 0.5.17+99 / V96 menambah Penanganan
+Kedaluwarsa di Gudang dan penyempurnaan pendataan opsional. DV8910, Realme
+C11 dan Poco F6 lulus. Versi mandiri terakhir yang terverifikasi di Poco F6
+masih 0.5.17+98 / V95 selama build dan persiapan pemasangan akhir.
 [Laporan penerimaan](docs/M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
 
 **M5.8.4 · CLOSED — ACCEPTED BY OWNER.** Android 0.5.17+98 / V95. Quick Gudang lulus

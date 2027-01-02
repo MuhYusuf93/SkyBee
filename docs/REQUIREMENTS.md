@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa · OPEN
+## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa · CLOSED
 
 | ID | Kontrak |
 | --- | --- |

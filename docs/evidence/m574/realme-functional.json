@@ -1,28 +1,28 @@
 {
   "device": "realme",
   "pass": true,
-  "beforeFileCount": 8325,
-  "candidateSha256": "cf772071f64a40f80a7c411f4982fd4a4031073928648df8620302c59b5724bd",
-  "priorApkSha256": "f66d04e65c2fca832e4a9feb7a0f07bd43bb145f85e9f126d44a87ae04e2cb40",
+  "beforeFileCount": 8343,
+  "candidateSha256": "9f114b4da55471d2dc5bb5b7f2d20c9c60cad7b30be4b6bdcf2dbdfc0ce403b0",
+  "priorApkSha256": "889d9f45fd69a2241b9040ccd752a8a12fe46dce889ba9ab7792c425b7f69cc6",
   "facts": {
     "schema": 96,
     "ledgerRows": 3,
-    "summaryMicros": 82280,
-    "commitMicros": 263389,
+    "summaryMicros": 77966,
+    "commitMicros": 278081,
     "atomicRollback": true,
     "idempotentReplay": true,
     "legacyDatesPreserved": true,
     "scaleSkus": 1000,
     "scaleBatches": 3000,
     "scaleListMicros": [
-      315822,
-      239535,
-      234698,
-      221904,
-      228119,
-      232318
+      319432,
+      242003,
+      224265,
+      229135,
+      224275,
+      231435
     ],
-    "scaleCommit30Micros": 1292479,
+    "scaleCommit30Micros": 1095447,
     "restore": true,
     "ui": true
   },
@@ -35,13 +35,17 @@
   "protected": {},
   "protectedIdentitiesUnchanged": true,
   "capturedFixtureScreens": {
-    "realme-list": {
-      "sha256": "2066ef1c9bab49c002053543dbf9dacc6759706256eecbadec81cc2b7d472dc1",
-      "bytes": 64402
+    "realme-list.png": {
+      "sha256": "4e9ac89b0f7d347de5c840a889c1688643566263b3c269e4dd32d28e3f1a1fc5",
+      "bytes": 64706
     },
-    "realme-review": {
-      "sha256": "8310deebba90ecd1f6032b81e8bb558cd86681cccdcc0645e9ebc00135482230",
-      "bytes": 62904
+    "realme-review.png": {
+      "sha256": "32579a7a0c6bdbb087f894ec9e8c1ab459c86572a774db85789808aca9520220",
+      "bytes": 58455
+    },
+    "realme-confirmation.png": {
+      "sha256": "a07064f266b5b811df694a64e9e756eb906469fde948412346373287a2be51e9",
+      "bytes": 59443
     }
   }
 }

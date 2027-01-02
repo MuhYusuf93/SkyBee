@@ -1,6 +1,8 @@
 # Penerimaan M5.7.4 · Pendataan dan Penanganan Kedaluwarsa
 
-**Status OPEN.** Baseline produksi `0.5.17+98 / V95` pada `6c9647e`.
+**Status CLOSED.** Seluruh gerbang fungsional dan kinerja lulus pada tiga
+perangkat. Pembaruan mandiri Poco F6 mengikuti penutupan ini.
+Baseline produksi `0.5.17+98 / V95` pada `6c9647e`.
 Kandidat `0.5.17+99 / V96` dikembangkan dari `origin/main` di worktree
 terpisah karena checkout awal tertinggal 54 commit dan memiliki perubahan
 lokal. Rilis sebelumnya tetap menjadi acuan histori dan benchmark M5.8.4.
@@ -88,8 +90,9 @@ baris yang ditautkan.
   penerimaan lulus saat diulang, termasuk kasus sebelumnya. Koreksi
   fixture FEFO membaca baris batch habis dari basis data untuk membuktikan
   sisa nol, karena daftar batch aktif memuat sisa positif.
-- Build APK operasional release +99 lulus pada ABI ARM32/ARM64. Build Web dan
-  smoke Chromium/IndexedDB V96 lulus untuk pencarian pengaturan, visibilitas,
+- APK operasional release +99 lulus pemeriksaan paket, ABI ARM32/ARM64,
+  alignment 16 KiB dan ikon notifikasi. Build Web dan smoke Chromium/IndexedDB
+  V96 lulus untuk pencarian pengaturan, visibilitas,
   pemindaian kode, pengeluaran dan validasi ledger. Build Web memberi
   peringatan aset Cupertino; fixture dan hasil build tetap selesai.
 - Sampel ringkasan dan halaman pertama Windows pada 5.000 SKU/15.000 batch
@@ -148,18 +151,22 @@ SHA-256 dan panjang file dicatat bersama hasil tiap perangkat.
   `eth0` tanpa carrier, rute shell memakai `wlan0`, dan MAC tetangga host
   cocok. Penampil CCTV tidak dihentikan. Satu percobaan saat perangkat
   dreaming memakai stay-awake sementara 0 → 7 → 0. Pembacaan ulang nol.
-  Putaran profile akhir berjalan saat Awake dan nilai tetap nol.
+  Putaran profile dan fixture akhir berjalan saat Awake dan nilai tetap nol.
+  Fixture akhir lulus SQLCipher, Restore Aman, konfirmasi UI, dan beban
+  1.000 SKU/3.000 batch. Waktu commit 30 batch 939 ms. Paket operasional
+  dan mandiri absen. [Bukti DV8910](evidence/m574/dv-functional.json).
 - **Realme C11** — fixture fungsional SQLCipher, Restore Aman, matriks UI
   terpilih dan beban 1.000 SKU/3.000 batch lulus. UID dan sidik jari fixture
-  awal cocok. Paket operasional dan mandiri absen. P95 profile dicatat
-  terpisah.
+  awal cocok. Paket operasional dan mandiri absen. Konfirmasi UI lulus.
+  Waktu commit 30 batch 1.095 ms. [Bukti Realme C11](evidence/m574/realme-functional.json).
 - **Poco F6** — percobaan awal menemukan proses mandiri aktif dan satu
   fingerprint basis data mandiri berubah selama pengukuran. APK/UID kedua
   paket terlindung tetap sama. Laporan tidak menyimpulkan penyebab perubahan
   basis data. Pemilik mengonfirmasi aplikasi sudah ditutup. Pada percobaan
   berikutnya kedua paket terlindung tidak aktif dan seluruh fingerprint
   yang diukur cocok. Pengujian fungsional, konfirmasi fisik melalui UI dan
-  benchmark 500 SKU lulus. Pengujian memakai paket integrasi.
+  benchmark 500 SKU lulus. Pengujian memakai paket integrasi. Waktu commit
+  30 batch 599 ms. [Bukti Poco F6](evidence/m574/poco-functional.json).
 
 Percobaan pertama pada ketiga perangkat mencapai validasi Restore Aman.
 Validator menolak karena audit per produk untuk posting kolektif belum ada.
@@ -167,10 +174,15 @@ Kandidat berikut menambahkan audit posting per produk dan pemeriksaan
 integritas korelasi header. Percobaan kedua pada Poco mencapai UI setelah
 Restore Aman, lalu harness berhenti karena pencari menu mencocokkan dua
 widget. Harness kemudian menunggu penyiapan layar pada perangkat lambat.
-Percobaan ID/EN dan lima palet dilakukan pada host. Bukti visual Android
-Poco dan Realme berasal dari layar senarai dan tinjauan Bahasa Indonesia.
+Pada layar TV, percobaan lanjutan mengetuk konfirmasi saat kontrol masih
+tertutup tombol bawah. Fixture akhir memusatkan pilihan di area gulir,
+memeriksa target sentuh, lalu memeriksa snackbar dan tiga baris histori.
+Bukti visual Android memakai Bahasa Indonesia, dengan matriks dwibahasa dan
+lima palet diperiksa pada host.
 
-Tidak ada pemasangan `com.example.kasir_app.skybee` selama OPEN. Uji printer
-fisik, Google Drive, biometrik dan Restore Sederhana tidak diperlukan untuk
-perubahan ini. Bukti performa M5.8.4 dan empat pengecualian Pemilik tetap
-berlaku untuk baseline. Tidak dilakukan pengejaran ulang ambang historis.
+Pembaruan final `com.example.kasir_app.skybee` di Poco F6 menunggu build dan
+checkpoint sesudah penutupan. APK operasional hanya diverifikasi secara
+lokal. Uji printer fisik, Google Drive, biometrik dan Restore Sederhana tidak
+diperlukan untuk perubahan ini. Bukti performa M5.8.4 dan empat pengecualian
+Pemilik tetap berlaku untuk baseline. Tidak dilakukan pengejaran ulang
+ambang historis.

@@ -1,13 +1,12 @@
 # Status proyek
 
-## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa · OPEN
+## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa · CLOSED
 
-Baseline produksi 0.5.17+98/V95. Kandidat 0.5.17+99/V96 mencakup pengaturan
-pendataan dan reminder, daftar batch, pengeluaran kolektif, serta histori
-Gudang lokal. Pembanding 500 SKU memenuhi ambang Quick/Deep dan overhead
-scan/commit pada ketiga perangkat. Bukti fungsi dan gerbang tersisa dicatat
-pada [laporan penerimaan](M574_EXPIRY_VISIBILITY_AND_HANDLING.md). Pemasangan
-mandiri pada Poco F6 mengikuti penutupan resmi. M5.18 belum dimulai.
+Versi 0.5.17+99/V96 mencakup pendataan dan reminder, daftar batch,
+pengeluaran kolektif, serta histori Gudang lokal. Uji fungsi, Restore Aman,
+UI dan pembanding 500 SKU lulus pada DV8910, Realme C11 dan Poco F6.
+Pemasangan mandiri pada Poco F6 menunggu build dan checkpoint pascapenutupan.
+M5.18 belum dimulai. [Laporan penerimaan](M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
 
 ## M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
 
