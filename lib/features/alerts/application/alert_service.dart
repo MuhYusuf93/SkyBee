@@ -3,6 +3,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/time/store_clock.dart';
+import '../../../core/domain/value_types.dart' show UtcInstant;
 import '../../../data/database/database_coordinator.dart';
 import '../../../data/database/schema.dart';
 import '../../settings/application/settings_service.dart';
@@ -151,6 +152,21 @@ final class AlertService {
       // Local notification IPC runs after the SQL commit but within the lease,
       // preventing an older worker delivery from overwriting a newer evaluation.
       await _deliver(db);
+    });
+  }
+
+  /// Foreground alerts use the next store midnight. The existing periodic
+  /// worker still reconciles notifications when the app is suspended or closed.
+  Future<UtcInstant?> nextExpiryEvaluation() async {
+    if (database.schemaVersion < Schema.expiryHandlingVersion) return null;
+    return database.read((db) async {
+      if (!(await SettingsService.policyOn(db)).expiry) return null;
+      final row = (await db.query(
+        'store_settings',
+        columns: ['time_zone'],
+      )).single;
+      final zone = row['time_zone'] as String;
+      return clock.dayStart(clock.today(zone), zone, nextDay: true);
     });
   }
 

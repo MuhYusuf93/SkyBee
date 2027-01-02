@@ -21,7 +21,7 @@ final class M5Runtime with WidgetsBindingObserver {
   StreamSubscription<int>? _commits;
   Timer? _supplierCoalesce;
   bool _supplierRunning = false, _supplierDirty = false, _ready = false;
-  Timer? _coalesce;
+  Timer? _coalesce, _expiryDay;
   bool _disposed = false, _running = false, _dirty = false;
   Future<void> start() async {
     var initialized = true;
@@ -148,6 +148,7 @@ final class M5Runtime with WidgetsBindingObserver {
         _dirty = false;
         try {
           await app.alerts.evaluate();
+          await _scheduleExpiryDay();
           await scheduler.refresh();
         } catch (_) {
           await _error();
@@ -156,6 +157,15 @@ final class M5Runtime with WidgetsBindingObserver {
     } finally {
       _running = false;
     }
+  }
+
+  Future<void> _scheduleExpiryDay() async {
+    _expiryDay?.cancel();
+    _expiryDay = null;
+    final next = await app.alerts.nextExpiryEvaluation();
+    if (_disposed || next == null) return;
+    final delay = next.milliseconds - app.management.clock.milliseconds;
+    _expiryDay = Timer(Duration(milliseconds: delay > 0 ? delay : 1), refresh);
   }
 
   @override
@@ -169,6 +179,7 @@ final class M5Runtime with WidgetsBindingObserver {
   Future<void> dispose() async {
     _disposed = true;
     _coalesce?.cancel();
+    _expiryDay?.cancel();
     _supplierCoalesce?.cancel();
     await _inventory?.cancel();
     await _commits?.cancel();

@@ -19,6 +19,15 @@ typedef _ExpiryPlan = ({ExpiryRemovalReview review, List<_WasteStep> steps});
 
 /// Local inventory use cases. LAN exposes its own allowlisted host endpoints.
 extension ExpiryHandlingService on InventoryService {
+  Future<T> _readExpiry<T>(Future<T> Function(Database db) read) async {
+    final generation = access.generation;
+    final result = await _read(read);
+    if (generation != access.generation) {
+      throw const AppError('sessionLockedEnterPinAgain');
+    }
+    return result;
+  }
+
   Future<_ExpiryContext> _expiryContext(DatabaseExecutor db) async {
     final policy = await SettingsService.policyOn(db);
     if (!policy.expiry ||
@@ -83,7 +92,7 @@ extension ExpiryHandlingService on InventoryService {
     String query = '',
     ExpiryBatchCursor? after,
     int limit = expiryReviewLimit,
-  }) => _read((db) async {
+  }) => _readExpiry((db) async {
     validatePageSize(limit);
     final context = await _expiryContext(db);
     final term = normalizeName(query);
@@ -232,7 +241,9 @@ extension ExpiryHandlingService on InventoryService {
   Future<ExpiryRemovalReview> reviewExpiryRemoval(
     List<EntityId> batches, {
     List<ExpiryRemovalInput>? inputs,
-  }) => _read((db) async => (await _expiryPlan(db, batches, inputs)).review);
+  }) => _readExpiry(
+    (db) async => (await _expiryPlan(db, batches, inputs)).review,
+  );
 
   Future<_ExpiryPlan> _expiryPlan(
     DatabaseExecutor db,
@@ -411,7 +422,7 @@ extension ExpiryHandlingService on InventoryService {
   Future<Page<ExpiryHistoryEntry, ExpiryHistoryCursor>> expiryHistory({
     ExpiryHistoryCursor? after,
     int limit = expiryReviewLimit,
-  }) => _read((db) async {
+  }) => _readExpiry((db) async {
     final context = await _expiryContext(db);
     validatePageSize(limit);
     final cursorArgs = after == null ? [] : [after.at, after.id];
@@ -459,7 +470,7 @@ extension ExpiryHandlingService on InventoryService {
   Future<ExpiryHistoryDetail> expiryHistoryDetail(
     EntityId id, {
     required bool collective,
-  }) => _read((db) async {
+  }) => _readExpiry((db) async {
     final context = await _expiryContext(db);
     final rows = await db.rawQuery(
       '''

@@ -206,9 +206,6 @@ void main() {
           find.text('Pilih semua batch yang tersedia di halaman ini'),
         );
         expect(tester.takeException(), isNull);
-        await tester.ensureVisible(
-          find.text('Pilih semua batch yang tersedia di halaman ini'),
-        );
         await capture('list');
         final selectAll = find.text(
           'Pilih semua batch yang tersedia di halaman ini',
@@ -227,8 +224,24 @@ void main() {
           isNull,
         );
         await capture('review');
-        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        final physical = find.text(
+          'Barang tersebut telah dikeluarkan dari persediaan fisik.',
+        );
+        final reviewBody = find
+            .descendant(
+              of: find.byType(Scaffold).last,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(physical, 160, scrollable: reviewBody);
+        await tester.tap(physical);
         await tester.pumpAndSettle();
+        await capture('confirmation');
+        await tester.tap(
+          find.widgetWithText(FilledButton, 'Konfirmasi pengeluaran'),
+        );
+        await waitFor(find.text('Pengeluaran stok tercatat.'));
+        expect((await app.inventory.expiryHistory()).items.length, 3);
         tester.state<NavigatorState>(find.byType(Navigator).first).pop();
         await tester.pumpAndSettle();
         await setExpiryTracking(app, false);

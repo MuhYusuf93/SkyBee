@@ -16,6 +16,7 @@ import '../../../l10n/localization.dart';
 import '../../management/domain/management_role.dart';
 import '../../management/presentation/managed_text_field.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../management/presentation/management_session_provider.dart';
 import '../application/inventory_service.dart';
 import '../domain/expiry_handling.dart';
 import '../domain/stock_input.dart';
@@ -173,6 +174,9 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final owner = context.select<ManagementSessionProvider, bool>(
+      (session) => session.service.role == ManagementRole.owner,
+    );
     final rows = lots?.page.items ?? const <ExpiryLot>[];
     final selectable = <EntityId>[
       for (final lot in rows)
@@ -267,7 +271,7 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen>
                       '${tr(context, 'products')}: ${scope.products}',
                     ),
                   if (scope.knownMicros case final known?
-                      when scope.batches > 0)
+                      when owner && scope.batches > 0)
                     _ExpiryValue(
                       total: known,
                       currency: lots!.currency,
@@ -327,6 +331,7 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen>
                     context,
                     lot,
                     selectable: tab == 0 && lot.selectable,
+                    costs: owner,
                   ),
               ],
               if (valid && tab == 2) ...[
@@ -387,6 +392,7 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen>
     BuildContext context,
     ExpiryLot lot, {
     required bool selectable,
+    required bool costs,
   }) {
     final colors = SkyBeeColors.of(context);
     final details = Column(
@@ -398,7 +404,7 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen>
               ? null
               : _time(lot.receivedAt!, lots!.zone),
         ),
-        if (lot.showEstimate)
+        if (costs && lot.showEstimate)
           Text(
             operationalMoneyCostLabel(
               context,
@@ -642,6 +648,9 @@ class _ExpiryReviewScreenState extends State<_ExpiryReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final owner = context.select<ManagementSessionProvider, bool>(
+      (session) => session.service.role == ManagementRole.owner,
+    );
     final lines = review?.lines ?? const <ExpiryRemovalLine>[];
     final known = lines.where((line) => line.valueMicros != null).toList();
     final grouped = <EntityId, int>{};
@@ -758,7 +767,7 @@ class _ExpiryReviewScreenState extends State<_ExpiryReviewScreen> {
                           );
                         },
                       ),
-                    if (review!.costVisible)
+                    if (owner && review!.costVisible)
                       _ExpiryValue(
                         currency: review!.currency,
                         total: known.fold(
@@ -775,6 +784,7 @@ class _ExpiryReviewScreenState extends State<_ExpiryReviewScreen> {
                   ManagedTextField(
                     controller: reason,
                     enabled: !busy,
+                    maxLines: 2,
                     maxLength: 300,
                     onChanged: (_) => setState(() => confirmed = false),
                     decoration: InputDecoration(
@@ -862,7 +872,11 @@ class _ExpiryHistoryScreenState extends State<_ExpiryHistoryScreen> {
                         _batchLabel(context, line.batch),
                         if (line.expiry case final expiry?)
                           _expiryDate(context, expiry),
-                        if (data.costVisible)
+                        if (data.costVisible &&
+                            context.select<ManagementSessionProvider, bool>(
+                              (session) =>
+                                  session.service.role == ManagementRole.owner,
+                            ))
                           operationalMoneyCostLabel(
                             context,
                             line.valueMicros,

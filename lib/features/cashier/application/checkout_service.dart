@@ -213,8 +213,7 @@ final class CheckoutService {
     EntityId itemId,
   ) async {
     final expiry =
-        product['expiry_enabled'] == 1 ||
-        database.schemaVersion >= Schema.expiryHandlingVersion;
+        product['expiry_enabled'] == 1 || product['has_dated_stock'] == 1;
     final today = store.clock
         .today((await store.settings(dbTxn))['time_zone'] as String)
         .iso;
@@ -516,10 +515,17 @@ final class CheckoutService {
         final costs = <int>[];
         var totalCost = BigInt.zero;
         for (final line in cart.lines) {
-          final product = (await dbTxn.query(
-            'products',
-            where: 'id=?',
-            whereArgs: [line.product.id.value],
+          // Only legacy lots can carry a date while monitoring is off.
+          // Resolve this with the product read and keep FIFO for undated stock.
+          final product = (await dbTxn.rawQuery(
+            '''
+            SELECT p.* ${database.schemaVersion >= Schema.expiryHandlingVersion ? ''' ,CASE WHEN p.expiry_enabled=0 AND p.stock_tracking_enabled=1
+                  THEN EXISTS(SELECT 1 FROM stock_batches b WHERE b.product_id=p.id
+                    AND b.expiry_date IS NOT NULL AND b.remaining_quantity>0)
+                  ELSE 0 END AS has_dated_stock''' : ''}
+            FROM products p WHERE p.id=?
+          ''',
+            [line.product.id.value],
           )).single;
           if (product['currency_code'] != currency.code ||
               product['currency_scale'] != currency.scale) {

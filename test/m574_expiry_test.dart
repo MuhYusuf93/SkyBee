@@ -89,6 +89,10 @@ void main() {
       );
       await alerts.configure(enabled: true);
       expect((await app.settings.expiryPreferences()).days, 5);
+      expect(
+        (await alerts.nextExpiryEvaluation())?.dateTime,
+        DateTime.utc(2027, 1, 1, 17),
+      );
       for (final days in [3, 5, 7, 14, 30]) {
         await configureExpiry(days: days, reminders: true);
         final page = await app.inventory.expiryLots(ExpiryWorklist.upcoming);
@@ -111,6 +115,7 @@ void main() {
       expect(sink.cancelled, contains(expiryId));
       expect(sink.cancelled, isNot(contains(lowId)));
       await setExpiryTracking(app, false);
+      expect(await alerts.nextExpiryEvaluation(), isNull);
       await alerts.evaluate();
       expect((await alerts.page()).single['notification_id'], lowId);
       await setExpiryTracking(app, true);
