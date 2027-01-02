@@ -2,8 +2,9 @@
 
 **M5.7.4 · CLOSED.** Android 0.5.17+99 / V96 menambah Penanganan
 Kedaluwarsa di Gudang dan penyempurnaan pendataan opsional. DV8910, Realme
-C11 dan Poco F6 lulus. Versi mandiri terakhir yang terverifikasi di Poco F6
-masih 0.5.17+98 / V95 selama build dan persiapan pemasangan akhir.
+C11 dan Poco F6 lulus. Rilis mandiri +99 terpasang in-place pada Poco F6
+sesudah checkpoint terenkripsi. Startup Kasir, migrasi ke V96 dan data pada
+265 tabel awal terverifikasi.
 [Laporan penerimaan](docs/M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
 
 **M5.8.4 · CLOSED — ACCEPTED BY OWNER.** Android 0.5.17+98 / V95. Quick Gudang lulus

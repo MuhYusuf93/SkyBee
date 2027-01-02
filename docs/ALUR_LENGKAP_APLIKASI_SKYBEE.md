@@ -1,8 +1,8 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**M5.7.4 CLOSED · 0.5.17+99 · skema 96.** Baseline mandiri terpasang
-0.5.17+98 · skema 95 selama pemasangan akhir dipersiapkan. Panduan memakai
-label UI Indonesia. Lihat [alur kedaluwarsa](#alur-kedaluwarsa).
+**M5.7.4 CLOSED · 0.5.17+99 · skema 96.** Baseline mandiri ini
+terverifikasi di Poco F6. Panduan memakai label UI Indonesia.
+Lihat [alur kedaluwarsa](#alur-kedaluwarsa).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 

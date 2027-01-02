@@ -8,7 +8,7 @@
 3. Tambah halaman terpusat, pratinjau, posting kolektif atomik/idempoten dan
    rekonsiliasi ledger menggunakan jalur waste yang sama dengan aksi individual.
 4. Verifikasi EXP-01–16, ketiga perangkat dan Backup Aman/Restore Aman
-   selesai. Pemasangan mandiri akhir pada Poco F6 mengikuti penutupan.
+   selesai. Pemasangan mandiri akhir +99 pada Poco F6 selesai setelah penutupan.
 
 M5.18 menunggu instruksi Pemilik. Fondasi bahan
 menentukan kebijakan tanggal independen, lot penerimaan dan unit pecahan.

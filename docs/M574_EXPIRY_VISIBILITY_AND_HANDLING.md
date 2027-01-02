@@ -1,8 +1,8 @@
 # Penerimaan M5.7.4 · Pendataan dan Penanganan Kedaluwarsa
 
 **Status CLOSED.** Seluruh gerbang fungsional dan kinerja lulus pada tiga
-perangkat. Pembaruan mandiri Poco F6 mengikuti penutupan ini.
-Baseline produksi `0.5.17+98 / V95` pada `6c9647e`.
+perangkat. Rilis mandiri +99 terpasang in-place pada Poco F6 sesudah
+penutupan. Baseline produksi `0.5.17+98 / V95` pada `6c9647e`.
 Kandidat `0.5.17+99 / V96` dikembangkan dari `origin/main` di worktree
 terpisah karena checkout awal tertinggal 54 commit dan memiliki perubahan
 lokal. Rilis sebelumnya tetap menjadi acuan histori dan benchmark M5.8.4.
@@ -180,9 +180,17 @@ memeriksa target sentuh, lalu memeriksa snackbar dan tiga baris histori.
 Bukti visual Android memakai Bahasa Indonesia, dengan matriks dwibahasa dan
 lima palet diperiksa pada host.
 
-Pembaruan final `com.example.kasir_app.skybee` di Poco F6 menunggu build dan
-checkpoint sesudah penutupan. APK operasional hanya diverifikasi secara
-lokal. Uji printer fisik, Google Drive, biometrik dan Restore Sederhana tidak
-diperlukan untuk perubahan ini. Bukti performa M5.8.4 dan empat pengecualian
-Pemilik tetap berlaku untuk baseline. Tidak dilakukan pengejaran ulang
-ambang historis.
+Pembaruan final `com.example.kasir_app.skybee` dari +98 ke +99 selesai secara
+in-place di Poco F6 setelah commit penutupan `951b485` terverifikasi di
+GitHub. Paket, sertifikat, UID, versi dan SHA-256 APK cocok. Checkpoint
+terenkripsi 189 berkas menjalani verifikasi round-trip. Sidik jari data
+cocok sebelum startup. Kasir terbuka dan migrasi normal V95 ke V96 lulus
+`quick_check`, foreign key dan perbandingan fakta pada 265 tabel awal. Audit
+startup melihat 266 tabel, termasuk `expiry_removals` kosong. Metadata
+foto dipertahankan. Sentuhan otomatis menuju Gudang pada paket mandiri
+terhalang izin input Android, sehingga bukti Gudang tetap berasal dari ketiga
+fixture fisik. [Bukti pemasangan Poco](evidence/m574/poco-rollout.json).
+
+APK operasional diverifikasi secara lokal. Uji printer fisik, Google Drive,
+biometrik dan Restore Sederhana tidak diperlukan untuk perubahan ini. Bukti
+performa M5.8.4 dan empat pengecualian Pemilik tetap berlaku untuk baseline.

@@ -128,5 +128,18 @@
     "role": "fixture Android akhir, konfirmasi fisik dan tangkapan layar",
     "retention": "T1 lokal",
     "sourceCommit": "21d87b52c61564ff666551ded43a8798d02e67ce"
+  },
+  {
+    "path": "build/m574-evidence/rollout/skybee.apk",
+    "bytes": 193992461,
+    "sha256": "3288e3ed8cc6b5148b8663043d175ca6124f63694537f3210230c491026101ac",
+    "package": "com.example.kasir_app.skybee",
+    "mode": "debug",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "rilis mandiri terbukti di Poco F6",
+    "retention": "T0 lokal",
+    "sourceCommit": "951b4859090c157a1f89aa4c05d8372b549389a4"
   }
 ]

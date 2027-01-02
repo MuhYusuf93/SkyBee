@@ -5,7 +5,8 @@
 Versi 0.5.17+99/V96 mencakup pendataan dan reminder, daftar batch,
 pengeluaran kolektif, serta histori Gudang lokal. Uji fungsi, Restore Aman,
 UI dan pembanding 500 SKU lulus pada DV8910, Realme C11 dan Poco F6.
-Pemasangan mandiri pada Poco F6 menunggu build dan checkpoint pascapenutupan.
+Pemasangan mandiri +99 in-place pada Poco F6 selesai setelah checkpoint
+terenkripsi. Startup Kasir, migrasi V95 ke V96 dan 265 tabel awal lulus.
 M5.18 belum dimulai. [Laporan penerimaan](M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
 
 ## M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
