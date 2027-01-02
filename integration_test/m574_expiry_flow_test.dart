@@ -234,12 +234,18 @@ void main() {
             )
             .first;
         await tester.scrollUntilVisible(physical, 160, scrollable: reviewBody);
-        await tester.tap(physical);
+        await Scrollable.ensureVisible(tester.element(physical), alignment: .5);
         await tester.pumpAndSettle();
-        await capture('confirmation');
-        await tester.tap(
-          find.widgetWithText(FilledButton, 'Konfirmasi pengeluaran'),
+        expect(physical.hitTestable(), findsOneWidget);
+        await tester.tap(physical.hitTestable());
+        await tester.pumpAndSettle();
+        final confirm = find.widgetWithText(
+          FilledButton,
+          'Konfirmasi pengeluaran',
         );
+        expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+        await capture('confirmation');
+        await tester.tap(confirm.hitTestable());
         await waitFor(find.text('Pengeluaran stok tercatat.'));
         expect((await app.inventory.expiryHistory()).items.length, 3);
         tester.state<NavigatorState>(find.byType(Navigator).first).pop();

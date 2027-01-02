@@ -562,8 +562,10 @@ void m53ReceiptWidgetsSuite(DatabaseFactory factory) {
               matching: find.byIcon(Icons.calendar_month),
             );
             await tap(tester, calendar);
-            await tester.pumpAndSettle();
-            expectSync(find.byType(DatePickerDialog), findsOneWidget);
+            await drain(
+              tester,
+              () => find.byType(DatePickerDialog).evaluate().length == 1,
+            );
             final cancel = MaterialLocalizations.of(
               tester.element(find.byType(DatePickerDialog)),
             ).cancelButtonLabel;
