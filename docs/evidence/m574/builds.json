@@ -9,7 +9,8 @@
     "versionName": "0.5.17",
     "schema": 96,
     "role": "fixture transaksi dan UI Poco",
-    "retention": "T1 lokal"
+    "retention": "T1 lokal",
+    "sourceCommit": "4fa7af70a8f7c444c132086bb60d0971a4b55eec"
   },
   {
     "path": "build/m574-evidence/m574-integration-menu.apk",
@@ -21,7 +22,8 @@
     "versionName": "0.5.17",
     "schema": 96,
     "role": "fixture dengan tunggu menu pada perangkat terbatas",
-    "retention": "T1 lokal"
+    "retention": "T1 lokal",
+    "sourceCommit": "4fa7af70a8f7c444c132086bb60d0971a4b55eec"
   },
   {
     "path": "build/m574-evidence/m574-profile-500.apk",
@@ -33,7 +35,8 @@
     "versionName": "0.5.17",
     "schema": 96,
     "role": "pembanding kinerja 500 SKU",
-    "retention": "T1 lokal"
+    "retention": "T1 lokal",
+    "sourceCommit": "4fa7af70a8f7c444c132086bb60d0971a4b55eec"
   },
   {
     "path": "build/app/outputs/flutter-apk/app-release.apk",
@@ -45,6 +48,85 @@
     "versionName": "0.5.17",
     "schema": 96,
     "role": "APK operasional lokal",
-    "retention": "T1 lokal"
+    "retention": "T1 · hash historis; salinan exact-binary belum ditemukan setelah build berikutnya mengisi slot keluaran",
+    "sourceCommit": "4fa7af70a8f7c444c132086bb60d0971a4b55eec"
+  },
+  {
+    "path": "build/m574-evidence/m574-integration-tv.apk",
+    "bytes": 94103665,
+    "sha256": "e37fa79f28c82cf7b68d6b489b71f8b2c00989da1235f688eef938330d0d02ae",
+    "package": "com.example.kasir_app.integration",
+    "mode": "debug",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "fixture ARMv7 untuk rute Android TV",
+    "retention": "T1 lokal",
+    "sourceCommit": "1df7ab7acbfdbd8e985082e3bb130e193a20bea7"
+  },
+  {
+    "path": "build/m574-evidence/m574-integration-role.apk",
+    "bytes": 233064770,
+    "sha256": "889d9f45fd69a2241b9040ccd752a8a12fe46dce889ba9ab7792c425b7f69cc6",
+    "package": "com.example.kasir_app.integration",
+    "mode": "debug",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "fixture persetujuan fisik dan otorisasi modal",
+    "retention": "T1 lokal",
+    "sourceCommit": "1fc41baa3d6c725ce11b40a16f03b88f757b00ee"
+  },
+  {
+    "path": "build/m574-evidence/m574-integration-verified.apk",
+    "bytes": 193590725,
+    "sha256": "473ba15032daff289bb038e85d4e7104aeb3836e6c836c793472ca6147ebe0e3",
+    "package": "com.example.kasir_app.integration",
+    "mode": "debug",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "fixture transaksi DV8910, pergantian hari dan FIFO",
+    "retention": "T1 lokal",
+    "sourceCommit": "1fc41baa3d6c725ce11b40a16f03b88f757b00ee"
+  },
+  {
+    "path": "build/m574-evidence/m574-profile-final.apk",
+    "bytes": 228835156,
+    "sha256": "98e354ca28a8f272d8122a9075077b01ec1717925aa6cba5a9316ccc575b112d",
+    "package": "com.example.kasir_app.integration",
+    "mode": "profile",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "pembanding kinerja 500 SKU setelah koreksi FIFO",
+    "retention": "T1 lokal",
+    "sourceCommit": "1fc41baa3d6c725ce11b40a16f03b88f757b00ee"
+  },
+  {
+    "path": "build/m574-evidence/m574-operational-verified.apk",
+    "bytes": 83492018,
+    "sha256": "1fd302d8fe26495450fe56023a25b196de5068cc2989dbc4d6d3075f899b7c6d",
+    "package": "com.example.kasir_app",
+    "mode": "release",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "APK operasional +99 dengan label akhir",
+    "retention": "T1 lokal",
+    "sourceCommit": "24a698f0c8055e7e9435e857bec498fd0178780f"
+  },
+  {
+    "path": "build/m574-evidence/m574-integration-final-ui.apk",
+    "sha256": "9f114b4da55471d2dc5bb5b7f2d20c9c60cad7b30be4b6bdcf2dbdfc0ce403b0",
+    "bytes": 233067275,
+    "package": "com.example.kasir_app.integration",
+    "mode": "debug",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "fixture Android akhir, konfirmasi fisik dan tangkapan layar",
+    "retention": "T1 lokal",
+    "sourceCommit": "21d87b52c61564ff666551ded43a8798d02e67ce"
   }
 ]

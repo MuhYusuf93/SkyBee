@@ -1,0 +1,47 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 8325,
+  "candidateSha256": "cf772071f64a40f80a7c411f4982fd4a4031073928648df8620302c59b5724bd",
+  "priorApkSha256": "f66d04e65c2fca832e4a9feb7a0f07bd43bb145f85e9f126d44a87ae04e2cb40",
+  "facts": {
+    "schema": 96,
+    "ledgerRows": 3,
+    "summaryMicros": 82280,
+    "commitMicros": 263389,
+    "atomicRollback": true,
+    "idempotentReplay": true,
+    "legacyDatesPreserved": true,
+    "scaleSkus": 1000,
+    "scaleBatches": 3000,
+    "scaleListMicros": [
+      315822,
+      239535,
+      234698,
+      221904,
+      228119,
+      232318
+    ],
+    "scaleCommit30Micros": 1292479,
+    "restore": true,
+    "ui": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "capturedFixtureScreens": {
+    "realme-list": {
+      "sha256": "2066ef1c9bab49c002053543dbf9dacc6759706256eecbadec81cc2b7d472dc1",
+      "bytes": 64402
+    },
+    "realme-review": {
+      "sha256": "8310deebba90ecd1f6032b81e8bb558cd86681cccdcc0645e9ebc00135482230",
+      "bytes": 62904
+    }
+  }
+}

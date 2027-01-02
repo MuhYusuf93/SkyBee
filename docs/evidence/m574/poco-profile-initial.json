@@ -1,0 +1,5392 @@
+{
+  "device": "poco",
+  "candidateSha256": "14f7a394406cca941668adfdb048552a98e6197c34d056102d997f9973be72ad",
+  "facts": {
+    "samples": 180,
+    "tiers": [
+      500
+    ]
+  },
+  "samples": [
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 0,
+      "quickUs": 481317,
+      "quickLeases": [
+        3,
+        82178,
+        21512,
+        133151
+      ],
+      "deepUs": 146128,
+      "deepLeases": [
+        1,
+        249,
+        47878,
+        40059
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 0,
+      "quickUs": 487445,
+      "quickLeases": [
+        3,
+        21917,
+        15578,
+        107628
+      ],
+      "deepUs": 155064,
+      "deepLeases": [
+        1,
+        247,
+        28340,
+        41637
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 0,
+      "quickUs": 397984,
+      "quickLeases": [
+        3,
+        33789,
+        8890,
+        80187
+      ],
+      "deepUs": 112662,
+      "deepLeases": [
+        2,
+        225,
+        9662,
+        95314
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 0,
+      "quickUs": 637831,
+      "quickLeases": [
+        3,
+        28826,
+        9917,
+        330827
+      ],
+      "deepUs": 209625,
+      "deepLeases": [
+        1,
+        10,
+        6779,
+        136845
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 0,
+      "quickUs": 438609,
+      "quickLeases": [
+        6,
+        449648,
+        11564,
+        359718
+      ],
+      "deepUs": 209755,
+      "deepLeases": [
+        2,
+        26,
+        10585,
+        204386
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 0,
+      "scanUs": 97631,
+      "scanLeases": [
+        2,
+        33,
+        3659,
+        65109
+      ],
+      "commitUs": 165312,
+      "commitLeases": [
+        1,
+        5,
+        996,
+        163156
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 1,
+      "quickUs": 477736,
+      "quickLeases": [
+        3,
+        69006,
+        16453,
+        128365
+      ],
+      "deepUs": 133473,
+      "deepLeases": [
+        1,
+        238,
+        21338,
+        47465
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 1,
+      "quickUs": 429973,
+      "quickLeases": [
+        3,
+        28669,
+        12608,
+        101673
+      ],
+      "deepUs": 124476,
+      "deepLeases": [
+        1,
+        240,
+        26411,
+        38621
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 1,
+      "quickUs": 438395,
+      "quickLeases": [
+        4,
+        64901,
+        11037,
+        128155
+      ],
+      "deepUs": 134493,
+      "deepLeases": [
+        2,
+        7226,
+        3298,
+        137475
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 1,
+      "quickUs": 624958,
+      "quickLeases": [
+        3,
+        34338,
+        6711,
+        349719
+      ],
+      "deepUs": 229496,
+      "deepLeases": [
+        1,
+        29,
+        19461,
+        142414
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 1,
+      "quickUs": 432938,
+      "quickLeases": [
+        6,
+        351282,
+        18837,
+        346559
+      ],
+      "deepUs": 201081,
+      "deepLeases": [
+        2,
+        6782,
+        3037,
+        219446
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 1,
+      "scanUs": 149945,
+      "scanLeases": [
+        2,
+        55,
+        8211,
+        107781
+      ],
+      "commitUs": 159063,
+      "commitLeases": [
+        1,
+        8,
+        4357,
+        152719
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 2,
+      "quickUs": 452109,
+      "quickLeases": [
+        3,
+        73217,
+        26407,
+        126190
+      ],
+      "deepUs": 150134,
+      "deepLeases": [
+        1,
+        246,
+        47016,
+        36088
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 2,
+      "quickUs": 434640,
+      "quickLeases": [
+        3,
+        31377,
+        14209,
+        122296
+      ],
+      "deepUs": 152385,
+      "deepLeases": [
+        1,
+        218,
+        18449,
+        39102
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 2,
+      "quickUs": 413670,
+      "quickLeases": [
+        4,
+        37564,
+        23944,
+        65854
+      ],
+      "deepUs": 91876,
+      "deepLeases": [
+        2,
+        196,
+        12563,
+        92853
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 2,
+      "quickUs": 623060,
+      "quickLeases": [
+        4,
+        43099,
+        23282,
+        305627
+      ],
+      "deepUs": 230150,
+      "deepLeases": [
+        1,
+        16,
+        20097,
+        152841
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 2,
+      "quickUs": 408749,
+      "quickLeases": [
+        4,
+        43458,
+        22131,
+        80589
+      ],
+      "deepUs": 228436,
+      "deepLeases": [
+        2,
+        30762,
+        2758,
+        235610
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 2,
+      "scanUs": 134904,
+      "scanLeases": [
+        2,
+        49,
+        7501,
+        95572
+      ],
+      "commitUs": 161363,
+      "commitLeases": [
+        1,
+        15,
+        1412,
+        158632
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 3,
+      "quickUs": 476246,
+      "quickLeases": [
+        3,
+        53760,
+        11612,
+        114309
+      ],
+      "deepUs": 134867,
+      "deepLeases": [
+        1,
+        243,
+        27954,
+        43149
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 3,
+      "quickUs": 463469,
+      "quickLeases": [
+        4,
+        56883,
+        21002,
+        130658
+      ],
+      "deepUs": 148685,
+      "deepLeases": [
+        1,
+        227,
+        14103,
+        63281
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 3,
+      "quickUs": 407418,
+      "quickLeases": [
+        5,
+        72641,
+        21385,
+        119245
+      ],
+      "deepUs": 89428,
+      "deepLeases": [
+        2,
+        7055,
+        2180,
+        110176
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 3,
+      "quickUs": 645215,
+      "quickLeases": [
+        4,
+        41595,
+        29226,
+        331854
+      ],
+      "deepUs": 238350,
+      "deepLeases": [
+        1,
+        18,
+        27392,
+        133293
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 3,
+      "quickUs": 423293,
+      "quickLeases": [
+        6,
+        397781,
+        30251,
+        351753
+      ],
+      "deepUs": 193711,
+      "deepLeases": [
+        2,
+        18146,
+        3624,
+        205145
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 3,
+      "scanUs": 130100,
+      "scanLeases": [
+        2,
+        70,
+        6808,
+        94463
+      ],
+      "commitUs": 137533,
+      "commitLeases": [
+        1,
+        9,
+        8454,
+        127955
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 4,
+      "quickUs": 481188,
+      "quickLeases": [
+        3,
+        49528,
+        15954,
+        126242
+      ],
+      "deepUs": 151723,
+      "deepLeases": [
+        1,
+        280,
+        47462,
+        36584
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 4,
+      "quickUs": 446210,
+      "quickLeases": [
+        4,
+        37756,
+        24394,
+        91527
+      ],
+      "deepUs": 140278,
+      "deepLeases": [
+        1,
+        219,
+        12298,
+        52417
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 4,
+      "quickUs": 402443,
+      "quickLeases": [
+        4,
+        54452,
+        7207,
+        93100
+      ],
+      "deepUs": 90627,
+      "deepLeases": [
+        2,
+        1403,
+        8105,
+        85385
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 4,
+      "quickUs": 650282,
+      "quickLeases": [
+        4,
+        47745,
+        13215,
+        353890
+      ],
+      "deepUs": 231275,
+      "deepLeases": [
+        1,
+        14,
+        8103,
+        157040
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 4,
+      "quickUs": 439292,
+      "quickLeases": [
+        6,
+        394266,
+        16901,
+        368591
+      ],
+      "deepUs": 194991,
+      "deepLeases": [
+        2,
+        6762,
+        3213,
+        214165
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 4,
+      "scanUs": 118458,
+      "scanLeases": [
+        2,
+        45,
+        3393,
+        87451
+      ],
+      "commitUs": 161639,
+      "commitLeases": [
+        1,
+        5,
+        1153,
+        159146
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 5,
+      "quickUs": 468557,
+      "quickLeases": [
+        3,
+        100426,
+        13715,
+        119512
+      ],
+      "deepUs": 144812,
+      "deepLeases": [
+        1,
+        222,
+        25842,
+        40536
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 5,
+      "quickUs": 462582,
+      "quickLeases": [
+        3,
+        23066,
+        17751,
+        107273
+      ],
+      "deepUs": 130163,
+      "deepLeases": [
+        1,
+        230,
+        20074,
+        44018
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 5,
+      "quickUs": 426895,
+      "quickLeases": [
+        5,
+        61501,
+        18678,
+        111608
+      ],
+      "deepUs": 101003,
+      "deepLeases": [
+        2,
+        7130,
+        3202,
+        120288
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 5,
+      "quickUs": 647956,
+      "quickLeases": [
+        3,
+        27375,
+        13892,
+        317618
+      ],
+      "deepUs": 213985,
+      "deepLeases": [
+        1,
+        19,
+        6611,
+        143584
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 5,
+      "quickUs": 421741,
+      "quickLeases": [
+        6,
+        415190,
+        30751,
+        338714
+      ],
+      "deepUs": 197426,
+      "deepLeases": [
+        2,
+        8530,
+        3144,
+        204303
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 5,
+      "scanUs": 133583,
+      "scanLeases": [
+        2,
+        65,
+        5479,
+        97715
+      ],
+      "commitUs": 138735,
+      "commitLeases": [
+        1,
+        24,
+        895,
+        136526
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 6,
+      "quickUs": 455411,
+      "quickLeases": [
+        3,
+        83270,
+        21202,
+        139218
+      ],
+      "deepUs": 145976,
+      "deepLeases": [
+        1,
+        227,
+        22292,
+        43696
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 6,
+      "quickUs": 435018,
+      "quickLeases": [
+        3,
+        29532,
+        14303,
+        104907
+      ],
+      "deepUs": 85962,
+      "deepLeases": [
+        1,
+        169,
+        6370,
+        32359
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 6,
+      "quickUs": 440404,
+      "quickLeases": [
+        5,
+        66130,
+        34780,
+        100381
+      ],
+      "deepUs": 147140,
+      "deepLeases": [
+        2,
+        44395,
+        2999,
+        173657
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 6,
+      "quickUs": 675458,
+      "quickLeases": [
+        3,
+        25387,
+        15825,
+        358743
+      ],
+      "deepUs": 233838,
+      "deepLeases": [
+        1,
+        16,
+        20357,
+        141529
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 6,
+      "quickUs": 434450,
+      "quickLeases": [
+        6,
+        355313,
+        18556,
+        367072
+      ],
+      "deepUs": 227262,
+      "deepLeases": [
+        2,
+        32784,
+        9865,
+        220908
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 6,
+      "scanUs": 142356,
+      "scanLeases": [
+        2,
+        53,
+        7960,
+        100680
+      ],
+      "commitUs": 154795,
+      "commitLeases": [
+        1,
+        12,
+        1703,
+        151563
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 7,
+      "quickUs": 429744,
+      "quickLeases": [
+        3,
+        65608,
+        12343,
+        88366
+      ],
+      "deepUs": 143565,
+      "deepLeases": [
+        1,
+        289,
+        18721,
+        44648
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 7,
+      "quickUs": 422593,
+      "quickLeases": [
+        4,
+        42040,
+        18367,
+        91174
+      ],
+      "deepUs": 135295,
+      "deepLeases": [
+        1,
+        213,
+        25921,
+        34007
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 7,
+      "quickUs": 416266,
+      "quickLeases": [
+        3,
+        31731,
+        11359,
+        71103
+      ],
+      "deepUs": 87557,
+      "deepLeases": [
+        2,
+        6760,
+        3187,
+        115898
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 7,
+      "quickUs": 681325,
+      "quickLeases": [
+        4,
+        57289,
+        19987,
+        381592
+      ],
+      "deepUs": 206211,
+      "deepLeases": [
+        1,
+        23,
+        7725,
+        138634
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 7,
+      "quickUs": 432912,
+      "quickLeases": [
+        6,
+        293638,
+        11240,
+        327770
+      ],
+      "deepUs": 230191,
+      "deepLeases": [
+        2,
+        64,
+        12833,
+        217903
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 7,
+      "scanUs": 126103,
+      "scanLeases": [
+        2,
+        67,
+        5794,
+        84001
+      ],
+      "commitUs": 168917,
+      "commitLeases": [
+        1,
+        5,
+        2336,
+        165052
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 8,
+      "quickUs": 461114,
+      "quickLeases": [
+        3,
+        75773,
+        39001,
+        108996
+      ],
+      "deepUs": 166878,
+      "deepLeases": [
+        1,
+        238,
+        22011,
+        57477
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 8,
+      "quickUs": 423293,
+      "quickLeases": [
+        4,
+        42585,
+        20647,
+        74445
+      ],
+      "deepUs": 120684,
+      "deepLeases": [
+        1,
+        194,
+        27202,
+        39070
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 8,
+      "quickUs": 403756,
+      "quickLeases": [
+        6,
+        123225,
+        17533,
+        133643
+      ],
+      "deepUs": 136339,
+      "deepLeases": [
+        1,
+        219,
+        8349,
+        58310
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 8,
+      "quickUs": 625075,
+      "quickLeases": [
+        4,
+        32832,
+        13903,
+        318378
+      ],
+      "deepUs": 242496,
+      "deepLeases": [
+        1,
+        21,
+        46023,
+        136580
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 8,
+      "quickUs": 439796,
+      "quickLeases": [
+        4,
+        35415,
+        14921,
+        74159
+      ],
+      "deepUs": 235991,
+      "deepLeases": [
+        2,
+        60,
+        23679,
+        223784
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 8,
+      "scanUs": 169333,
+      "scanLeases": [
+        3,
+        12920,
+        17573,
+        109887
+      ],
+      "commitUs": 154646,
+      "commitLeases": [
+        1,
+        8,
+        1432,
+        152118
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 9,
+      "quickUs": 426164,
+      "quickLeases": [
+        3,
+        51738,
+        14422,
+        103618
+      ],
+      "deepUs": 124050,
+      "deepLeases": [
+        1,
+        177,
+        6894,
+        50350
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 9,
+      "quickUs": 433875,
+      "quickLeases": [
+        3,
+        27846,
+        11369,
+        101503
+      ],
+      "deepUs": 105875,
+      "deepLeases": [
+        1,
+        215,
+        7423,
+        45901
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 9,
+      "quickUs": 431958,
+      "quickLeases": [
+        4,
+        38224,
+        19971,
+        99053
+      ],
+      "deepUs": 93462,
+      "deepLeases": [
+        2,
+        163,
+        9722,
+        89999
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 9,
+      "quickUs": 644882,
+      "quickLeases": [
+        3,
+        22820,
+        11981,
+        328550
+      ],
+      "deepUs": 212226,
+      "deepLeases": [
+        1,
+        29,
+        8487,
+        147340
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 9,
+      "quickUs": 415506,
+      "quickLeases": [
+        6,
+        399221,
+        14433,
+        357350
+      ],
+      "deepUs": 201508,
+      "deepLeases": [
+        2,
+        7669,
+        4142,
+        215030
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 9,
+      "scanUs": 151859,
+      "scanLeases": [
+        3,
+        18053,
+        9892,
+        98879
+      ],
+      "commitUs": 138412,
+      "commitLeases": [
+        1,
+        9,
+        8375,
+        128885
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 10,
+      "quickUs": 454960,
+      "quickLeases": [
+        3,
+        68175,
+        25070,
+        120013
+      ],
+      "deepUs": 150608,
+      "deepLeases": [
+        1,
+        235,
+        19583,
+        42346
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 10,
+      "quickUs": 470160,
+      "quickLeases": [
+        4,
+        42020,
+        21075,
+        105443
+      ],
+      "deepUs": 155803,
+      "deepLeases": [
+        1,
+        227,
+        28148,
+        47978
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 10,
+      "quickUs": 434199,
+      "quickLeases": [
+        5,
+        90632,
+        16468,
+        116365
+      ],
+      "deepUs": 112579,
+      "deepLeases": [
+        2,
+        233,
+        13558,
+        96626
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 10,
+      "quickUs": 657508,
+      "quickLeases": [
+        3,
+        25982,
+        12025,
+        356833
+      ],
+      "deepUs": 218310,
+      "deepLeases": [
+        1,
+        16,
+        9060,
+        143141
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 10,
+      "quickUs": 416070,
+      "quickLeases": [
+        6,
+        374336,
+        29222,
+        315780
+      ],
+      "deepUs": 212023,
+      "deepLeases": [
+        2,
+        9812,
+        5344,
+        224955
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 10,
+      "scanUs": 132501,
+      "scanLeases": [
+        2,
+        77,
+        5496,
+        93649
+      ],
+      "commitUs": 168814,
+      "commitLeases": [
+        1,
+        6,
+        1096,
+        166612
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 11,
+      "quickUs": 446616,
+      "quickLeases": [
+        3,
+        46649,
+        14269,
+        119216
+      ],
+      "deepUs": 182337,
+      "deepLeases": [
+        1,
+        232,
+        47893,
+        39122
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 11,
+      "quickUs": 456264,
+      "quickLeases": [
+        4,
+        40951,
+        23744,
+        105269
+      ],
+      "deepUs": 161045,
+      "deepLeases": [
+        1,
+        311,
+        26834,
+        43684
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 11,
+      "quickUs": 414954,
+      "quickLeases": [
+        3,
+        21065,
+        12048,
+        102997
+      ],
+      "deepUs": 97491,
+      "deepLeases": [
+        2,
+        8703,
+        13525,
+        90329
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 11,
+      "quickUs": 641721,
+      "quickLeases": [
+        5,
+        36385,
+        26121,
+        362650
+      ],
+      "deepUs": 241807,
+      "deepLeases": [
+        1,
+        26,
+        10071,
+        162015
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 11,
+      "quickUs": 416051,
+      "quickLeases": [
+        6,
+        308819,
+        31722,
+        320505
+      ],
+      "deepUs": 223171,
+      "deepLeases": [
+        2,
+        21841,
+        3167,
+        243563
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 11,
+      "scanUs": 99781,
+      "scanLeases": [
+        2,
+        36,
+        17130,
+        51808
+      ],
+      "commitUs": 145843,
+      "commitLeases": [
+        1,
+        6,
+        1089,
+        143050
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 12,
+      "quickUs": 469763,
+      "quickLeases": [
+        3,
+        71787,
+        21261,
+        115700
+      ],
+      "deepUs": 183821,
+      "deepLeases": [
+        1,
+        241,
+        12217,
+        72902
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 12,
+      "quickUs": 432868,
+      "quickLeases": [
+        3,
+        28785,
+        9578,
+        108543
+      ],
+      "deepUs": 105009,
+      "deepLeases": [
+        1,
+        236,
+        7433,
+        46892
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 12,
+      "quickUs": 398511,
+      "quickLeases": [
+        5,
+        83128,
+        28501,
+        95531
+      ],
+      "deepUs": 128457,
+      "deepLeases": [
+        2,
+        17507,
+        19468,
+        113500
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 12,
+      "quickUs": 651526,
+      "quickLeases": [
+        4,
+        37179,
+        23211,
+        339507
+      ],
+      "deepUs": 229396,
+      "deepLeases": [
+        1,
+        24,
+        20015,
+        145551
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 12,
+      "quickUs": 415535,
+      "quickLeases": [
+        6,
+        336844,
+        24684,
+        346401
+      ],
+      "deepUs": 213187,
+      "deepLeases": [
+        2,
+        28,
+        19816,
+        184435
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 12,
+      "scanUs": 122424,
+      "scanLeases": [
+        2,
+        85,
+        5133,
+        86308
+      ],
+      "commitUs": 151241,
+      "commitLeases": [
+        1,
+        17,
+        1515,
+        148081
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 13,
+      "quickUs": 459812,
+      "quickLeases": [
+        3,
+        62387,
+        10353,
+        132149
+      ],
+      "deepUs": 179302,
+      "deepLeases": [
+        1,
+        229,
+        28312,
+        54380
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 13,
+      "quickUs": 435374,
+      "quickLeases": [
+        4,
+        50165,
+        21143,
+        114094
+      ],
+      "deepUs": 95849,
+      "deepLeases": [
+        1,
+        169,
+        6298,
+        34965
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 13,
+      "quickUs": 424776,
+      "quickLeases": [
+        5,
+        62503,
+        33038,
+        102256
+      ],
+      "deepUs": 116491,
+      "deepLeases": [
+        2,
+        7874,
+        16447,
+        125097
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 13,
+      "quickUs": 658790,
+      "quickLeases": [
+        3,
+        28367,
+        23109,
+        353981
+      ],
+      "deepUs": 243952,
+      "deepLeases": [
+        1,
+        24,
+        48872,
+        132922
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 13,
+      "quickUs": 416979,
+      "quickLeases": [
+        6,
+        313751,
+        14825,
+        347774
+      ],
+      "deepUs": 200358,
+      "deepLeases": [
+        2,
+        7111,
+        2924,
+        215413
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 13,
+      "scanUs": 132203,
+      "scanLeases": [
+        2,
+        75,
+        5495,
+        101853
+      ],
+      "commitUs": 164360,
+      "commitLeases": [
+        1,
+        5,
+        2302,
+        160236
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 14,
+      "quickUs": 470461,
+      "quickLeases": [
+        3,
+        51595,
+        25600,
+        113049
+      ],
+      "deepUs": 183499,
+      "deepLeases": [
+        1,
+        257,
+        11983,
+        78261
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 14,
+      "quickUs": 403220,
+      "quickLeases": [
+        4,
+        39909,
+        27175,
+        79162
+      ],
+      "deepUs": 104553,
+      "deepLeases": [
+        1,
+        157,
+        7571,
+        40100
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 14,
+      "quickUs": 412612,
+      "quickLeases": [
+        4,
+        58363,
+        9747,
+        110633
+      ],
+      "deepUs": 128168,
+      "deepLeases": [
+        2,
+        9032,
+        3926,
+        139485
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 14,
+      "quickUs": 643041,
+      "quickLeases": [
+        3,
+        32140,
+        14302,
+        337815
+      ],
+      "deepUs": 211852,
+      "deepLeases": [
+        1,
+        16,
+        18337,
+        133920
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 14,
+      "quickUs": 417945,
+      "quickLeases": [
+        6,
+        330263,
+        9542,
+        337088
+      ],
+      "deepUs": 199338,
+      "deepLeases": [
+        2,
+        1071,
+        7697,
+        189456
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 14,
+      "scanUs": 130077,
+      "scanLeases": [
+        2,
+        51,
+        5665,
+        96437
+      ],
+      "commitUs": 149027,
+      "commitLeases": [
+        1,
+        7,
+        1205,
+        146497
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 15,
+      "quickUs": 465202,
+      "quickLeases": [
+        3,
+        76004,
+        16742,
+        120653
+      ],
+      "deepUs": 142438,
+      "deepLeases": [
+        1,
+        249,
+        8874,
+        52173
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 15,
+      "quickUs": 449861,
+      "quickLeases": [
+        4,
+        43143,
+        21561,
+        94296
+      ],
+      "deepUs": 121020,
+      "deepLeases": [
+        1,
+        239,
+        21267,
+        47795
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 15,
+      "quickUs": 393307,
+      "quickLeases": [
+        4,
+        46534,
+        14412,
+        126245
+      ],
+      "deepUs": 94541,
+      "deepLeases": [
+        2,
+        8017,
+        13934,
+        95456
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 15,
+      "quickUs": 640448,
+      "quickLeases": [
+        4,
+        61404,
+        18432,
+        346649
+      ],
+      "deepUs": 232923,
+      "deepLeases": [
+        1,
+        13,
+        18907,
+        146106
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 15,
+      "quickUs": 432102,
+      "quickLeases": [
+        6,
+        328372,
+        27912,
+        350124
+      ],
+      "deepUs": 201242,
+      "deepLeases": [
+        2,
+        36,
+        9221,
+        201765
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 15,
+      "scanUs": 128269,
+      "scanLeases": [
+        2,
+        76,
+        6489,
+        93612
+      ],
+      "commitUs": 150212,
+      "commitLeases": [
+        1,
+        5,
+        1209,
+        147708
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 16,
+      "quickUs": 468479,
+      "quickLeases": [
+        3,
+        62613,
+        17568,
+        111340
+      ],
+      "deepUs": 193096,
+      "deepLeases": [
+        1,
+        235,
+        63245,
+        42597
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 16,
+      "quickUs": 437421,
+      "quickLeases": [
+        4,
+        56539,
+        19961,
+        120816
+      ],
+      "deepUs": 104109,
+      "deepLeases": [
+        1,
+        249,
+        19320,
+        33731
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 16,
+      "quickUs": 425274,
+      "quickLeases": [
+        4,
+        106158,
+        17847,
+        125894
+      ],
+      "deepUs": 102092,
+      "deepLeases": [
+        2,
+        201,
+        8199,
+        101907
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 16,
+      "quickUs": 638268,
+      "quickLeases": [
+        3,
+        31044,
+        15207,
+        337298
+      ],
+      "deepUs": 218686,
+      "deepLeases": [
+        1,
+        14,
+        17072,
+        135752
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 16,
+      "quickUs": 449771,
+      "quickLeases": [
+        6,
+        384195,
+        25527,
+        391973
+      ],
+      "deepUs": 201072,
+      "deepLeases": [
+        2,
+        1025,
+        9358,
+        201269
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 16,
+      "scanUs": 135577,
+      "scanLeases": [
+        2,
+        66,
+        5980,
+        96667
+      ],
+      "commitUs": 144208,
+      "commitLeases": [
+        1,
+        13,
+        1418,
+        139825
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 17,
+      "quickUs": 449425,
+      "quickLeases": [
+        3,
+        80825,
+        21434,
+        123064
+      ],
+      "deepUs": 163405,
+      "deepLeases": [
+        1,
+        265,
+        23740,
+        56453
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 17,
+      "quickUs": 463201,
+      "quickLeases": [
+        3,
+        37392,
+        12942,
+        101102
+      ],
+      "deepUs": 125672,
+      "deepLeases": [
+        1,
+        221,
+        18543,
+        49378
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 17,
+      "quickUs": 413874,
+      "quickLeases": [
+        5,
+        83869,
+        29276,
+        89717
+      ],
+      "deepUs": 109599,
+      "deepLeases": [
+        2,
+        8694,
+        3195,
+        131455
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 17,
+      "quickUs": 610662,
+      "quickLeases": [
+        4,
+        37843,
+        25700,
+        296443
+      ],
+      "deepUs": 229786,
+      "deepLeases": [
+        1,
+        28,
+        20782,
+        148597
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 17,
+      "quickUs": 425412,
+      "quickLeases": [
+        6,
+        370549,
+        25104,
+        351900
+      ],
+      "deepUs": 221661,
+      "deepLeases": [
+        2,
+        7041,
+        3306,
+        240412
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 17,
+      "scanUs": 106074,
+      "scanLeases": [
+        2,
+        41,
+        3450,
+        67642
+      ],
+      "commitUs": 169037,
+      "commitLeases": [
+        1,
+        11,
+        1162,
+        165831
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 18,
+      "quickUs": 453247,
+      "quickLeases": [
+        3,
+        60847,
+        12783,
+        98615
+      ],
+      "deepUs": 164883,
+      "deepLeases": [
+        1,
+        206,
+        25069,
+        43116
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 18,
+      "quickUs": 431080,
+      "quickLeases": [
+        3,
+        28195,
+        11524,
+        96783
+      ],
+      "deepUs": 108395,
+      "deepLeases": [
+        1,
+        205,
+        18158,
+        38202
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 18,
+      "quickUs": 435196,
+      "quickLeases": [
+        5,
+        114145,
+        24387,
+        124083
+      ],
+      "deepUs": 126824,
+      "deepLeases": [
+        2,
+        181,
+        46814,
+        85564
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 18,
+      "quickUs": 625389,
+      "quickLeases": [
+        3,
+        18625,
+        13369,
+        313043
+      ],
+      "deepUs": 177439,
+      "deepLeases": [
+        1,
+        20,
+        7097,
+        124957
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 18,
+      "quickUs": 398484,
+      "quickLeases": [
+        6,
+        467843,
+        14655,
+        326866
+      ],
+      "deepUs": 205918,
+      "deepLeases": [
+        2,
+        6590,
+        9558,
+        206909
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 18,
+      "scanUs": 134057,
+      "scanLeases": [
+        2,
+        62,
+        16486,
+        92408
+      ],
+      "commitUs": 159127,
+      "commitLeases": [
+        1,
+        5,
+        1066,
+        155982
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 19,
+      "quickUs": 468201,
+      "quickLeases": [
+        3,
+        48158,
+        17527,
+        128289
+      ],
+      "deepUs": 110802,
+      "deepLeases": [
+        1,
+        178,
+        7700,
+        48778
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 19,
+      "quickUs": 442905,
+      "quickLeases": [
+        4,
+        66192,
+        20960,
+        117823
+      ],
+      "deepUs": 130813,
+      "deepLeases": [
+        1,
+        222,
+        26001,
+        31811
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 19,
+      "quickUs": 418357,
+      "quickLeases": [
+        5,
+        65122,
+        24269,
+        114607
+      ],
+      "deepUs": 90873,
+      "deepLeases": [
+        2,
+        7887,
+        5214,
+        110939
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 19,
+      "quickUs": 657798,
+      "quickLeases": [
+        3,
+        30203,
+        12818,
+        338373
+      ],
+      "deepUs": 233998,
+      "deepLeases": [
+        1,
+        16,
+        21775,
+        134328
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 19,
+      "quickUs": 423953,
+      "quickLeases": [
+        6,
+        369757,
+        22692,
+        352694
+      ],
+      "deepUs": 217577,
+      "deepLeases": [
+        2,
+        6794,
+        15877,
+        225267
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 19,
+      "scanUs": 151039,
+      "scanLeases": [
+        3,
+        15003,
+        14188,
+        92261
+      ],
+      "commitUs": 143271,
+      "commitLeases": [
+        1,
+        4,
+        981,
+        139303
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 20,
+      "quickUs": 470265,
+      "quickLeases": [
+        3,
+        50835,
+        16837,
+        110785
+      ],
+      "deepUs": 163374,
+      "deepLeases": [
+        1,
+        218,
+        11870,
+        65203
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 20,
+      "quickUs": 469052,
+      "quickLeases": [
+        3,
+        30109,
+        13074,
+        117305
+      ],
+      "deepUs": 137687,
+      "deepLeases": [
+        1,
+        235,
+        22845,
+        38068
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 20,
+      "quickUs": 414603,
+      "quickLeases": [
+        5,
+        74286,
+        28257,
+        80146
+      ],
+      "deepUs": 107249,
+      "deepLeases": [
+        2,
+        1443,
+        13701,
+        97250
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 20,
+      "quickUs": 677100,
+      "quickLeases": [
+        3,
+        24197,
+        16829,
+        341915
+      ],
+      "deepUs": 233832,
+      "deepLeases": [
+        1,
+        26,
+        8427,
+        155301
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 20,
+      "quickUs": 418476,
+      "quickLeases": [
+        6,
+        290053,
+        19800,
+        339081
+      ],
+      "deepUs": 223527,
+      "deepLeases": [
+        2,
+        32,
+        45252,
+        186481
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 20,
+      "scanUs": 99388,
+      "scanLeases": [
+        2,
+        42,
+        14201,
+        55521
+      ],
+      "commitUs": 150509,
+      "commitLeases": [
+        1,
+        21,
+        1220,
+        148080
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 21,
+      "quickUs": 447856,
+      "quickLeases": [
+        3,
+        52559,
+        17754,
+        118554
+      ],
+      "deepUs": 129289,
+      "deepLeases": [
+        1,
+        183,
+        9424,
+        50119
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 21,
+      "quickUs": 432518,
+      "quickLeases": [
+        3,
+        29132,
+        16229,
+        109659
+      ],
+      "deepUs": 129122,
+      "deepLeases": [
+        1,
+        260,
+        20436,
+        40372
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 21,
+      "quickUs": 396396,
+      "quickLeases": [
+        4,
+        34794,
+        20220,
+        102184
+      ],
+      "deepUs": 91612,
+      "deepLeases": [
+        2,
+        217,
+        9870,
+        82993
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 21,
+      "quickUs": 661693,
+      "quickLeases": [
+        3,
+        17866,
+        9885,
+        334471
+      ],
+      "deepUs": 230532,
+      "deepLeases": [
+        1,
+        16,
+        19381,
+        139871
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 21,
+      "quickUs": 426899,
+      "quickLeases": [
+        6,
+        393307,
+        26489,
+        331369
+      ],
+      "deepUs": 205665,
+      "deepLeases": [
+        2,
+        6809,
+        5549,
+        234789
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 21,
+      "scanUs": 135495,
+      "scanLeases": [
+        2,
+        76,
+        5318,
+        94911
+      ],
+      "commitUs": 164819,
+      "commitLeases": [
+        1,
+        6,
+        2890,
+        158951
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 22,
+      "quickUs": 456830,
+      "quickLeases": [
+        3,
+        55089,
+        26636,
+        106656
+      ],
+      "deepUs": 165256,
+      "deepLeases": [
+        1,
+        234,
+        11811,
+        69302
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 22,
+      "quickUs": 453175,
+      "quickLeases": [
+        4,
+        58709,
+        20342,
+        114018
+      ],
+      "deepUs": 121277,
+      "deepLeases": [
+        1,
+        208,
+        8854,
+        47088
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 22,
+      "quickUs": 419773,
+      "quickLeases": [
+        3,
+        16305,
+        20309,
+        49386
+      ],
+      "deepUs": 110008,
+      "deepLeases": [
+        2,
+        182,
+        8785,
+        96620
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 22,
+      "quickUs": 647467,
+      "quickLeases": [
+        4,
+        47461,
+        24294,
+        319129
+      ],
+      "deepUs": 219974,
+      "deepLeases": [
+        1,
+        15,
+        19002,
+        132850
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 22,
+      "quickUs": 452502,
+      "quickLeases": [
+        6,
+        345082,
+        35048,
+        340764
+      ],
+      "deepUs": 211919,
+      "deepLeases": [
+        2,
+        45,
+        8631,
+        212410
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 22,
+      "scanUs": 122183,
+      "scanLeases": [
+        2,
+        150,
+        19916,
+        66473
+      ],
+      "commitUs": 178812,
+      "commitLeases": [
+        1,
+        6,
+        1304,
+        176200
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 23,
+      "quickUs": 426230,
+      "quickLeases": [
+        3,
+        74338,
+        11100,
+        121806
+      ],
+      "deepUs": 136166,
+      "deepLeases": [
+        1,
+        164,
+        7059,
+        70632
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 23,
+      "quickUs": 425314,
+      "quickLeases": [
+        4,
+        46573,
+        9057,
+        111543
+      ],
+      "deepUs": 154193,
+      "deepLeases": [
+        1,
+        160,
+        53861,
+        57093
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 23,
+      "quickUs": 377599,
+      "quickLeases": [
+        5,
+        38013,
+        15975,
+        64893
+      ],
+      "deepUs": 104842,
+      "deepLeases": [
+        2,
+        168,
+        8039,
+        99126
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 23,
+      "quickUs": 614124,
+      "quickLeases": [
+        4,
+        37903,
+        19490,
+        302893
+      ],
+      "deepUs": 232305,
+      "deepLeases": [
+        1,
+        27,
+        17974,
+        138888
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 23,
+      "quickUs": 410070,
+      "quickLeases": [
+        5,
+        296705,
+        22391,
+        68969
+      ],
+      "deepUs": 211248,
+      "deepLeases": [
+        2,
+        25,
+        8019,
+        196246
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 23,
+      "scanUs": 152879,
+      "scanLeases": [
+        2,
+        39,
+        17270,
+        96521
+      ],
+      "commitUs": 134529,
+      "commitLeases": [
+        1,
+        4,
+        867,
+        132686
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 24,
+      "quickUs": 450143,
+      "quickLeases": [
+        3,
+        43318,
+        12126,
+        90367
+      ],
+      "deepUs": 125999,
+      "deepLeases": [
+        1,
+        192,
+        9854,
+        35268
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 24,
+      "quickUs": 393355,
+      "quickLeases": [
+        4,
+        36219,
+        17051,
+        69063
+      ],
+      "deepUs": 85472,
+      "deepLeases": [
+        1,
+        158,
+        6302,
+        31874
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 24,
+      "quickUs": 406039,
+      "quickLeases": [
+        5,
+        41722,
+        22409,
+        127792
+      ],
+      "deepUs": 101002,
+      "deepLeases": [
+        1,
+        196,
+        7532,
+        35036
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 24,
+      "quickUs": 626089,
+      "quickLeases": [
+        3,
+        26786,
+        11071,
+        309182
+      ],
+      "deepUs": 211353,
+      "deepLeases": [
+        1,
+        16,
+        20225,
+        128025
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 24,
+      "quickUs": 424314,
+      "quickLeases": [
+        6,
+        386317,
+        20047,
+        346799
+      ],
+      "deepUs": 209754,
+      "deepLeases": [
+        2,
+        6500,
+        2838,
+        229084
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 24,
+      "scanUs": 120783,
+      "scanLeases": [
+        2,
+        73,
+        4750,
+        85691
+      ],
+      "commitUs": 166645,
+      "commitLeases": [
+        1,
+        6,
+        1972,
+        162857
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 25,
+      "quickUs": 490822,
+      "quickLeases": [
+        3,
+        66174,
+        26944,
+        121207
+      ],
+      "deepUs": 173960,
+      "deepLeases": [
+        1,
+        212,
+        9202,
+        75661
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 25,
+      "quickUs": 442250,
+      "quickLeases": [
+        3,
+        29113,
+        11970,
+        94859
+      ],
+      "deepUs": 132387,
+      "deepLeases": [
+        1,
+        237,
+        19690,
+        39807
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 25,
+      "quickUs": 421648,
+      "quickLeases": [
+        4,
+        37882,
+        18924,
+        77393
+      ],
+      "deepUs": 109936,
+      "deepLeases": [
+        2,
+        1768,
+        11003,
+        99410
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 25,
+      "quickUs": 661222,
+      "quickLeases": [
+        2,
+        9641,
+        11280,
+        313663
+      ],
+      "deepUs": 244062,
+      "deepLeases": [
+        1,
+        15,
+        18104,
+        162018
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 25,
+      "quickUs": 440606,
+      "quickLeases": [
+        5,
+        312881,
+        41999,
+        87274
+      ],
+      "deepUs": 246727,
+      "deepLeases": [
+        2,
+        42822,
+        5484,
+        237635
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 25,
+      "scanUs": 152316,
+      "scanLeases": [
+        2,
+        73,
+        5455,
+        111644
+      ],
+      "commitUs": 161998,
+      "commitLeases": [
+        1,
+        8,
+        10492,
+        150236
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 26,
+      "quickUs": 466708,
+      "quickLeases": [
+        3,
+        53022,
+        26875,
+        109579
+      ],
+      "deepUs": 146968,
+      "deepLeases": [
+        1,
+        219,
+        18789,
+        47447
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 26,
+      "quickUs": 437847,
+      "quickLeases": [
+        4,
+        40091,
+        18095,
+        92227
+      ],
+      "deepUs": 124756,
+      "deepLeases": [
+        1,
+        259,
+        24171,
+        42449
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 26,
+      "quickUs": 417061,
+      "quickLeases": [
+        4,
+        28930,
+        14450,
+        143094
+      ],
+      "deepUs": 92733,
+      "deepLeases": [
+        1,
+        153,
+        6215,
+        33343
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 26,
+      "quickUs": 628397,
+      "quickLeases": [
+        4,
+        45351,
+        20615,
+        310651
+      ],
+      "deepUs": 210756,
+      "deepLeases": [
+        1,
+        11,
+        5964,
+        127215
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 26,
+      "quickUs": 422681,
+      "quickLeases": [
+        6,
+        440663,
+        32979,
+        353452
+      ],
+      "deepUs": 206143,
+      "deepLeases": [
+        2,
+        27475,
+        17593,
+        208297
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 26,
+      "scanUs": 119863,
+      "scanLeases": [
+        2,
+        74,
+        15237,
+        72146
+      ],
+      "commitUs": 143933,
+      "commitLeases": [
+        1,
+        7,
+        1544,
+        141112
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 27,
+      "quickUs": 428584,
+      "quickLeases": [
+        3,
+        63857,
+        14127,
+        107213
+      ],
+      "deepUs": 97928,
+      "deepLeases": [
+        1,
+        169,
+        7447,
+        38696
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 27,
+      "quickUs": 462444,
+      "quickLeases": [
+        3,
+        21734,
+        22662,
+        109398
+      ],
+      "deepUs": 143961,
+      "deepLeases": [
+        1,
+        221,
+        20393,
+        60974
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 27,
+      "quickUs": 419526,
+      "quickLeases": [
+        5,
+        46716,
+        24702,
+        97062
+      ],
+      "deepUs": 111516,
+      "deepLeases": [
+        2,
+        198,
+        10261,
+        104384
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 27,
+      "quickUs": 623670,
+      "quickLeases": [
+        3,
+        21445,
+        11656,
+        312635
+      ],
+      "deepUs": 220496,
+      "deepLeases": [
+        1,
+        18,
+        6961,
+        141644
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 27,
+      "quickUs": 400861,
+      "quickLeases": [
+        6,
+        504371,
+        25601,
+        340520
+      ],
+      "deepUs": 175201,
+      "deepLeases": [
+        2,
+        6518,
+        14081,
+        181662
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 27,
+      "scanUs": 122150,
+      "scanLeases": [
+        2,
+        45,
+        4362,
+        87437
+      ],
+      "commitUs": 170018,
+      "commitLeases": [
+        1,
+        5,
+        8817,
+        159737
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 28,
+      "quickUs": 446311,
+      "quickLeases": [
+        3,
+        63237,
+        11705,
+        126026
+      ],
+      "deepUs": 154648,
+      "deepLeases": [
+        1,
+        163,
+        42602,
+        45398
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 28,
+      "quickUs": 446028,
+      "quickLeases": [
+        3,
+        25043,
+        14452,
+        105266
+      ],
+      "deepUs": 130640,
+      "deepLeases": [
+        1,
+        253,
+        9582,
+        61032
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 28,
+      "quickUs": 419535,
+      "quickLeases": [
+        5,
+        119980,
+        22811,
+        111097
+      ],
+      "deepUs": 123599,
+      "deepLeases": [
+        2,
+        7485,
+        3258,
+        136229
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 28,
+      "quickUs": 605744,
+      "quickLeases": [
+        3,
+        30927,
+        10116,
+        316907
+      ],
+      "deepUs": 237241,
+      "deepLeases": [
+        1,
+        15,
+        20662,
+        144018
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 28,
+      "quickUs": 432821,
+      "quickLeases": [
+        6,
+        345239,
+        25041,
+        344325
+      ],
+      "deepUs": 199922,
+      "deepLeases": [
+        2,
+        6469,
+        2654,
+        213783
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 28,
+      "scanUs": 132373,
+      "scanLeases": [
+        2,
+        55,
+        6217,
+        96502
+      ],
+      "commitUs": 177064,
+      "commitLeases": [
+        1,
+        5,
+        3028,
+        172623
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 29,
+      "quickUs": 457238,
+      "quickLeases": [
+        3,
+        102551,
+        22401,
+        87957
+      ],
+      "deepUs": 140016,
+      "deepLeases": [
+        1,
+        223,
+        10272,
+        62923
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 29,
+      "quickUs": 438649,
+      "quickLeases": [
+        3,
+        31116,
+        16096,
+        106618
+      ],
+      "deepUs": 142347,
+      "deepLeases": [
+        1,
+        210,
+        26862,
+        38340
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 29,
+      "quickUs": 398299,
+      "quickLeases": [
+        3,
+        27753,
+        12228,
+        70449
+      ],
+      "deepUs": 111317,
+      "deepLeases": [
+        2,
+        210,
+        7690,
+        85136
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 29,
+      "quickUs": 679912,
+      "quickLeases": [
+        2,
+        6339,
+        14245,
+        323585
+      ],
+      "deepUs": 207811,
+      "deepLeases": [
+        1,
+        17,
+        20318,
+        132606
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 29,
+      "quickUs": 432899,
+      "quickLeases": [
+        6,
+        358700,
+        39231,
+        330596
+      ],
+      "deepUs": 208726,
+      "deepLeases": [
+        2,
+        27492,
+        3743,
+        223569
+      ]
+    },
+    {
+      "size": 500,
+      "query": "operations",
+      "sample": 29,
+      "scanUs": 156555,
+      "scanLeases": [
+        2,
+        41,
+        7926,
+        116114
+      ],
+      "commitUs": 154865,
+      "commitLeases": [
+        1,
+        6,
+        1311,
+        152370
+      ]
+    }
+  ],
+  "warehouse": [
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 0,
+      "warehouseUs": 330840,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        524,
+        3576,
+        47452
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 0,
+      "warehouseUs": 364658,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        2208,
+        11288,
+        57117
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 0,
+      "warehouseUs": 347496,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        454,
+        5019,
+        61989
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 0,
+      "warehouseUs": 440635,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        434,
+        7587,
+        146855
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 0,
+      "warehouseUs": 439709,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        300,
+        4754,
+        136777
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 1,
+      "warehouseUs": 328965,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        471,
+        3296,
+        47118
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 1,
+      "warehouseUs": 375388,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        337,
+        4875,
+        75756
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 1,
+      "warehouseUs": 374849,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        521,
+        5946,
+        79840
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 1,
+      "warehouseUs": 437988,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        289,
+        4567,
+        150432
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 1,
+      "warehouseUs": 423174,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        224,
+        3756,
+        128817
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 2,
+      "warehouseUs": 355720,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        320,
+        4575,
+        57572
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 2,
+      "warehouseUs": 360498,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        327,
+        8128,
+        56467
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 2,
+      "warehouseUs": 391928,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        319,
+        4930,
+        83527
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 2,
+      "warehouseUs": 447163,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        631,
+        5307,
+        143134
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 2,
+      "warehouseUs": 458547,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        187,
+        4676,
+        137873
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 3,
+      "warehouseUs": 373375,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        469,
+        5627,
+        62623
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 3,
+      "warehouseUs": 392944,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        214,
+        4913,
+        68732
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 3,
+      "warehouseUs": 381274,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        238,
+        3617,
+        79671
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 3,
+      "warehouseUs": 440102,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        271,
+        4630,
+        143640
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 3,
+      "warehouseUs": 415975,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        361,
+        8656,
+        130552
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 4,
+      "warehouseUs": 350061,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        267,
+        3502,
+        52682
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 4,
+      "warehouseUs": 355124,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        274,
+        3850,
+        64197
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 4,
+      "warehouseUs": 377430,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        681,
+        3829,
+        71577
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 4,
+      "warehouseUs": 454685,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        339,
+        9616,
+        157007
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 4,
+      "warehouseUs": 414950,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        305,
+        3778,
+        133144
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 5,
+      "warehouseUs": 361652,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        309,
+        5372,
+        50634
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 5,
+      "warehouseUs": 332837,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        240,
+        3425,
+        41398
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 5,
+      "warehouseUs": 330602,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        184,
+        2245,
+        42549
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 5,
+      "warehouseUs": 423208,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        469,
+        2834,
+        129090
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 5,
+      "warehouseUs": 423805,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        256,
+        2943,
+        126407
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 6,
+      "warehouseUs": 345694,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        218,
+        3409,
+        52761
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 6,
+      "warehouseUs": 338237,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        373,
+        3974,
+        49884
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 6,
+      "warehouseUs": 347260,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        1123,
+        3139,
+        48718
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 6,
+      "warehouseUs": 395416,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        207,
+        1930,
+        115824
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 6,
+      "warehouseUs": 405707,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        241,
+        3986,
+        112353
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 7,
+      "warehouseUs": 340523,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        321,
+        3160,
+        39872
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 7,
+      "warehouseUs": 322479,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        308,
+        2581,
+        31769
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 7,
+      "warehouseUs": 340022,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        298,
+        2531,
+        46248
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 7,
+      "warehouseUs": 424661,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        209,
+        3078,
+        130841
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 7,
+      "warehouseUs": 421720,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        287,
+        2947,
+        128502
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 8,
+      "warehouseUs": 313204,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        165,
+        2128,
+        32673
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 8,
+      "warehouseUs": 333020,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        227,
+        2399,
+        49307
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 8,
+      "warehouseUs": 342346,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        211,
+        2301,
+        47692
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 8,
+      "warehouseUs": 423304,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        215,
+        3516,
+        123454
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 8,
+      "warehouseUs": 438638,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        207,
+        3461,
+        139149
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 9,
+      "warehouseUs": 351480,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        165,
+        2249,
+        42693
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 9,
+      "warehouseUs": 334964,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        167,
+        2554,
+        51752
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 9,
+      "warehouseUs": 343291,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        186,
+        2604,
+        51518
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 9,
+      "warehouseUs": 416848,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        256,
+        3055,
+        121323
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 9,
+      "warehouseUs": 400116,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        232,
+        2843,
+        120374
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 10,
+      "warehouseUs": 332746,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        219,
+        3076,
+        47385
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 10,
+      "warehouseUs": 352487,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        212,
+        2791,
+        62203
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 10,
+      "warehouseUs": 333345,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        222,
+        3265,
+        49849
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 10,
+      "warehouseUs": 396912,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        182,
+        2673,
+        116762
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 10,
+      "warehouseUs": 405974,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        294,
+        3712,
+        111978
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 11,
+      "warehouseUs": 338259,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        179,
+        2199,
+        39929
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 11,
+      "warehouseUs": 360490,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        349,
+        3787,
+        60766
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 11,
+      "warehouseUs": 375315,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        319,
+        3942,
+        80934
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 11,
+      "warehouseUs": 383800,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        103,
+        2179,
+        105090
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 11,
+      "warehouseUs": 398963,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        150,
+        4347,
+        115753
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 12,
+      "warehouseUs": 345846,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        202,
+        2899,
+        41273
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 12,
+      "warehouseUs": 333247,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        185,
+        2311,
+        48116
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 12,
+      "warehouseUs": 335240,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        163,
+        2297,
+        53793
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 12,
+      "warehouseUs": 417475,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        195,
+        2839,
+        137216
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 12,
+      "warehouseUs": 407421,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        163,
+        2627,
+        111083
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 13,
+      "warehouseUs": 350018,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        292,
+        3691,
+        46956
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 13,
+      "warehouseUs": 355601,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        230,
+        4233,
+        62718
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 13,
+      "warehouseUs": 359589,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        800,
+        3969,
+        65195
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 13,
+      "warehouseUs": 468437,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        449,
+        5020,
+        149888
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 13,
+      "warehouseUs": 396306,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        304,
+        3878,
+        119991
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 14,
+      "warehouseUs": 348674,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        349,
+        9004,
+        60247
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 14,
+      "warehouseUs": 389277,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        354,
+        5681,
+        81878
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 14,
+      "warehouseUs": 366882,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        279,
+        3579,
+        68557
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 14,
+      "warehouseUs": 439611,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        205,
+        3562,
+        145229
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 14,
+      "warehouseUs": 397192,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        206,
+        2860,
+        113600
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 15,
+      "warehouseUs": 365355,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        384,
+        8449,
+        54713
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 15,
+      "warehouseUs": 362111,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        234,
+        3508,
+        63615
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 15,
+      "warehouseUs": 353102,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        341,
+        7709,
+        55082
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 15,
+      "warehouseUs": 427231,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        212,
+        2830,
+        125830
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 15,
+      "warehouseUs": 421943,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        255,
+        4991,
+        126029
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 16,
+      "warehouseUs": 346356,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        258,
+        4249,
+        50125
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 16,
+      "warehouseUs": 358312,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        174,
+        4009,
+        62200
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 16,
+      "warehouseUs": 388586,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        230,
+        4148,
+        71735
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 16,
+      "warehouseUs": 439048,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        280,
+        4138,
+        138831
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 16,
+      "warehouseUs": 438198,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        377,
+        5920,
+        131934
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 17,
+      "warehouseUs": 332337,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        320,
+        5552,
+        47198
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 17,
+      "warehouseUs": 370971,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        250,
+        4074,
+        78056
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 17,
+      "warehouseUs": 363311,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        198,
+        3880,
+        60727
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 17,
+      "warehouseUs": 438071,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        430,
+        7688,
+        144226
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 17,
+      "warehouseUs": 423762,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        577,
+        4646,
+        125729
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 18,
+      "warehouseUs": 314870,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        170,
+        2420,
+        38008
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 18,
+      "warehouseUs": 356877,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        338,
+        5483,
+        60912
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 18,
+      "warehouseUs": 392767,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        288,
+        4975,
+        96015
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 18,
+      "warehouseUs": 419076,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        323,
+        6264,
+        143257
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 18,
+      "warehouseUs": 441167,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        386,
+        8377,
+        137275
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 19,
+      "warehouseUs": 337388,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        729,
+        3436,
+        47846
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 19,
+      "warehouseUs": 356434,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        327,
+        4665,
+        63560
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 19,
+      "warehouseUs": 356105,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        313,
+        5425,
+        57725
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 19,
+      "warehouseUs": 440604,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        387,
+        4651,
+        143544
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 19,
+      "warehouseUs": 414214,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        328,
+        5128,
+        128285
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 20,
+      "warehouseUs": 362318,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        291,
+        4826,
+        52766
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 20,
+      "warehouseUs": 377904,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        254,
+        4783,
+        73371
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 20,
+      "warehouseUs": 388399,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        256,
+        3686,
+        91024
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 20,
+      "warehouseUs": 454239,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        386,
+        4392,
+        145102
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 20,
+      "warehouseUs": 425286,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        787,
+        4621,
+        127629
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 21,
+      "warehouseUs": 357465,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        305,
+        8594,
+        54813
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 21,
+      "warehouseUs": 372478,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        341,
+        5757,
+        74120
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 21,
+      "warehouseUs": 360570,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        288,
+        4269,
+        65392
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 21,
+      "warehouseUs": 444434,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        404,
+        9345,
+        137513
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 21,
+      "warehouseUs": 441325,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        546,
+        5405,
+        137339
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 22,
+      "warehouseUs": 370045,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        264,
+        5699,
+        49757
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 22,
+      "warehouseUs": 384528,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        288,
+        5353,
+        77504
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 22,
+      "warehouseUs": 407030,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        298,
+        7430,
+        89490
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 22,
+      "warehouseUs": 439108,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        367,
+        5038,
+        146858
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 22,
+      "warehouseUs": 396125,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        653,
+        3401,
+        119256
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 23,
+      "warehouseUs": 324533,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        290,
+        2876,
+        31192
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 23,
+      "warehouseUs": 321767,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        203,
+        2179,
+        39000
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 23,
+      "warehouseUs": 339717,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        152,
+        2070,
+        43562
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 23,
+      "warehouseUs": 409987,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        185,
+        1938,
+        123752
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 23,
+      "warehouseUs": 405632,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        190,
+        2172,
+        121577
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 24,
+      "warehouseUs": 345197,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        178,
+        2210,
+        45432
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 24,
+      "warehouseUs": 334641,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        193,
+        4565,
+        47819
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 24,
+      "warehouseUs": 324717,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        106,
+        1287,
+        32561
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 24,
+      "warehouseUs": 427774,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        212,
+        3216,
+        121338
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 24,
+      "warehouseUs": 399593,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        157,
+        2679,
+        119006
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 25,
+      "warehouseUs": 324801,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        191,
+        2406,
+        49373
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 25,
+      "warehouseUs": 332436,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        230,
+        2959,
+        51338
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 25,
+      "warehouseUs": 343032,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        214,
+        2650,
+        53088
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 25,
+      "warehouseUs": 426936,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        201,
+        2360,
+        129801
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 25,
+      "warehouseUs": 397450,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        371,
+        3930,
+        113779
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 26,
+      "warehouseUs": 331750,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        303,
+        4568,
+        51905
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 26,
+      "warehouseUs": 380032,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        261,
+        3894,
+        70373
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 26,
+      "warehouseUs": 356485,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        373,
+        4354,
+        56796
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 26,
+      "warehouseUs": 435341,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        248,
+        3513,
+        152619
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 26,
+      "warehouseUs": 424948,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        256,
+        3136,
+        121582
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 27,
+      "warehouseUs": 348141,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        214,
+        3634,
+        44820
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 27,
+      "warehouseUs": 329783,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        274,
+        3057,
+        51717
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 27,
+      "warehouseUs": 348296,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        1394,
+        3812,
+        60178
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 27,
+      "warehouseUs": 442868,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        336,
+        5281,
+        136705
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 27,
+      "warehouseUs": 423584,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        236,
+        3620,
+        128359
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 28,
+      "warehouseUs": 365374,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        512,
+        8799,
+        52455
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 28,
+      "warehouseUs": 361111,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        189,
+        2590,
+        57226
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 28,
+      "warehouseUs": 356196,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        303,
+        3033,
+        62314
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 28,
+      "warehouseUs": 439911,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        263,
+        4703,
+        149641
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 28,
+      "warehouseUs": 424472,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        177,
+        3925,
+        128295
+      ]
+    },
+    {
+      "size": 500,
+      "query": "s",
+      "sample": 29,
+      "warehouseUs": 361655,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        330,
+        4285,
+        53808
+      ]
+    },
+    {
+      "size": 500,
+      "query": "z",
+      "sample": 29,
+      "warehouseUs": 357379,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        245,
+        3623,
+        63764
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sa",
+      "sample": 29,
+      "warehouseUs": 359215,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        464,
+        3348,
+        68627
+      ]
+    },
+    {
+      "size": 500,
+      "query": "xabun",
+      "sample": 29,
+      "warehouseUs": 421909,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        256,
+        2761,
+        134729
+      ]
+    },
+    {
+      "size": 500,
+      "query": "sabun",
+      "sample": 29,
+      "warehouseUs": 423974,
+      "profile": "balanced",
+      "warehouseLeases": [
+        1,
+        322,
+        3862,
+        124127
+      ]
+    }
+  ],
+  "integrity": [
+    {
+      "size": 500,
+      "frames": 11692,
+      "framesOver32ms": 21,
+      "peakRssBytes": 390262784
+    }
+  ]
+}

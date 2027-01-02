@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "schema": 96,
+  "stage": "complete",
+  "test": "integration_test/m574_expiry_web.dart",
+  "scope": [
+    "IndexedDB terisolasi",
+    "pencarian pengaturan dan scan",
+    "kebijakan visibilitas",
+    "valuasi dan ledger"
+  ]
+}

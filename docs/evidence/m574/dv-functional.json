@@ -1,0 +1,60 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 10395,
+  "candidateSha256": "9f114b4da55471d2dc5bb5b7f2d20c9c60cad7b30be4b6bdcf2dbdfc0ce403b0",
+  "priorApkSha256": "473ba15032daff289bb038e85d4e7104aeb3836e6c836c793472ca6147ebe0e3",
+  "facts": {
+    "schema": 96,
+    "ledgerRows": 3,
+    "summaryMicros": 68963,
+    "commitMicros": 236510,
+    "atomicRollback": true,
+    "idempotentReplay": true,
+    "legacyDatesPreserved": true,
+    "scaleSkus": 1000,
+    "scaleBatches": 3000,
+    "scaleListMicros": [
+      280417,
+      216682,
+      191409,
+      194476,
+      196892,
+      194413
+    ],
+    "scaleCommit30Micros": 938538,
+    "restore": true,
+    "ui": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "capturedFixtureScreens": {
+    "dv-list.png": {
+      "sha256": "b7f8cc654b996b7a37740e324e0d1d31b623afd233a543ae978a3f0282b3a33f",
+      "bytes": 55720
+    },
+    "dv-review.png": {
+      "sha256": "51addf815a7da977b4e4f942c4411bcd2dbfa05ab095e8f65976d8d50ba884d8",
+      "bytes": 55339
+    },
+    "dv-confirmation.png": {
+      "sha256": "f331dcd2dbdc8d7d30a764f613105e49c29f11a9281562ac4ffebad4aa933ef1",
+      "bytes": 48057
+    }
+  },
+  "endpoint": "192.168.0.113:5555",
+  "stayAwake": {
+    "initial": "0",
+    "initialState": "mWakefulness=Awake",
+    "temporaryChange": false,
+    "readback": "0"
+  },
+  "stayAwakePreviousRunRestored": "0",
+  "cctvForceStop": false
+}

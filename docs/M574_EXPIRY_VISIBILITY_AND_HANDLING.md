@@ -54,7 +54,7 @@ baris yang ditautkan.
 
 ## Matriks EXP
 
-| ID | Pemeriksaan | Status sebelum finalisasi |
+| ID | Pemeriksaan | Bukti |
 | --- | --- | --- |
 | EXP-01 | Bawaan empat preset, pengaturan Pemilik, konfigurasi berjalan | Bawaan dan perubahan host diuji. Bukti onboarding M5.8.2 dipakai untuk alur yang tidak berubah. |
 | EXP-02 | Pergantian ON/OFF, tampilan dan peran | Uji kebijakan dan regresi host. Bukti UI/perangkat dicatat terpisah. |
@@ -64,14 +64,66 @@ baris yang ditautkan.
 | EXP-06 | Waste individual dan kolektif, input invalid | Uji host mencakup sebagian/seluruh batch, beberapa batch per SKU, alasan kosong, duplikasi dan konfirmasi fisik. |
 | EXP-07 | Rollback, perubahan harga pool, replay | Uji kegagalan pada batch terakhir mengembalikan seluruh saldo. Retry dengan payload sama memakai ID awal. Payload berbeda ditolak. |
 | EXP-08 | Modal rata-rata, tidak diketahui, biaya nol dan ledger | Uji host menghitung stok dan nilai dengan oracle numerik. Penerimaan Backup Aman menguji kontrak audit keuangan. |
-| EXP-09 | Pencarian, pemindaian, FEFO, pembalikan dan retur | Regresi layanan yang terdampak dijalankan. Bukti beban fisik sebanding perlu verifikasi terpisah. |
+| EXP-09 | Pencarian, pemindaian, FEFO, pembalikan dan retur | Regresi fungsi dan pembanding profile 500 SKU pada ketiga perangkat. Scan dan commit layanan di bawah kenaikan 10% setelah koreksi jalur FIFO. |
 | EXP-10 | Penerimaan, opname, waste generik serta jalur supplier | Regresi host penerimaan, supplier/LAN, dan opname. Stok reservasi tetap mengikuti guard layanan dan basis data. |
-| EXP-11 | Jendela peringatan dan deduplikasi | Uji host memakai sink sintetis. Notifikasi sistem Android yang benar-benar muncul merupakan bukti terpisah. |
+| EXP-11 | Jendela peringatan dan deduplikasi | Uji sink sintetis memeriksa lima pilihan, izin dicabut/diberikan lagi, pemuatan ulang layanan, pergantian tanggal dan pembatalan terarah. Runtime mengikuti tengah malam toko dan jalur notifikasi Android yang sudah dipakai. |
 | EXP-12 | Pemilik, Gudang, Kasir, LAN dan biaya | Uji role dan panggilan service langsung. Jalur LAN berupa perluasan informasi izin penerimaan dengan validasi host. |
 | EXP-13 | V95→V96 dan Backup Aman/Restore Aman | Jalur pemulihan memakai fixture SQLCipher dan pemeriksaan integritas. Bukti perangkat dicatat per percobaan. |
 | EXP-14 | UI/UX dan tiga perangkat | Gerbang pada bagian berikut. |
 | EXP-15 | Beban besar, regresi dan batas operasi | Sampel host pada fixture 5.000 SKU/15.000 batch. Tidak ada ambang tambahan. |
 | EXP-16 | Integrasi dokumenter M5.18 dan batas milestone | Rencana dan spesifikasi mencatat pemisahan lot dan kebijakan. M5.18 belum dimulai. |
+
+## Pemeriksaan host dan Web
+
+- `flutter analyze --no-pub` bersih pada sumber aplikasi. Audit lokalisasi
+  memeriksa 4.066 pesan dwibahasa. Format dan `git diff --check` bersih.
+- Fixture host M5.7.4 dan uji widget menyelesaikan enam skenario. Uji
+  reservasi terpisah menyelesaikan skenario ketujuh dengan jurnal aktif.
+  Reservasi 3 dari 5 pcs membatalkan pratinjau lama. Pengeluaran 2 pcs
+  mencatat satu entri stok dengan kaki persediaan −Rp16.000 dan penyesuaian
+  +Rp16.000. Tidak ada transaksi penjualan, retur supplier atau mutasi kas.
+- Regresi host pada kandidat akhir menghasilkan 108 kelulusan dan satu
+  kegagalan di harness pemilih tanggal penerimaan. Harness disesuaikan
+  untuk menunggu pembacaan kalender toko. Keempat skenario suite widget
+  penerimaan lulus saat diulang, termasuk kasus sebelumnya. Koreksi
+  fixture FEFO membaca baris batch habis dari basis data untuk membuktikan
+  sisa nol, karena daftar batch aktif memuat sisa positif.
+- Build APK operasional release +99 lulus pada ABI ARM32/ARM64. Build Web dan
+  smoke Chromium/IndexedDB V96 lulus untuk pencarian pengaturan, visibilitas,
+  pemindaian kode, pengeluaran dan validasi ledger. Build Web memberi
+  peringatan aset Cupertino; fixture dan hasil build tetap selesai.
+- Sampel ringkasan dan halaman pertama Windows pada 5.000 SKU/15.000 batch
+  adalah 126,553–160,900 ms pada uji ulang. Indeks batch bertanggal
+  dipakai. Uji terpisah pada 500 SKU menggunakan fixture profile M5.8.4
+  dan membandingkan p95 terhadap sampel P8 +98. Batas penerimaan lama
+  khusus kampanye M5.8.4 tidak dibuka ulang.
+
+[Katalog lokal T1 dan SHA-256](evidence/m574/builds.json). Build release
+  berikutnya menimpa slot keluaran APK operasional diagnostik pertama.
+  Hash awal tercatat, salinan exact-binary belum ditemukan. APK operasional
+  akhir memiliki jalur khusus dan telah diverifikasi.
+
+## Kinerja pada beban 500 SKU
+
+Satu putaran koreksi ringan mempertahankan FIFO untuk SKU tanpa lot
+bertanggal. SKU dengan lot bertanggal tetap melalui FEFO dan pertahanan
+kelayakan walau pendataan dimatikan. Putaran pertama Realme mencatat commit
+397,772 ms (+13,14%). Putaran berikutnya memenuhi target 10% pada ketiga
+perangkat tanpa toleransi tambahan. Setiap kondisi memakai 30 sampel.
+
+| Perangkat | Scan p95 baseline → kandidat | Commit layanan p95 baseline → kandidat |
+| --- | ---: | ---: |
+| Poco F6 | 150,354 → 154,155 ms (+2,53%) | 167,842 → 180,298 ms (+7,42%) |
+| Realme C11 | 360,847 → 362,440 ms (+0,44%) | 351,586 → 370,062 ms (+5,26%) |
+| DV8910 | 273,755 → 289,420 ms (+5,72%) | 306,696 → 309,187 ms (+0,81%) |
+
+Quick Gudang, Quick Kasir dan Deep Kasir memenuhi batas profil 500 SKU
+untuk lima bentuk kueri yang diukur pada tiap perangkat. [Pembanding
+awal](evidence/m574/benchmark-500.json) · [pembanding akhir, penggunaan
+memori dan frame](evidence/m574/benchmark-final.json). Sampel mentah putaran
+akhir [Poco](evidence/m574/poco-profile-final.json),
+[Realme](evidence/m574/realme-profile-final.json) dan
+[DV8910](evidence/m574/dv-profile-final.json).
 
 ## Kepatuhan UI/UX
 
@@ -85,29 +137,38 @@ keberhasilan memakai snackbar.
 Matriks otomatis mencakup Emerald, Ocean Blue, Royal Indigo, Golden Honey,
 dan Plum, mode terang/gelap, ID/EN, skala teks 1,25, lebar 320 px, semantik
 label serta target sentuh. TalkBack fisik **DEFERRED** atas keputusan
-Pemilik yang berlaku. Bukti tampilan fisik diambil dari permukaan aplikasi
-fixture tanpa mengambil isi layar pribadi.
+Pemilik yang berlaku. Tangkapan layar daftar, tinjauan dan konfirmasi diambil
+dari permukaan fixture. PNG berada di `build/m574-evidence/android-final-ui`.
+SHA-256 dan panjang file dicatat bersama hasil tiap perangkat.
 
 ## Perangkat, keamanan dan rollout
 
 - **DV8910 / AX810 / DV8947-KIX, Android 11** — Wi-Fi Tenda
   `192.168.0.113:5555` terkonfirmasi. Fingerprint firmware cocok,
   `eth0` tanpa carrier, rute shell memakai `wlan0`, dan MAC tetangga host
-  cocok. Tidak ada tindakan force-stop CCTV atau perubahan perangkat.
-- **Realme C11** — serial terkonfirmasi, pengujian memakai paket integrasi.
+  cocok. Penampil CCTV tidak dihentikan. Satu percobaan saat perangkat
+  dreaming memakai stay-awake sementara 0 → 7 → 0. Pembacaan ulang nol.
+  Putaran profile akhir berjalan saat Awake dan nilai tetap nol.
+- **Realme C11** — fixture fungsional SQLCipher, Restore Aman, matriks UI
+  terpilih dan beban 1.000 SKU/3.000 batch lulus. UID dan sidik jari fixture
+  awal cocok. Paket operasional dan mandiri absen. P95 profile dicatat
+  terpisah.
 - **Poco F6** — percobaan awal menemukan proses mandiri aktif dan satu
   fingerprint basis data mandiri berubah selama pengukuran. APK/UID kedua
   paket terlindung tetap sama. Laporan tidak menyimpulkan penyebab perubahan
   basis data. Pemilik mengonfirmasi aplikasi sudah ditutup. Pada percobaan
   berikutnya kedua paket terlindung tidak aktif dan seluruh fingerprint
-  yang diukur cocok. Pengujian memakai paket integrasi.
+  yang diukur cocok. Pengujian fungsional, konfirmasi fisik melalui UI dan
+  benchmark 500 SKU lulus. Pengujian memakai paket integrasi.
 
 Percobaan pertama pada ketiga perangkat mencapai validasi Restore Aman.
 Validator menolak karena audit per produk untuk posting kolektif belum ada.
 Kandidat berikut menambahkan audit posting per produk dan pemeriksaan
 integritas korelasi header. Percobaan kedua pada Poco mencapai UI setelah
 Restore Aman, lalu harness berhenti karena pencari menu mencocokkan dua
-widget. Hasil per perangkat pada sumber terakhir dicatat setelah uji ulang.
+widget. Harness kemudian menunggu penyiapan layar pada perangkat lambat.
+Percobaan ID/EN dan lima palet dilakukan pada host. Bukti visual Android
+Poco dan Realme berasal dari layar senarai dan tinjauan Bahasa Indonesia.
 
 Tidak ada pemasangan `com.example.kasir_app.skybee` selama OPEN. Uji printer
 fisik, Google Drive, biometrik dan Restore Sederhana tidak diperlukan untuk

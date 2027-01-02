@@ -128,6 +128,27 @@ void main() {
       await configureExpiry(days: 7, reminders: true);
       await alerts.evaluate();
       expect(sink.shown.where((id) => id == expiryId).length, 2);
+      final resumed = AlertService(
+        db,
+        app.management.clock,
+        sink,
+        access: app.management,
+      );
+      await resumed.evaluate();
+      expect(sink.shown.where((id) => id == expiryId).length, 2);
+      sink.allowed = false;
+      sink.cancelled.clear();
+      await resumed.evaluate();
+      expect(sink.cancelled, containsAll([expiryId, lowId]));
+      expect(sink.shown.where((id) => id == expiryId).length, 2);
+      sink.allowed = true;
+      await resumed.evaluate();
+      expect(sink.shown.where((id) => id == expiryId).length, 3);
+      at = DateTime.utc(2027, 1, 8, 6);
+      sink.cancelled.clear();
+      await resumed.evaluate();
+      expect(sink.cancelled, contains(expiryId));
+      expect(sink.cancelled, isNot(contains(lowId)));
     },
   );
 

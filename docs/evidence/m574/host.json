@@ -1,0 +1,37 @@
+{
+  "targetedRun": {
+    "suite": [
+      "M5.7.4",
+      "M5 runtime",
+      "M5 checkout"
+    ],
+    "passed": 14,
+    "firstPageAndSummaryMicros": [
+      135698,
+      127451,
+      121923,
+      122226,
+      135121,
+      132091
+    ],
+    "sku": 5000,
+    "batches": 15000
+  },
+  "regressionRun": {
+    "passed": 51,
+    "skipped": 1,
+    "fixtureAssertionCorrectedAndRetested": true
+  },
+  "otherReceiptRun": {
+    "passed": 39,
+    "semanticsAssertionCorrectedAndRetested": true
+  },
+  "acceptanceRun": {
+    "passedBeforeFixtureCorrection": 108,
+    "failedBeforeFixtureCorrection": 1,
+    "receiptWidgetRerunPassed": 4,
+    "reminderPermissionRerunPassed": 1,
+    "sampledSku": 5000,
+    "sampledBatches": 15000
+  }
+}

@@ -4,7 +4,8 @@
 
 Baseline produksi 0.5.17+98/V95. Kandidat 0.5.17+99/V96 mencakup pengaturan
 pendataan dan reminder, daftar batch, pengeluaran kolektif, serta histori
-Gudang lokal. Bukti verifikasi, cakupan perangkat dan gerbang tersisa dicatat
+Gudang lokal. Pembanding 500 SKU memenuhi ambang Quick/Deep dan overhead
+scan/commit pada ketiga perangkat. Bukti fungsi dan gerbang tersisa dicatat
 pada [laporan penerimaan](M574_EXPIRY_VISIBILITY_AND_HANDLING.md). Pemasangan
 mandiri pada Poco F6 mengikuti penutupan resmi. M5.18 belum dimulai.
 
