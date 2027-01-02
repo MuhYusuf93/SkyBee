@@ -1,5 +1,26 @@
 # Rencana milestone
 
+## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa · OPEN
+
+1. Gunakan baseline M5.8.4 0.5.17+98/V95 dan pertahankan konfigurasi lama.
+2. Terapkan pengaturan konten dan reminder, visibilitas Gudang/Kasir/LAN
+   serta jalur aman untuk data dan draft bertanggal lama.
+3. Tambah halaman terpusat, pratinjau, posting kolektif atomik/idempoten dan
+   rekonsiliasi ledger menggunakan jalur waste yang sama dengan aksi individual.
+4. Verifikasi EXP-01–16, tiga perangkat dan Backup Aman/Restore Aman.
+   Tutup sesudah gerbang wajib lulus atau keputusan Pemilik dicatat.
+   Setelah CLOSED lakukan satu pemasangan mandiri akhir pada Poco F6.
+
+M5.18 menunggu penerimaan M5.7.4 dan instruksi Pemilik. Fondasi bahan
+menentukan kebijakan tanggal independen, lot penerimaan dan unit pecahan.
+M5.18.1 memakai bahan layak untuk kapasitas/resep. M5.18.2 memvalidasi lot
+bahan dan seluruh keranjang secara atomik. M5.18.3 menangani lot produksi,
+umur simpan pilihan Pemilik dan pengeluaran expired tanpa pemakaian bahan
+kedua saat barang jadi dijual. M5.18.4 merekonsiliasi laporan lintas domain
+tanpa menghitung posting dua kali. M5.18.5 menguji retail, olahan langsung,
+produksi, hybrid dan nonmakanan dengan opsi tanggal aktif dan mati.
+[Laporan penerimaan](M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
+
 ## M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
 
 1. Ukur baseline rilis V94 dan gunakan fixture yang sama pada tiga perangkat.

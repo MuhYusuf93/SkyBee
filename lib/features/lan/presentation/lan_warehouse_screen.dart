@@ -911,6 +911,8 @@ class _LineEditorState extends State<_LineEditor> {
   late final expiry = TextEditingController(
     text: widget.previous?['expiry'] as String?,
   );
+  bool get expiryAllowed =>
+      (widget.product ?? widget.previous)?['expiryAllowed'] != false;
   final cost = TextEditingController();
   late bool free = widget.previous?['confirmedFree'] == true;
   late bool pack = widget.previous?['packSize'] != null;
@@ -989,6 +991,7 @@ class _LineEditorState extends State<_LineEditor> {
         'count': quantity,
         'costMicros': amount?.micros,
         'expiry': date,
+        'expiryAllowed': expiryAllowed,
         'confirmedFree': free && amount?.micros == 0,
         'packSize': stock.packSize,
         'packLabel': stock.packLabel,
@@ -1093,12 +1096,13 @@ class _LineEditorState extends State<_LineEditor> {
             onChanged: (value) => setState(() => free = value!),
             title: Text(tr(context, 'm55ConfirmFree')),
           ),
-          TextField(
-            controller: expiry,
-            decoration: InputDecoration(
-              labelText: tr(context, 'expiryDateYyyyMmDdOptional'),
+          if (expiryAllowed)
+            TextField(
+              controller: expiry,
+              decoration: InputDecoration(
+                labelText: tr(context, 'expiryDateYyyyMmDdOptional'),
+              ),
             ),
-          ),
           if (error != null) Text(tr(context, error!)),
           FilledButton(
             onPressed: _save,

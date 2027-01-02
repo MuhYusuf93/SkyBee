@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../core/pagination/page.dart';
+import '../../settings/domain/expiry_preferences.dart';
 import '../../../data/repositories/keyset_queries.dart'
     show SqlQuery, prefixEnd;
 import '../domain/inventory_models.dart';
@@ -38,6 +39,8 @@ SqlQuery warehouseQuery(
   bool includeUnits = false,
   int typoLimit = 600,
   bool selectionOnly = false,
+  bool expiryVisible = true,
+  int? expiryDays,
 }) {
   validatePageSize(pageSize);
   final managed = !suggestions && filter.sort == WarehouseSort.modified;
@@ -99,8 +102,7 @@ SqlQuery warehouseQuery(
   final values = <Object?>[
     if (ids != null) ...shortlist!.arguments,
     ...?ids?.arguments,
-    day,
-    day,
+    if (expiryVisible) ...[day, day],
     filter.isDeleted ? 1 : 0,
   ];
   final selection = selectionWhere(filter.selection);
@@ -148,12 +150,23 @@ SqlQuery warehouseQuery(
     conditions.add('p.stock_tracking_enabled=0');
   }
   if (filter.stock == WarehouseStockFilter.approachingExpiry) {
-    conditions.add('''p.expiry_enabled=1 AND (
+    final lowerBatch = expiryDays == null ? '' : 'AND b.expiry_date>?';
+    final lowerReference = expiryDays == null
+        ? ''
+        : 'AND p.reference_expiry_date>?';
+    conditions.add(
+      '''(
       (p.stock_tracking_enabled=1 AND EXISTS(SELECT 1 FROM stock_batches b
-        WHERE b.product_id=p.id AND b.remaining_quantity>0 AND b.expiry_date<=?)) OR
-      (p.stock_tracking_enabled=0 AND p.reference_expiry_date<=?))''');
-    final cutoff = _expiryCutoff(day);
-    values.addAll([cutoff, cutoff]);
+        WHERE b.product_id=p.id AND b.remaining_quantity>0 AND b.expiry_date<=? $lowerBatch)) OR
+      (p.stock_tracking_enabled=0 AND p.expiry_enabled=1 AND p.reference_expiry_date<=? $lowerReference))''',
+    );
+    final cutoff = expiryThrough(day, expiryDays ?? defaultExpiryWarningDays);
+    values.addAll([
+      cutoff,
+      if (expiryDays != null) day,
+      cutoff,
+      if (expiryDays != null) day,
+    ]);
   }
   if (filter.stock == WarehouseStockFilter.low) {
     final held = reserveStock
@@ -166,11 +179,13 @@ SqlQuery warehouseQuery(
         : '';
     final piece = reserveStock ? 'COALESCE(r.quantity,0)' : '0';
     conditions.add('''p.stock_tracking_enabled=1 AND p.low_stock_enabled=1 AND
-      MAX(0,MIN(p.stock_quantity-$held,CASE WHEN p.expiry_enabled=1 THEN
+      MAX(0,MIN(p.stock_quantity-$held,CASE WHEN p.expiry_enabled=1 OR EXISTS(
+        SELECT 1 FROM stock_batches dated WHERE dated.product_id=p.id
+          AND dated.expiry_date<=? AND dated.remaining_quantity>0) THEN
         COALESCE((SELECT SUM(b.remaining_quantity-$piece) FROM stock_batches b $join
           WHERE b.product_id=p.id AND (b.expiry_date IS NULL OR b.expiry_date>?)),0)
         ELSE p.stock_quantity END))<p.min_stock''');
-    values.add(day);
+    values.addAll([day, day]);
   }
   final outer = <String>[];
   if (score != null) outer.add('search_relevance IS NOT NULL');
@@ -219,10 +234,10 @@ SqlQuery warehouseQuery(
       : 'search_seeds seeds CROSS JOIN eligible p ON p.id=seeds.id LIMIT -1 OFFSET 0';
   return SqlQuery('''WITH $seeds ranked AS (
     SELECT p.*,c.name AS category_name,s.name AS master_supplier_name,
-      CASE WHEN p.expiry_enabled=1 AND (
+      CASE ${expiryVisible ? '''WHEN (
         (p.stock_tracking_enabled=1 AND EXISTS(SELECT 1 FROM stock_batches b
           WHERE b.product_id=p.id AND b.remaining_quantity>0 AND b.expiry_date<=?)) OR
-        (p.stock_tracking_enabled=0 AND p.reference_expiry_date<=?)) THEN 0
+        (p.stock_tracking_enabled=0 AND p.expiry_enabled=1 AND p.reference_expiry_date<=?)) THEN 0''' : ''}
       WHEN p.stock_tracking_enabled=1 AND p.stock_quantity=0 THEN 1 ELSE 2 END AS warehouse_rank $managedProjection
       ${popular ? ',COALESCE(stats.receipts,0) AS popularity_receipts,COALESCE(stats.net_quantity,0) AS popularity_units' : ''}
     FROM products p LEFT JOIN categories c ON c.id=p.category_id
@@ -238,10 +253,6 @@ SqlQuery warehouseQuery(
     ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''', values);
 }
 
-String _expiryCutoff(String day) => DateTime.parse(
-  '${day}T00:00:00Z',
-).add(const Duration(days: 5)).toIso8601String().substring(0, 10);
-
 /// One aggregate platform call enriches up to200 authorized rows. Both detail
 /// and browsing use MIN(physical, eligible batches), never qty-minus-expired
 /// which would sell an unallocated legacy balance as if its expiry were known.
@@ -250,6 +261,8 @@ Future<List<InventoryProduct>> warehouseProductsOn(
   List<Map<String, Object?>> rows,
   String today, {
   bool reserveStock = false,
+  int expiryDays = defaultExpiryWarningDays,
+  bool expiryVisible = true,
   bool groupChoices = false,
   Map<String, List<ProductUnit>> unitsByProduct = const {},
 }) async {
@@ -257,7 +270,7 @@ Future<List<InventoryProduct>> warehouseProductsOn(
   if (rows.length > 200) throw RangeError.range(rows.length, 1, 200);
   final ids = rows.map((r) => r['id']).toList(),
       marks = List.filled(rows.length, '?').join(',');
-  final upcoming = _expiryCutoff(today);
+  final upcoming = expiryThrough(today, expiryDays);
   final reserved = reserveStock ? 'COALESCE(r.quantity,0)' : '0';
   final batches = await db.rawQuery(
     '''SELECT b.product_id,
@@ -299,16 +312,20 @@ Future<List<InventoryProduct>> warehouseProductsOn(
       row['reference_expired'] = referenceExpired ? 1 : 0;
       final held = tracked ? (b?['reserved'] as int?) ?? 0 : 0;
       var saleable = held <= quantity ? quantity - held : 0;
-      if (tracked && expiry) {
+      final expired = tracked ? ((b?['expired'] as int?) ?? 0) : 0;
+      if (tracked && (expiry || expired > 0)) {
         final eligible = (b?['eligible'] as int?) ?? 0;
         if (eligible < saleable) saleable = eligible;
       }
       return InventoryProduct(
         row,
         saleable: referenceExpired ? 0 : saleable,
-        expired: tracked && expiry ? ((b?['expired'] as int?) ?? 0) : 0,
+        expired: expired,
         undated: tracked && expiry ? ((b?['undated'] as int?) ?? 0) : 0,
-        nearExpiry: tracked && expiry ? ((b?['upcoming'] as int?) ?? 0) : 0,
+        nearExpiry: expiryVisible && tracked
+            ? ((b?['upcoming'] as int?) ?? 0)
+            : 0,
+        expiryVisible: expiryVisible,
         held: held,
         units: unitsByProduct[row['id']] ?? const [],
       );

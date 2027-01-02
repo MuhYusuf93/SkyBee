@@ -24169,6 +24169,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t back up every product photo. Check missing or damaged photos and try again.'**
   String get productPhotoBackupFailed;
+
+  /// Expiry visibility and handling: m574Handling.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Handling'**
+  String get m574Handling;
+
+  /// Expiry visibility and handling: m574Tracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date tracking'**
+  String get m574Tracking;
+
+  /// Expiry visibility and handling: m574TrackingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record dates, monitor stock and handle expired goods.'**
+  String get m574TrackingHelp;
+
+  /// Expiry visibility and handling: m574TrackingDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable expiry date tracking in Catalog features to use this action.'**
+  String get m574TrackingDisabled;
+
+  /// Expiry visibility and handling: m574KeepDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing dates stay on record. Expired stock stays unavailable for sale. Use Stock removal in the product details to handle these batches.'**
+  String get m574KeepDates;
+
+  /// Expiry visibility and handling: m574DatedDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft keeps its recorded dates. Re-enable expiry date tracking to post it with those dates, or review and remove the affected lines explicitly.'**
+  String get m574DatedDraft;
+
+  /// Expiry visibility and handling: m574ExpiryReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry notifications'**
+  String get m574ExpiryReminders;
+
+  /// Expiry visibility and handling: m574ReminderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the store’s notification settings and the device’s permission.'**
+  String get m574ReminderHelp;
+
+  /// Expiry visibility and handling: m574Expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get m574Expired;
+
+  /// Expiry visibility and handling: m574Upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get m574Upcoming;
+
+  /// Expiry visibility and handling: m574History.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get m574History;
+
+  /// Expiry visibility and handling: m574Search.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name, code or barcode'**
+  String get m574Search;
+
+  /// Expiry visibility and handling: m574Batches.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get m574Batches;
+
+  /// Expiry visibility and handling: m574EstimatedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated stock value'**
+  String get m574EstimatedValue;
+
+  /// Expiry visibility and handling: m574KnownSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Known cost subtotal'**
+  String get m574KnownSubtotal;
+
+  /// Expiry visibility and handling: m574UnknownValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Some inventory costs are unknown.'**
+  String get m574UnknownValue;
+
+  /// Expiry visibility and handling: m574SelectPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all available batches on this page'**
+  String get m574SelectPage;
+
+  /// Expiry visibility and handling: m574Selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected batches'**
+  String get m574Selected;
+
+  /// Expiry visibility and handling: m574ClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get m574ClearSelection;
+
+  /// Expiry visibility and handling: m574NoExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'No expired stock or reference dates.'**
+  String get m574NoExpired;
+
+  /// Expiry visibility and handling: m574NoUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock or reference dates expiring within this window.'**
+  String get m574NoUpcoming;
+
+  /// Expiry visibility and handling: m574NoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match your search.'**
+  String get m574NoResults;
+
+  /// Expiry visibility and handling: m574NoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry removals recorded.'**
+  String get m574NoHistory;
+
+  /// Expiry visibility and handling: m574PreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get m574PreviousPage;
+
+  /// Expiry visibility and handling: m574DaysRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'days remaining'**
+  String get m574DaysRemaining;
+
+  /// Expiry visibility and handling: m574ProductDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Product details'**
+  String get m574ProductDetail;
+
+  /// Expiry visibility and handling: m574Batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch'**
+  String get m574Batch;
+
+  /// Expiry visibility and handling: m574Remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical stock remaining'**
+  String get m574Remaining;
+
+  /// Expiry visibility and handling: m574ReferenceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference date for an untracked product'**
+  String get m574ReferenceOnly;
+
+  /// Expiry visibility and handling: m574Reserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved for supplier return'**
+  String get m574Reserved;
+
+  /// Expiry visibility and handling: m574Review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review stock removal'**
+  String get m574Review;
+
+  /// Expiry visibility and handling: m574NoCash.
+  ///
+  /// In en, this message translates to:
+  /// **'This reduces inventory. Cash and refunds are handled separately.'**
+  String get m574NoCash;
+
+  /// Expiry visibility and handling: m574RemovalQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity to remove'**
+  String get m574RemovalQuantity;
+
+  /// Expiry visibility and handling: m574Available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to remove'**
+  String get m574Available;
+
+  /// Expiry visibility and handling: m574QuantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive quantity up to the available stock.'**
+  String get m574QuantityInvalid;
+
+  /// Expiry visibility and handling: m574AllAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Use all available'**
+  String get m574AllAvailable;
+
+  /// Expiry visibility and handling: m574UpdatePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Update preview'**
+  String get m574UpdatePreview;
+
+  /// Expiry visibility and handling: m574EstimatedReduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated decrease in inventory value'**
+  String get m574EstimatedReduction;
+
+  /// Expiry visibility and handling: m574DefaultReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired goods removed from inventory'**
+  String get m574DefaultReason;
+
+  /// Expiry visibility and handling: m574RemovalReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason of 1 to 300 characters.'**
+  String get m574RemovalReason;
+
+  /// Expiry visibility and handling: m574PhysicalConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'The goods have been removed from physical inventory.'**
+  String get m574PhysicalConfirmation;
+
+  /// Expiry visibility and handling: m574ConfirmRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm removal'**
+  String get m574ConfirmRemoval;
+
+  /// Expiry visibility and handling: m574RemoveStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove stock'**
+  String get m574RemoveStock;
+
+  /// Expiry visibility and handling: m574StockRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock removal'**
+  String get m574StockRemoval;
+
+  /// Expiry visibility and handling: m574RemovalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock removal recorded.'**
+  String get m574RemovalSaved;
+
+  /// Expiry visibility and handling: m574BatchNotExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected batch has not expired.'**
+  String get m574BatchNotExpired;
+
+  /// Expiry visibility and handling: m574InvalidSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select available batches from the current page.'**
+  String get m574InvalidSelection;
+
+  /// Expiry visibility and handling: m574HistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The stock removal record is unavailable.'**
+  String get m574HistoryUnavailable;
+
+  /// Expiry visibility and handling: m574Owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get m574Owner;
+
+  /// Expiry visibility and handling: m574Warehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse staff'**
+  String get m574Warehouse;
+
+  /// Expiry visibility and handling: m574Saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get m574Saved;
 }
 
 class _AppLocalizationsDelegate

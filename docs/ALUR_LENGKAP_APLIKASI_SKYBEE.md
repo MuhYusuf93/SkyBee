@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.17+90 · skema 92 · M5.6.1 CLOSED.** Panduan memakai
+**Baseline mandiri terverifikasi 0.5.17+98 · skema 95. Kandidat M5.7.4 0.5.17+99 · skema 96 · OPEN.** Panduan memakai
 label UI Indonesia dari versi yang telah diterima. [Penerimaan M5.6.1](M561_ACCEPTANCE.md).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -124,6 +124,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
 | MEM-01 | Pengelolaan → Member → ikon Kategori harga pelanggan, atau pilih member → Ubah data → Kategori harga pelanggan | Pemilik, kategori harga aktif. Pengecualian SKU memakai flag Harga khusus kategori. | [Member](#alur-member) |
+| INV-EXP-01–03 | Pengelolaan → Gudang → Lainnya → Penanganan Kedaluwarsa | Pemilik/Gudang lokal ketika pendataan aktif. Nilai modal mengikuti izin Pemilik. | [Kedaluwarsa](#alur-kedaluwarsa) |
 | INV-11 | Pengelolaan → Gudang → Barang → Lainnya → Impor dan ekspor katalog | Pemilik host lokal A/W. Pembaruan atribut katalog memakai backup lokal terverifikasi pada Android. | [Gudang](#alur-gudang) |
 | INV-GRP-01–06 | Pengelolaan → Gudang → Per Kelompok → Tambah kelompok → Atur nilai awal bersama / Terapkan satuan ke kandidat terpilih, atau detail kelompok → Ubah atribut barang terpilih | Izin inventaris, grup dan multisatuan mengikuti fitur. Edit per SKU lewat Detail barang. | [Kelompok](#alur-kelompok) |
 | REC-01–05 | Gudang → Draft barang masuk; dari baris Supplier atau Detail barang → Barang masuk | Gudang/Pemilik; foto/kamera A; pembayaran awal berscope nota | [Penerimaan](#alur-penerimaan) |
@@ -966,6 +967,40 @@ flowchart LR
 
 Verifikasi visual mencakup layar terkunci, daftar periode kosong, peringatan
 di draf, dan status pembayaran pada slip. PDF memisahkan draf dari slip final.
+
+<a id="alur-kedaluwarsa"></a>
+
+### Pendataan dan penanganan kedaluwarsa
+
+| ID | Jalur | Hasil |
+| --- | --- | --- |
+| INV-EXP-01 | Pengelolaan → Pengaturan toko → Katalog, Stok & Fitur → Fitur katalog → Pendataan tanggal kedaluwarsa | Pemilik meninjau dan menyimpan. Preset baru Sederhana/Berkembang mati dan Operasional Lanjutan/Custom hidup. Pengaturan tetap bisa ditemukan saat mati. Saat hidup, pilih jendela peringatan dan preferensi reminder. |
+| INV-EXP-02 | Pengelolaan → Gudang → Lainnya → Penanganan Kedaluwarsa → Kedaluwarsa / Mendekati kedaluwarsa / Riwayat | Daftar berdasarkan tanggal kalender toko. Batch dengan sisa fisik dibedakan dari tanggal referensi SKU yang tidak dilacak. Tombol Detail barang membuka alur terkait. Retur supplier mengikuti izin dan alur supplier. |
+| INV-EXP-03 | Kedaluwarsa → pilih batch pada halaman aktif → Keluarkan stok → Tinjau pengeluaran stok → Konfirmasi pengeluaran | Gunakan kuantitas tersedia, isi alasan dan konfirmasi barang sudah dikeluarkan secara fisik. Perubahan terjadi bersama dan tercatat pada Riwayat. Item berubah perlu ditinjau ulang. |
+
+```mermaid
+flowchart TD
+  P[Pendataan tanggal kedaluwarsa] -->|Aktif| G[Penanganan Kedaluwarsa]
+  P -->|Mati| D[Detail barang dan Pengeluaran stok]
+  G --> K[Pilih batch kedaluwarsa pada halaman aktif]
+  K --> T[Tinjau jumlah, alasan dan konfirmasi fisik]
+  T --> H[Catat stok, valuasi dan riwayat]
+  D --> H
+```
+
+Saat mati, barang masuk tanpa pendataan tanggal baru tetap berjalan.
+Pengeluaran stok pada Detail barang mempertahankan informasi batch lama.
+Tanggal pada draft lama dipertahankan. Pemilik dapat mengaktifkan kembali
+pendataan untuk posting atau petugas dapat meninjau dan menghapus baris
+terkait secara eksplisit. Stok kedaluwarsa tetap tidak layak jual. Gudang
+LAN mengikuti kebijakan tanggal host pada penerimaan. Halaman penanganan
+dan mutasi kolektif tersedia pada Gudang lokal.
+
+Komponen utama adalah `StoreProfileScreen`, `ExpiryHandlingScreen`,
+`ExpiryHandlingService`, `InventoryService` dan `AlertService`.
+Checklist mencakup ON/OFF, batch bertanggal lama dan tanpa tanggal,
+otorisasi, pemilihan halaman, konfirmasi fisik, histori, rollback dan retry.
+[Gerbang EXP-01–16](M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
 
 <a id="alur-gudang"></a>
 

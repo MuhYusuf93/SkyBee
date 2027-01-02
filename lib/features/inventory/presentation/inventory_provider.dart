@@ -47,7 +47,6 @@ final class InventoryProvider extends ChangeNotifier {
       _refreshTimer?.cancel();
       _refreshTimer = Timer(const Duration(milliseconds: 75), () {
         if (_disposed) return;
-        if (liveQuery.isNotEmpty) search(liveQuery);
         refresh();
       });
     });
@@ -70,7 +69,20 @@ final class InventoryProvider extends ChangeNotifier {
   String liveQuery = '';
   bool suggestionsLoading = false;
   WarehouseFilter? _suggestionScope;
-  Future<void> refresh() => paging.reset(paging.filter);
+  bool expiryVisible = false;
+  Future<void> refresh() async {
+    final allowed = await service.expiryTrackingVisible();
+    if (_disposed) return;
+    expiryVisible = allowed;
+    final scope = paging.filter;
+    await paging.reset(
+      !allowed && scope.stock.needsExpiry
+          ? scope.copyWith(stock: WarehouseStockFilter.all)
+          : scope,
+    );
+    if (!_disposed && liveQuery.isNotEmpty) search(liveQuery);
+  }
+
   Future<void> filter(String prefix, bool archived) => paging.reset(
     paging.filter.copyWith(namePrefix: prefix, isDeleted: archived),
   );
@@ -136,8 +148,13 @@ final class InventoryProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> stock(WarehouseStockFilter value) =>
-      paging.reset(paging.filter.copyWith(stock: value));
+  Future<void> stock(WarehouseStockFilter value) => paging.reset(
+    paging.filter.copyWith(
+      stock: value.needsExpiry && !expiryVisible
+          ? WarehouseStockFilter.all
+          : value,
+    ),
+  );
   Future<void> select(ProductSelectionFilter value) =>
       paging.reset(paging.filter.copyWith(selection: value));
   Future<void> sort(WarehouseSort value) => paging.reset(

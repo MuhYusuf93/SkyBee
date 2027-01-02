@@ -120,7 +120,17 @@ void m53StocktakeSuite(DatabaseFactory factory) {
   test(
     'M53 stocktake backup rejects forged Undo and expired-date corruption while valid draft and final snapshots remain portable',
     () async {
-      final id = await stocked('COUNT009');
+      // A physical observation can record a new dated batch for a monitored SKU.
+      final id = await app.inventory.create(
+        ProductInput(
+          name: 'COUNT009',
+          sku: 'COUNT009',
+          sellingPrice: Rupiah(2400),
+          expiryEnabled: true,
+        ),
+        initialQuantity: 5,
+        unitCost: cost(1000),
+      );
       var draft = await app.inventory.createStocktake();
       draft = await app.inventory.includeStocktakeProduct(
         draft.id,

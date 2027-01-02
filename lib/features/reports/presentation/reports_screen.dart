@@ -120,7 +120,8 @@ class _ReportsBodyState extends State<_ReportsBody> {
         ),
         ('m4PhysicalStock', '${summary.inventoryQuantity}'),
         ('m52UntrackedCount', '${summary.untrackedProductCount}'),
-        ('m4ExpiredStock', '${summary.expiredQuantity}'),
+        if (state.expiryVisible)
+          ('m4ExpiredStock', '${summary.expiredQuantity}'),
       ]);
     }
     return ManagementGate(

@@ -7,7 +7,9 @@ enum WarehouseStockFilter {
   empty,
   low,
   approachingExpiry,
-  untracked,
+  untracked;
+
+  bool get needsExpiry => this == expired || this == approachingExpiry;
 }
 
 /// Keep the stored modified identifier and ordinal for the Last managed option.
@@ -88,13 +90,14 @@ final class WarehouseCursor {
     required this.catalogueEpoch,
     required this.cacheRevision,
     this.filterEpoch = 0,
+    this.expiryRevision = 0,
     required List<Object> sortValues,
     required this.id,
   }) : sortValues = List.unmodifiable(sortValues);
   final WarehouseFilter filter;
   final String day, zone;
   final int generation, catalogueEpoch, cacheRevision;
-  final int filterEpoch;
+  final int filterEpoch, expiryRevision;
   final List<Object> sortValues;
   final EntityId id;
 }

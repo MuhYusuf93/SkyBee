@@ -33,11 +33,13 @@ class DeepCashierSearchScreen extends StatefulWidget {
     required this.global,
     required this.cart,
     this.group,
+    this.showExpiry = true,
   });
 
   final DeepSearchRequest global;
   final EntityId? group;
   final CartProvider cart;
+  final bool showExpiry;
 
   @override
   State<DeepCashierSearchScreen> createState() =>
@@ -631,6 +633,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                     context,
                     item,
                     requested: inCart + wanted,
+                    showExpiry: widget.showExpiry,
                   ),
                   if (inCart > 0) '${tr(context, 'deepCart')}: $inCart',
                 ].join(' · '),

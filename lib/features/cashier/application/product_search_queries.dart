@@ -8,7 +8,7 @@ import '../../../data/repositories/adaptive_product_query.dart';
 import 'product_popularity_store.dart';
 
 /// Match the cart's availability rule before LIMIT, including held batches.
-/// Both references to the store day use the caller's one date snapshot.
+/// All comparisons use the caller's one snapshot of the store date.
 String saleableProductPredicate(bool reserveStock) {
   final reservedTotal = reserveStock
       ? '''COALESCE((SELECT SUM(r.quantity) FROM stock_batches held
@@ -19,7 +19,9 @@ String saleableProductPredicate(bool reserveStock) {
     (p.stock_tracking_enabled=0 AND
       (p.expiry_enabled=0 OR p.reference_expiry_date IS NULL OR p.reference_expiry_date>?))
     OR (p.stock_tracking_enabled=1 AND p.stock_quantity>$reservedTotal AND
-      (p.expiry_enabled=0 OR EXISTS(SELECT 1 FROM stock_batches b
+      (p.expiry_enabled=0 AND NOT EXISTS(SELECT 1 FROM stock_batches dated
+        WHERE dated.product_id=p.id AND dated.expiry_date<=? AND dated.remaining_quantity>0)
+      OR EXISTS(SELECT 1 FROM stock_batches b
         ${reserveStock ? 'LEFT JOIN supplier_stock_reserved_batches r ON r.batch_id=b.id' : ''}
         WHERE b.product_id=p.id AND b.remaining_quantity>${reserveStock ? 'COALESCE(r.quantity,0)' : '0'}
           AND (b.expiry_date IS NULL OR b.expiry_date>?))))
@@ -33,7 +35,7 @@ SqlQuery favoriteProductsQuery(String today, {required bool reserveStock}) =>
       WHERE p.is_deleted=0 AND ${saleableProductPredicate(reserveStock)}
       ORDER BY stats.receipts DESC,stats.net_quantity DESC,
         stats.product_id COLLATE BINARY DESC LIMIT 8''',
-      [today, today],
+      [today, today, today],
     );
 
 /// Query matching and ordering precede LIMIT. Exact codes may remain first even
@@ -167,6 +169,7 @@ SqlQuery pagedProductSearchQuery(
         if (labelId != null) labelId.value,
         if (includeUnits) raw,
       ],
+      today,
       today,
       today,
       if (score == null) ...selection.arguments,

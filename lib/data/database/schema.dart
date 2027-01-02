@@ -45,6 +45,7 @@ import 'supplier_return_preparation_schema.dart';
 import 'receipt_photo_schema.dart';
 import 'purchase_history_schema.dart';
 import 'warehouse_sort_schema.dart';
+import 'expiry_handling_schema.dart';
 import 'member_history_schema.dart';
 import 'supplier_dispatch_credit_schema.dart';
 import 'product_selection_schema.dart';
@@ -65,7 +66,8 @@ final class Schema {
   static const businessAnalyticsVersion = 81;
   static const pinFreeManagementVersion = 93;
   static const warehouseManagedVersion = 95;
-  static const version = warehouseManagedVersion;
+  static const expiryHandlingVersion = 96;
+  static const version = expiryHandlingVersion;
 
   /// A withdrawn candidate and the released database both used V93. Check
   /// their actual objects before any migration or restore can reinterpret them.
@@ -306,6 +308,7 @@ final class Schema {
             CHECK(last_warehouse_managed_at IS NULL OR
               (typeof(last_warehouse_managed_at)='integer' AND last_warehouse_managed_at>=0))''',
         ],
+        expiryHandlingVersion => expiryHandlingMigration,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

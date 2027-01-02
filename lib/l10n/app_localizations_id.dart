@@ -13334,4 +13334,172 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get productPhotoBackupFailed =>
       'Sebagian foto produk gagal dicadangkan. Periksa foto yang hilang atau rusak, lalu coba lagi.';
+
+  @override
+  String get m574Handling => 'Penanganan Kedaluwarsa';
+
+  @override
+  String get m574Tracking => 'Pendataan tanggal kedaluwarsa';
+
+  @override
+  String get m574TrackingHelp =>
+      'Catat tanggal, pantau, dan tangani barang kedaluwarsa.';
+
+  @override
+  String get m574TrackingDisabled =>
+      'Aktifkan pendataan tanggal kedaluwarsa di Fitur katalog untuk memakai tindakan ini.';
+
+  @override
+  String get m574KeepDates =>
+      'Tanggal yang sudah tercatat tetap tersimpan. Stok kedaluwarsa tetap tidak layak dijual. Gunakan Pengeluaran stok di Detail barang untuk menangani batch tersebut.';
+
+  @override
+  String get m574DatedDraft =>
+      'Draft ini menyimpan tanggal yang sudah tercatat. Aktifkan kembali pendataan tanggal untuk mempostingnya dengan tanggal tersebut, atau tinjau dan hapus baris terkait secara sengaja.';
+
+  @override
+  String get m574ExpiryReminders => 'Notifikasi kedaluwarsa';
+
+  @override
+  String get m574ReminderHelp =>
+      'Mengikuti pengaturan notifikasi toko dan izin perangkat.';
+
+  @override
+  String get m574Expired => 'Kedaluwarsa';
+
+  @override
+  String get m574Upcoming => 'Mendekati kedaluwarsa';
+
+  @override
+  String get m574History => 'Riwayat';
+
+  @override
+  String get m574Search => 'Nama, kode, atau barcode barang';
+
+  @override
+  String get m574Batches => 'Jumlah batch';
+
+  @override
+  String get m574EstimatedValue => 'Estimasi nilai persediaan';
+
+  @override
+  String get m574KnownSubtotal => 'Subtotal modal diketahui';
+
+  @override
+  String get m574UnknownValue => 'Ada nilai modal yang belum diketahui.';
+
+  @override
+  String get m574SelectPage => 'Pilih semua batch yang tersedia di halaman ini';
+
+  @override
+  String get m574Selected => 'Batch terpilih';
+
+  @override
+  String get m574ClearSelection => 'Hapus pilihan';
+
+  @override
+  String get m574NoExpired =>
+      'Tidak ada stok atau tanggal referensi yang kedaluwarsa.';
+
+  @override
+  String get m574NoUpcoming =>
+      'Tidak ada stok atau tanggal referensi yang mendekati kedaluwarsa dalam rentang ini.';
+
+  @override
+  String get m574NoResults => 'Tidak ada barang yang cocok dengan pencarian.';
+
+  @override
+  String get m574NoHistory => 'Belum ada pengeluaran karena kedaluwarsa.';
+
+  @override
+  String get m574PreviousPage => 'Halaman sebelumnya';
+
+  @override
+  String get m574DaysRemaining => 'hari lagi';
+
+  @override
+  String get m574ProductDetail => 'Detail barang';
+
+  @override
+  String get m574Batch => 'Batch';
+
+  @override
+  String get m574Remaining => 'Sisa stok fisik';
+
+  @override
+  String get m574ReferenceOnly =>
+      'Tanggal referensi untuk barang tanpa pelacakan stok';
+
+  @override
+  String get m574Reserved => 'Dicadangkan untuk retur supplier';
+
+  @override
+  String get m574Review => 'Tinjau pengeluaran stok';
+
+  @override
+  String get m574NoCash =>
+      'Tindakan ini mengurangi persediaan. Kas dan pengembalian dana ditangani secara terpisah.';
+
+  @override
+  String get m574RemovalQuantity => 'Jumlah keluar';
+
+  @override
+  String get m574Available => 'Tersedia untuk dikeluarkan';
+
+  @override
+  String get m574QuantityInvalid =>
+      'Masukkan jumlah positif hingga batas stok yang tersedia.';
+
+  @override
+  String get m574AllAvailable => 'Gunakan semua yang tersedia';
+
+  @override
+  String get m574UpdatePreview => 'Perbarui pratinjau';
+
+  @override
+  String get m574EstimatedReduction => 'Estimasi penurunan nilai persediaan';
+
+  @override
+  String get m574DefaultReason =>
+      'Barang kedaluwarsa dikeluarkan dari persediaan';
+
+  @override
+  String get m574RemovalReason =>
+      'Masukkan alasan sepanjang 1 sampai 300 karakter.';
+
+  @override
+  String get m574PhysicalConfirmation =>
+      'Barang tersebut telah dikeluarkan dari persediaan fisik.';
+
+  @override
+  String get m574ConfirmRemoval => 'Konfirmasi pengeluaran';
+
+  @override
+  String get m574RemoveStock => 'Keluarkan stok';
+
+  @override
+  String get m574StockRemoval => 'Pengeluaran stok';
+
+  @override
+  String get m574RemovalSaved => 'Pengeluaran stok tercatat.';
+
+  @override
+  String get m574BatchNotExpired => 'Batch yang dipilih belum kedaluwarsa.';
+
+  @override
+  String get m574InvalidSelection =>
+      'Pilih batch yang tersedia pada halaman ini.';
+
+  @override
+  String get m574HistoryUnavailable =>
+      'Catatan pengeluaran stok tidak tersedia.';
+
+  @override
+  String get m574Owner => 'Pemilik';
+
+  @override
+  String get m574Warehouse => 'Petugas Gudang';
+
+  @override
+  String get m574Saved => 'Pengaturan tersimpan.';
 }

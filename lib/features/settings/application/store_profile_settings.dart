@@ -170,6 +170,7 @@ extension StoreProfileSettings on SettingsService {
   Future<void> applyStoreProfile(
     StoreProfilePreview preview, {
     bool preserveUnrelatedCost = false,
+    ({ExpiryPreferences before, ExpiryPreferences after})? expiryPreferences,
   }) {
     final keepLegacy = _preserveLegacyProfile(
       preview.before,
@@ -243,6 +244,25 @@ extension StoreProfileSettings on SettingsService {
           whereArgs: [current.revision],
         );
         if (updated != 1) throw const AppError('m53PolicyChanged');
+        if (expiryPreferences case final change?) {
+          if (database.schemaVersion < Schema.expiryHandlingVersion ||
+              !preview.values.expiry ||
+              await expiryPreferencesOn(dbTxn) != change.before) {
+            throw const AppError('m53PolicyChanged');
+          }
+          if (change.before.days != change.after.days &&
+              !expiryWarningOptions.contains(change.after.days)) {
+            throw const AppError('m53PolicyChanged');
+          }
+          await dbTxn.rawInsert(
+            'INSERT OR IGNORE INTO m5_store(id,store_id) VALUES(1,?)',
+            [const Uuid().v4()],
+          );
+          await dbTxn.update('m5_store', {
+            'expiry_warning_days': change.after.days,
+            'expiry_reminders_enabled': change.after.reminders ? 1 : 0,
+          }, where: 'id=1');
+        }
         if (database.schemaVersion >= attendanceHistoryVersion &&
             preview.values.attendanceFlags != current.values.attendanceFlags) {
           await AttendanceService.recordCalendarPolicyOn(dbTxn, access.clock);

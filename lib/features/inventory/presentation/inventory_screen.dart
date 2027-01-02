@@ -1,4 +1,7 @@
+import 'dart:async';
 import '../../product_photos/presentation/product_photo_view.dart';
+import '../../../data/database/schema.dart';
+import 'expiry_handling_screen.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_profile.dart';
 import '../../management/domain/management_role.dart';
@@ -47,6 +50,9 @@ class InventoryScreen extends StatefulWidget {
 class _InventoryScreenState extends State<InventoryScreen> {
   int tab = 0;
   StoreProfileValues? _profile;
+  bool _expiry = false;
+  late final StreamSubscription<int> _inventoryChanges;
+  late final StreamSubscription<Object?> _replacements;
 
   bool _allows(StoreProfileFeature feature) =>
       _profile?.allows(feature) ?? true;
@@ -56,6 +62,32 @@ class _InventoryScreenState extends State<InventoryScreen> {
     super.initState();
     final app = context.read<AppServices>();
     if (app.database.schemaVersion >= 59) _loadProfile(app);
+    _inventoryChanges = app.database.inventoryChanges.listen(
+      (_) => _loadExpiry(app),
+    );
+    _replacements = app.database.replacements.listen((_) {
+      _loadProfile(app);
+      _loadExpiry(app);
+    });
+    _loadExpiry(app);
+  }
+
+  Future<void> _loadExpiry(AppServices app) async {
+    try {
+      final available =
+          app.database.schemaVersion >= Schema.expiryHandlingVersion &&
+          await app.inventory.expiryTrackingVisible();
+      if (mounted && _expiry != available) setState(() => _expiry = available);
+    } on Object {
+      if (mounted && _expiry) setState(() => _expiry = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _inventoryChanges.cancel();
+    _replacements.cancel();
+    super.dispose();
   }
 
   Future<void> _loadProfile(AppServices app) async {
@@ -116,17 +148,25 @@ class _InventoryScreenState extends State<InventoryScreen> {
             icon: const Icon(Icons.qr_code_scanner),
           ),
           PopupMenuButton<String>(
+            key: const ValueKey('inventory-more'),
             tooltip: tr(context, 'm56More'),
             onSelected: (value) => Navigator.of(context).push<void>(
               MaterialPageRoute(
                 builder: (_) => switch (value) {
                   'stocktakes' => const StocktakesScreen(),
+                  'expiry' => const ExpiryHandlingScreen(),
                   'catalogTransfer' => const CatalogTransferScreen(),
                   _ => const ReceiptDraftsScreen(),
                 },
               ),
             ),
             itemBuilder: (context) => [
+              if (_expiry)
+                PopupMenuItem(
+                  key: const ValueKey('inventory-expiry-handling'),
+                  value: 'expiry',
+                  child: Text(tr(context, 'm574Handling')),
+                ),
               if (tab == 0 &&
                   context.read<AppServices>().management.lastRole ==
                       ManagementRole.owner &&
@@ -418,22 +458,24 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
         ),
         items: [
           for (final value in WarehouseStockFilter.values)
-            DropdownMenuItem(
-              value: value,
-              child: Text(
-                tr(context, switch (value) {
-                  WarehouseStockFilter.all => 'm53WarehouseAll',
-                  WarehouseStockFilter.expired => 'm53WarehouseExpired',
-                  WarehouseStockFilter.empty => 'm53WarehouseEmpty',
-                  WarehouseStockFilter.low => 'm56StockLow',
-                  WarehouseStockFilter.approachingExpiry =>
-                    'm56ExpiryNearOrExpired',
-                  WarehouseStockFilter.untracked => 'm52Untracked',
-                }),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            if (state.expiryVisible ||
+                !value.needsExpiry ||
+                value == scope.stock)
+              DropdownMenuItem(
+                value: value,
+                child: Text(
+                  tr(context, switch (value) {
+                    WarehouseStockFilter.all => 'm53WarehouseAll',
+                    WarehouseStockFilter.expired => 'm53WarehouseExpired',
+                    WarehouseStockFilter.empty => 'm53WarehouseEmpty',
+                    WarehouseStockFilter.low => 'm56StockLow',
+                    WarehouseStockFilter.approachingExpiry => 'm574Upcoming',
+                    WarehouseStockFilter.untracked => 'm52Untracked',
+                  }),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
         ],
         onChanged: (v) {
           if (v != null) state.stock(v);
@@ -742,16 +784,17 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                       ),
                     if (product.lowStock)
                       (tr(context, 'lowStock'), roles.warning.ink),
-                    if (product.expired > 0)
+                    if (product.expired > 0 &&
+                        (state.expiryVisible || product.saleable == 0))
                       (
                         AppLocalizations.of(
                           context,
                         )!.expiredUnits(product.expired),
                         roles.danger.ink,
                       ),
-                    if (product.undated > 0)
+                    if (state.expiryVisible && product.undated > 0)
                       (tr(context, 'dateNotRecorded'), roles.information.ink),
-                    if (product.nearExpiry > 0)
+                    if (state.expiryVisible && product.nearExpiry > 0)
                       (tr(context, 'expiringSoon'), roles.warning.ink),
                   ];
                   final attrs = product.attributes;

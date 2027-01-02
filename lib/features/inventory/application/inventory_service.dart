@@ -23,6 +23,8 @@ import '../../catalog/domain/product_repository.dart';
 import '../../cashier/application/product_popularity_store.dart';
 import '../../management/application/management_service.dart';
 import '../domain/inventory_models.dart';
+import '../domain/expiry_handling.dart';
+import '../../settings/domain/expiry_preferences.dart';
 import '../domain/product_group.dart';
 import '../domain/stock_rules.dart';
 import '../domain/stock_valuation.dart';
@@ -89,6 +91,7 @@ part 'stock_cause_evidence.dart';
 part 'receipt_funding.dart';
 part 'supplier_return_preparation_service.dart';
 part 'inventory_catalog_facade.dart';
+part 'expiry_handling_service.dart';
 
 /// Protected master/stock use cases. Every write runs in one dbTxn and checks
 /// access at execution AND before commit. Screen state has no SQL/valuation.
@@ -499,6 +502,17 @@ final class InventoryService {
     final policy = policyRow == null
         ? const StoreFeaturePolicy()
         : StoreFeaturePolicy.fromRow(policyRow);
+    final expiryHidden =
+        database.schemaVersion >= Schema.expiryHandlingVersion &&
+        !policy.expiry;
+    final hasDates =
+        expiry != null || initialParts.any((part) => part.expiry != null);
+    if (hasDates && expiryHidden) throw const AppError('m574TrackingDisabled');
+    if (hasDates &&
+        !input.expiryEnabled &&
+        database.schemaVersion >= Schema.expiryHandlingVersion) {
+      throw const AppError('enableExpiryTrackingBeforeRecordingDates');
+    }
     final flags = policyRow?['store_ui_flags'] as int?;
     final form = flags == null
         ? const StoreUiPreferences()
@@ -549,8 +563,8 @@ final class InventoryService {
             : 'm52ReferenceCostRequired',
       );
     }
-    if (database.schemaVersion >= 14) {
-      validateNewExpiry(expiry, access.clock.now);
+    if (database.schemaVersion >= 14 && expiry != null) {
+      await _validateNewDateOn(dbTxn, expiry);
     }
     if (initialPurchase != null) {
       if (startingQuantity != 0 || unitCost != null) {
@@ -604,6 +618,7 @@ final class InventoryService {
       'id': id.value,
       ...await _input(dbTxn, input),
       ...groupValues,
+      if (expiryHidden) 'expiry_enabled': 0,
       if (input.warrantyMonths != null) 'warranty_months': input.warrantyMonths,
       if (database.schemaVersion >= 14) ...{
         'stock_tracking_enabled': stockTracking ? 1 : 0,
@@ -757,7 +772,11 @@ final class InventoryService {
     bool clearWarranty = false,
   }) async {
     final old = await _product(dbTxn, id);
-    if (old['expiry_enabled'] == 1 &&
+    final expiryHidden =
+        database.schemaVersion >= Schema.expiryHandlingVersion &&
+        !(await SettingsService.policyOn(dbTxn)).expiry;
+    if (!expiryHidden &&
+        old['expiry_enabled'] == 1 &&
         !input.expiryEnabled &&
         (await dbTxn.query(
           'stock_batches',
@@ -773,6 +792,7 @@ final class InventoryService {
       throw const AppError('productChangedReloadBeforeSaving');
     }
     final values = await _input(dbTxn, input, exclude: id);
+    if (expiryHidden) values.remove('expiry_enabled');
     if (input.warrantyMonths != null || clearWarranty) {
       if (input.warrantyMonths != null && clearWarranty) {
         throw const AppError('m31ConflictingInput');
@@ -792,9 +812,12 @@ final class InventoryService {
       if (errors.isNotEmpty) throw AppError(errors.first);
     }
     if (old['stock_tracking_enabled'] == 0) {
-      if (updateReferenceExpiry &&
+      if (!expiryHidden &&
+          updateReferenceExpiry &&
           referenceExpiry?.iso != old['reference_expiry_date']) {
-        validateNewExpiry(referenceExpiry, access.clock.now);
+        if (referenceExpiry != null) {
+          await _validateNewDateOn(dbTxn, referenceExpiry);
+        }
         values['reference_expiry_date'] = referenceExpiry?.iso;
       }
       final reference =
@@ -1444,6 +1467,16 @@ final class InventoryService {
     return rows.single;
   }
 
+  Future<void> _validateNewDateOn(
+    DatabaseExecutor db,
+    CalendarDate date,
+  ) async {
+    validateNewExpiryForStore(
+      date,
+      await SettingsService.storeCalendarTodayOn(db, access.clock),
+    );
+  }
+
   Future<EntityId> _receive(
     DatabaseExecutor dbTxn,
     EntityId id,
@@ -1529,7 +1562,9 @@ final class InventoryService {
       // A tracking reconciliation restores a date already stored on this
       // product. It must not turn expired/disabled dated goods into undated
       // saleable stock; new purchase inputs still require a future date.
-      if (!existingTrackingExpiry) validateNewExpiry(expiry, access.clock.now);
+      if (!existingTrackingExpiry && expiry != null) {
+        await _validateNewDateOn(dbTxn, expiry);
+      }
       final errors = masterPriceErrors(
         retail: Money.fromStoredMinor(
           old['selling_price_rupiah'] as int,
@@ -1542,6 +1577,12 @@ final class InventoryService {
       if (errors.isNotEmpty) throw AppError(errors.first);
     }
     await _relation(dbTxn, 'suppliers', supplierId);
+    if (expiry != null &&
+        !existingTrackingExpiry &&
+        database.schemaVersion >= Schema.expiryHandlingVersion &&
+        !(await SettingsService.policyOn(dbTxn)).expiry) {
+      throw const AppError('m574TrackingDisabled');
+    }
     if (expiry != null &&
         old['expiry_enabled'] != 1 &&
         !existingTrackingExpiry) {
@@ -1703,6 +1744,7 @@ final class InventoryService {
     EntityId? receiptId,
     EntityId? reverses,
     EntityId? receiptItem,
+    EntityId? expiryRemoval,
     int? recordedAt,
   }) async => db
       .insert('inventory_operations', {
@@ -1711,6 +1753,7 @@ final class InventoryService {
         'operation_key': key,
         'payload_hash': hash,
         'kind': kind,
+        if (expiryRemoval != null) 'expiry_removal_id': expiryRemoval.value,
         'product_id': product.value,
         'stock_receipt_id': receiptId?.value,
         if (database.schemaVersion >= 27) ...{
@@ -2156,9 +2199,73 @@ final class InventoryService {
     if (old['stock_tracking_enabled'] == 0) {
       throw const AppError('m52StockOperationRequiresTracking');
     }
+    final effectiveCause =
+        database.schemaVersion >= Schema.expiryHandlingVersion
+        ? await _validateWasteCause(dbTxn, row, cause)
+        : cause;
+    await _postWaste(
+      dbTxn,
+      batch,
+      row,
+      id,
+      old,
+      quantity,
+      operationKey: operationKey,
+      hash: hash,
+      reason: reason.trim(),
+      cause: effectiveCause,
+    );
+  });
+
+  Future<StocktakeCause?> _validateWasteCause(
+    DatabaseExecutor db,
+    Map<String, Object?> row,
+    StocktakeCause? cause,
+  ) async {
+    final expiry = row['expiry_date'] as String?;
+    final zone =
+        (await db.query(
+              'store_settings',
+              columns: ['time_zone'],
+            )).single['time_zone']
+            as String;
+    final expired =
+        expiry != null && expiry.compareTo(access.clock.today(zone).iso) <= 0;
+    if (cause == StocktakeCause.expired && !expired) {
+      throw const AppError('m574BatchNotExpired');
+    }
+    return cause ?? (expired ? StocktakeCause.expired : null);
+  }
+
+  /// Shared ledger and valuation writer. Authorization, idempotency and
+  /// validation belong to the caller in the same transaction.
+  Future<void> _postWaste(
+    Transaction dbTxn,
+    EntityId batch,
+    Map<String, Object?> row,
+    EntityId id,
+    Map<String, Object?> old,
+    int quantity, {
+    required String operationKey,
+    required String hash,
+    required String reason,
+    StocktakeCause? cause,
+    EntityId? expiryRemoval,
+    int? recordedAt,
+  }) async {
     final cost = _removal(old, quantity);
     final operation = _ids.next();
-    await _operation(dbTxn, operation, id, operationKey, hash, 'waste', old);
+    await _operation(
+      dbTxn,
+      operation,
+      id,
+      operationKey,
+      hash,
+      'waste',
+      old,
+      expiryRemoval: expiryRemoval,
+      recordedAt: recordedAt,
+    );
     await dbTxn.update(
       'stock_batches',
       {'remaining_quantity': (row['remaining_quantity'] as int) - quantity},
@@ -2171,6 +2278,7 @@ final class InventoryService {
       old,
       (old['stock_quantity'] as int) - quantity,
       (old['inventory_value_micros'] as int) - cost,
+      recordedAt: recordedAt,
     );
     await _history(
       dbTxn,
@@ -2179,10 +2287,12 @@ final class InventoryService {
       -quantity,
       -cost,
       'waste',
-      reason.trim(),
+      reason,
       batch: batch,
       complete: _complete(old),
+      recordedAt: recordedAt,
     );
+    // Preserve the source audit required by finance reconciliation for each ledger posting.
     await access.audit(dbTxn, 'stock_wasted', entityId: id.value);
     if (cause != null) {
       await _recordDirectStockCause(
@@ -2193,7 +2303,7 @@ final class InventoryService {
         _complete(old) ? cost : null,
       );
     }
-  });
+  }
 
   Future<void> _recordDirectStockCause(
     Transaction db,
@@ -2346,6 +2456,9 @@ final class InventoryService {
     }, exclusive: false),
   );
 
+  Future<bool> expiryTrackingVisible() =>
+      database.read((db) async => (await SettingsService.policyOn(db)).expiry);
+
   /// Warehouse ranking/filtering and DTO enrichment share one SQL snapshot.
   /// Context-bound cursors reject changes instead of appending a reordered page.
   Future<Page<InventoryProduct, WarehouseCursor>> warehousePage(
@@ -2364,10 +2477,23 @@ final class InventoryService {
         database.schemaVersion,
       );
       final filterEpoch = await selectionEpochOn(dbTxn, database.schemaVersion);
+      final expiryAware =
+          database.schemaVersion >= Schema.expiryHandlingVersion;
       final context = (await dbTxn.rawQuery(
         '''SELECT s.time_zone,v.catalogue_epoch,v.sale_epoch
-      FROM store_settings s CROSS JOIN cashier_search_versions v WHERE s.id=1 AND v.id=1''',
+        ${expiryAware ? ',f.expiry_visible,f.revision AS expiry_revision,a.expiry_warning_days' : ''}
+        FROM store_settings s CROSS JOIN cashier_search_versions v
+        ${expiryAware ? 'CROSS JOIN store_feature_policy f LEFT JOIN m5_store a ON a.id=1' : ''}
+        WHERE s.id=1 AND v.id=1''',
       )).single;
+      final expiryVisible = !expiryAware || context['expiry_visible'] == 1;
+      final expiryDays = expiryAware
+          ? context['expiry_warning_days'] as int? ?? defaultExpiryWarningDays
+          : null;
+      final expiryRevision = context['expiry_revision'] as int? ?? 0;
+      if (!expiryVisible && filter.stock.needsExpiry) {
+        throw const AppError('m574TrackingDisabled');
+      }
       final zone = context['time_zone'] as String,
           day = access.clock.today(zone).iso,
           epoch = context['catalogue_epoch'] as int,
@@ -2375,6 +2501,7 @@ final class InventoryService {
       if (after != null &&
           (after.filter != filter ||
               after.filterEpoch != filterEpoch ||
+              after.expiryRevision != expiryRevision ||
               after.day != day ||
               after.zone != zone ||
               after.catalogueEpoch != epoch ||
@@ -2421,6 +2548,8 @@ final class InventoryService {
         adaptiveSearch: adaptiveSearch,
         suggestions: suggestions,
         managedSuggestions: managedSuggestions,
+        expiryVisible: expiryVisible,
+        expiryDays: expiryDays,
         hasManagedTime:
             database.schemaVersion >= Schema.warehouseManagedVersion,
         structuredSize: database.schemaVersion >= 56,
@@ -2436,6 +2565,8 @@ final class InventoryService {
         selected,
         day,
         reserveStock: database.schemaVersion >= 47,
+        expiryVisible: expiryVisible,
+        expiryDays: expiryDays ?? defaultExpiryWarningDays,
         groupChoices: suggestions && database.schemaVersion >= 60,
       );
       if (access.clock.today(zone).iso != day ||
@@ -2453,6 +2584,7 @@ final class InventoryService {
                 catalogueEpoch: epoch,
                 cacheRevision: cacheRevision,
                 filterEpoch: filterEpoch,
+                expiryRevision: expiryRevision,
                 sortValues: [
                   for (final column in warehouseSortColumns(filter.sort))
                     selected.last[column]!,
@@ -2572,6 +2704,12 @@ final class InventoryService {
       [details],
       today,
       reserveStock: database.schemaVersion >= 47,
+      expiryVisible:
+          database.schemaVersion < Schema.expiryHandlingVersion ||
+          (await SettingsService.policyOn(db)).expiry,
+      expiryDays: database.schemaVersion < Schema.expiryHandlingVersion
+          ? defaultExpiryWarningDays
+          : (await expiryPreferencesOn(db)).days,
       unitsByProduct: {id.value: units},
     )).single;
   }

@@ -1,5 +1,13 @@
 # Status proyek
 
+## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa · OPEN
+
+Baseline produksi 0.5.17+98/V95. Kandidat 0.5.17+99/V96 mencakup pengaturan
+pendataan dan reminder, daftar batch, pengeluaran kolektif, serta histori
+Gudang lokal. Bukti verifikasi, cakupan perangkat dan gerbang tersisa dicatat
+pada [laporan penerimaan](M574_EXPIRY_VISIBILITY_AND_HANDLING.md). Pemasangan
+mandiri pada Poco F6 mengikuti penutupan resmi. M5.18 belum dimulai.
+
 ## M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
 
 Versi 0.5.17+98 / V95. Penerimaan fungsional lulus pada tiga perangkat. Quick Gudang 40/40, Quick Kasir 39/40 numerik, Deep Kasir 40/40 dan commit 6/6. Empat kondisi diterima Pemilik secara khusus. P7/P8 menuntaskan 8/8 putaran. Finalisasi memakai 0 putaran dan 0 benchmark ulang.

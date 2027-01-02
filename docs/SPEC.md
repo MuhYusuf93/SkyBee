@@ -1,5 +1,32 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa
+
+- Pemilik mengatur **Pendataan tanggal kedaluwarsa** pada Pengaturan toko →
+  Katalog, Stok & Fitur → Fitur katalog. Bawaan preset Sederhana dan
+  Berkembang mati, Operasional Lanjutan dan Custom hidup. Preferensi toko
+  lama, opsi per barang, tanggal, draft dan histori dipertahankan.
+- Visibilitas mengendalikan pendataan, menu, filter, ringkasan rutin dan
+  reminder. Kelayakan stok memakai tanggal kalender di zona toko dan
+  pembatasan batch sejak tanggal kedaluwarsa. FEFO, batch tanpa tanggal,
+  reservasi supplier, retur, dan karantina mengikuti kontrak yang berlaku.
+- Gudang lokal membuka Penanganan Kedaluwarsa untuk melihat batch expired,
+  batch mendekati tanggal dan riwayat pengeluaran. Referensi pada SKU tanpa
+  pelacakan hanya informasi. Nilai pool diketahui ditampilkan kepada Pemilik. Saat pendataan mati,
+  Pengeluaran stok per batch tetap menyediakan penyelesaian fakta lama.
+- Pengeluaran kolektif mengikat semua kuantitas ke pratinjau, alasan dan
+  konfirmasi fisik. Satu transaksi atomik mengurangi saldo dan nilai pool
+  dengan metode rata-rata bergerak, mempertahankan ledger sumber, sebab
+  expired dan audit per peran. Pengulangan payload sama idempoten. Waste
+  mencatat penyesuaian persediaan tanpa posting kas, refund atau HPP jual.
+- Jendela peringatan menggunakan 3, 5, 7, 14 atau 30 hari dengan bawaan
+  5 hari. Preferensi lama disimpan. Sakelar reminder mengikuti izin sistem
+  dan pengaturan notifikasi yang sudah ada. Matikan pendataan untuk
+  menghentikan reminder kedaluwarsa sambil mempertahankan stok minimum.
+- Kontrak kalender, kelayakan, FEFO, pratinjau dan pencatatan menjadi
+  dependensi dokumenter M5.18. Lot bahan, kuantitas pecahan dan kebijakan
+  domain bahan baku akan tetap terpisah. [Penerimaan](M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
+
 ## M5.8.4 · Adaptive Search Refinement
 
 - Quick dan Deep Kasir/Gudang memakai koreksi maksimum satu operasi per

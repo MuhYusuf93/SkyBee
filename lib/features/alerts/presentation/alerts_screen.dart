@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
+import '../../../data/database/schema.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/managed_text_field.dart';
@@ -71,6 +72,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
         if (mounted && !loaded && !busy) load();
       });
     }
+    final legacyExpiryEditor =
+        app!.database.schemaVersion < Schema.expiryHandlingVersion;
     return ManagementGate(
       child: Scaffold(
         appBar: AppBar(
@@ -91,7 +94,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
               if (busy)
                 LinearProgressIndicator(semanticsLabel: tr(context, 'loading')),
               if (status != null) Text(tr(context, status!)),
-              if (widget.notificationsOnly != true)
+              if (legacyExpiryEditor && widget.notificationsOnly != true)
                 ManagedTextField(
                   controller: days,
                   enabled: !busy,
@@ -110,7 +113,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       ? null
                       : (value) => setState(() => enabled = value),
                 ),
-              if (!kIsWeb || widget.notificationsOnly != true)
+              if ((!kIsWeb && widget.notificationsOnly != false) ||
+                  (legacyExpiryEditor && widget.notificationsOnly != true))
                 FilledButton(
                   onPressed: busy || !loaded
                       ? null
@@ -121,7 +125,9 @@ class _AlertsScreenState extends State<AlertsScreen> {
                             enabled: widget.notificationsOnly == false
                                 ? null
                                 : !kIsWeb && enabled,
-                            days: widget.notificationsOnly == true
+                            days:
+                                widget.notificationsOnly == true ||
+                                    !legacyExpiryEditor
                                 ? null
                                 : int.parse(days.text),
                           );

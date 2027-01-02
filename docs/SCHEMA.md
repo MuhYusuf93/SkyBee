@@ -1,5 +1,19 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## V96 · Penanganan kedaluwarsa
+
+V96 menambah `m5_store.expiry_reminders_enabled` dengan bawaan mengikuti
+pengiriman notifikasi yang telah dipilih. `expiry_warning_days` tetap
+menjadi sumber rentang dan migrasi mempertahankan nilai yang ada.
+`store_feature_policy.expiry_visible` serta fakta SKU/batch tidak ditulis
+ulang. `expiry_removals` mencatat ID, kunci idempotensi, hash payload, peran
+dan waktu. `inventory_operations.expiry_removal_id` mengaitkan penyesuaian
+setiap batch dengan header tersebut. Saldo, nilai, bukti pengurangan dan
+posting laporan tetap bersumber pada `stock_history` dan
+`finance_stock_causes`. Indeks parsial mengurutkan batch bertanggal dengan
+sisa positif, tanggal referensi, histori waste dan operasi berkelompok.
+Pembuatan baru dan peningkatan dari V95 memakai migrasi yang sama.
+
 ## Penyempurnaan penutup M5.17.3 · V92
 
 Migrasi membangun ulang `finance_payroll_legacy_reviews` dan

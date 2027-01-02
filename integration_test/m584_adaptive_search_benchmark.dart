@@ -50,7 +50,11 @@ void main() {
   }
   testWidgets('M5.8.4 matched search and transaction baseline', (tester) async {
     var samples = 0;
-    final tiers = const bool.fromEnvironment('KASIR_M584_DIAGNOSTIC')
+    // M5.7.4 reruns the ordinary catalog tier for the affected eligibility path.
+    // The historical benchmark and its stress tiers remain the default.
+    final tiers = const bool.fromEnvironment('KASIR_M574_SEARCH_REGRESSION')
+        ? [500]
+        : const bool.fromEnvironment('KASIR_M584_DIAGNOSTIC')
         ? [10002]
         : [500, 10002, if (Abi.current() == Abi.androidArm) 5000];
     for (final size in tiers) {

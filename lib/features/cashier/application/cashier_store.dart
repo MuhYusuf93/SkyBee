@@ -238,7 +238,7 @@ final class CashierStore {
       byId[id] = CashierProduct(
         row,
         expired ? 0 : saleable,
-        expiredStock: tracked && expiry ? availability[id]?.expired ?? 0 : 0,
+        expiredStock: tracked ? availability[id]?.expired ?? 0 : 0,
         reservedStock: tracked ? availability[id]?.reserved ?? 0 : 0,
         saleUnits: List.unmodifiable(unitsByProduct[id] ?? const []),
       );
@@ -301,7 +301,10 @@ final class CashierStore {
     final unreserved = physical - (batches?.reserved ?? 0);
     if (unreserved <= 0) return 0;
     final eligible = batches?.eligible ?? 0;
-    return expiry && eligible < unreserved ? eligible : unreserved;
+    // A legacy observation can have a dated lot even with tracking disabled
+    // on the master record. Its physical expiry still limits saleable stock.
+    final limitByLot = expiry || (batches?.expired ?? 0) > 0;
+    return limitByLot && eligible < unreserved ? eligible : unreserved;
   }
 
   Future<CashierProduct> product(
@@ -371,7 +374,7 @@ final class CashierStore {
       referenceExpired
           ? 0
           : _saleableQuantity(row, availability, tracked, expiry),
-      expiredStock: tracked && expiry ? availability?.expired ?? 0 : 0,
+      expiredStock: tracked ? availability?.expired ?? 0 : 0,
       reservedStock: tracked ? availability?.reserved ?? 0 : 0,
     );
   }

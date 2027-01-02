@@ -12,6 +12,7 @@ final class InventoryProduct {
     required this.expired,
     required this.undated,
     this.nearExpiry = 0,
+    this.expiryVisible = true,
     this.held = 0,
     List<ProductUnit> units = const [],
   }) : row = Map.unmodifiable(row),
@@ -21,6 +22,7 @@ final class InventoryProduct {
   final int expired;
   final int undated;
   final int nearExpiry;
+  final bool expiryVisible;
   final int held;
   EntityId get id => EntityId(row['id'] as String);
   String get name => row['name'] as String;

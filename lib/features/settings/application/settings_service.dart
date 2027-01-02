@@ -1,3 +1,8 @@
+import 'package:uuid/uuid.dart';
+import '../../../data/database/schema.dart';
+import '../../../core/time/store_clock.dart';
+import '../../../core/domain/value_types.dart' show CalendarDate;
+import '../domain/expiry_preferences.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/investor_schema.dart';
 import '../../../data/database/employee_schema.dart';
@@ -142,6 +147,44 @@ final class SettingsService {
       (await db.query('store_feature_policy', where: 'id=1')).single,
     );
   }
+
+  Future<CalendarDate> storeCalendarToday() =>
+      database.read((db) => storeCalendarTodayOn(db, access.clock));
+
+  static Future<CalendarDate> storeCalendarTodayOn(
+    DatabaseExecutor db,
+    StoreClock clock,
+  ) async {
+    final store = (await db.query(
+      'store_settings',
+      columns: ['time_zone'],
+      where: 'id=1',
+    )).single;
+    return clock.today(store['time_zone'] as String);
+  }
+
+  Future<ExpiryPreferences> expiryPreferences() => database.read((db) async {
+    await access.authorize(db);
+    final value = await expiryPreferencesOn(db);
+    await access.authorize(db);
+    return value;
+  });
+
+  Future<bool> hasRecordedExpiry() => database.read((db) async {
+    await access.authorize(db);
+    final result =
+        (await db.rawQuery('''
+      SELECT EXISTS(SELECT 1 FROM stock_batches
+        WHERE expiry_date IS NOT NULL AND remaining_quantity>0)
+      OR EXISTS(SELECT 1 FROM products WHERE is_deleted=0
+        AND stock_tracking_enabled=0 AND reference_expiry_date IS NOT NULL)
+      OR EXISTS(SELECT 1 FROM receipt_draft_lines l JOIN receipt_drafts d
+        ON d.id=l.draft_id WHERE d.status='draft' AND l.expiry_date IS NOT NULL) AS found
+      ''')).single['found'] ==
+        1;
+    await access.authorize(db);
+    return result;
+  });
 
   static Future<StockPolicyImpact> _impactOn(DatabaseExecutor db) async {
     final row = (await db.rawQuery(

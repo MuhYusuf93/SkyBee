@@ -353,6 +353,7 @@ extension DeepCashierSearch on ProductSearchService {
           ...matches.arguments,
           day,
           day,
+          day,
           if (after != null) ...[
             after.eligibility,
             if (popular) ...[

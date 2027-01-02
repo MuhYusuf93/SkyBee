@@ -4,6 +4,9 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/time/store_clock.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../../data/database/schema.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/domain/expiry_preferences.dart';
 import '../../management/application/management_service.dart';
 
 abstract interface class StockNotificationSink {
@@ -37,42 +40,57 @@ final class AlertService {
         final generation = options['alert_generation'] as int;
         final settings = (await dbTxn.query('store_settings')).single;
         final today = clock.today(settings['time_zone'] as String).iso;
-        final through = DateTime.parse(today)
-            .add(Duration(days: options['expiry_warning_days'] as int))
-            .toIso8601String()
-            .substring(0, 10);
-        final modern =
-            (await dbTxn.rawQuery('PRAGMA user_version')).single.values.single
-                as int >=
-            14;
+        final through = expiryThrough(
+          today,
+          options['expiry_warning_days'] as int,
+        );
+        final version = database.schemaVersion;
+        final modern = version >= 14;
+        final optionalExpiry = version >= Schema.expiryHandlingVersion;
+        final showExpiry =
+            !optionalExpiry || (await SettingsService.policyOn(dbTxn)).expiry;
+        // The current reminder concerns upcoming lots. Expired stock is handled
+        // in Gudang and still reduces saleable stock and low-stock thresholds.
+        final lowerBound = optionalExpiry ? 'AND b.expiry_date>?' : '';
         String? cursor;
         while (true) {
           final rows = await dbTxn.rawQuery(
             '''SELECT p.id,p.name,p.stock_quantity,p.min_stock,p.low_stock_enabled,p.expiry_enabled, ${modern ? 'p.stock_tracking_enabled,p.reference_expiry_date,' : '1 AS stock_tracking_enabled,NULL AS reference_expiry_date,'}
             COALESCE((SELECT SUM(b.remaining_quantity) FROM stock_batches b WHERE b.product_id=p.id AND b.expiry_date<=? AND b.remaining_quantity>0),0) AS expired,
-            COALESCE((SELECT SUM(b.remaining_quantity) FROM stock_batches b WHERE b.product_id=p.id AND b.expiry_date<=? AND b.remaining_quantity>0),0) AS due,
-            (SELECT MIN(b.expiry_date) FROM stock_batches b WHERE b.product_id=p.id AND b.expiry_date<=? AND b.remaining_quantity>0) AS first_due
+            ${showExpiry ? '''COALESCE((SELECT SUM(b.remaining_quantity) FROM stock_batches b
+              WHERE b.product_id=p.id AND b.expiry_date<=? $lowerBound AND b.remaining_quantity>0),0) AS due,
+              (SELECT MIN(b.expiry_date) FROM stock_batches b WHERE b.product_id=p.id
+              AND b.expiry_date<=? $lowerBound AND b.remaining_quantity>0) AS first_due''' : '0 AS due,NULL AS first_due'}
             FROM products p WHERE p.is_deleted=0 ${cursor == null ? '' : 'AND p.id COLLATE BINARY>?'}
             ORDER BY p.id COLLATE BINARY LIMIT 100''',
-            [today, through, through, ?cursor],
+            [
+              today,
+              if (showExpiry) ...[
+                through,
+                if (optionalExpiry) today,
+                through,
+                if (optionalExpiry) today,
+              ],
+              ?cursor,
+            ],
           );
           if (rows.isEmpty) break;
           for (final row in rows) {
+            final reference = row['reference_expiry_date'] as String?;
             final untrackedDue =
                 row['stock_tracking_enabled'] == 0 &&
-                row['reference_expiry_date'] != null &&
-                (row['reference_expiry_date'] as String).compareTo(through) <=
-                    0;
+                reference != null &&
+                reference.compareTo(through) <= 0 &&
+                (!optionalExpiry || reference.compareTo(today) > 0);
             final saleable =
-                (row['stock_quantity'] as int) -
-                (row['expiry_enabled'] == 1 ? row['expired'] as int : 0);
-            for (final kind in ['low_stock', 'expiry']) {
+                (row['stock_quantity'] as int) - (row['expired'] as int);
+            for (final kind in ['low_stock', if (showExpiry) 'expiry']) {
               final active = kind == 'low_stock'
                   ? row['stock_tracking_enabled'] != 0 &&
                         row['low_stock_enabled'] == 1 &&
                         saleable < (row['min_stock'] as int)
-                  : row['expiry_enabled'] == 1 &&
-                        ((row['due'] as int) > 0 || untrackedDue);
+                  : (row['due'] as int) > 0 ||
+                        (row['expiry_enabled'] == 1 && untrackedDue);
               final key = '$kind:${row['id']}';
               final previous = await dbTxn.query(
                 'alert_state',
@@ -138,14 +156,20 @@ final class AlertService {
 
   Future<void> deliver() => database.exclusive(_deliver);
   Future<void> _deliver(Database db) async {
+    final store = (await db.query('m5_store')).single;
+    final allowExpiry =
+        database.schemaVersion < Schema.expiryHandlingVersion ||
+        (store['expiry_reminders_enabled'] != 0 &&
+            (await SettingsService.policyOn(db)).expiry);
+    final expiryFilter = allowExpiry ? '' : " AND kind<>'expiry'";
     final options = {
-      ...(await db.query('m5_store')).single,
+      ...store,
       'language': (await db.query(
         'store_settings',
         columns: ['ui_language'],
       )).single['ui_language'],
       'count': (await db.rawQuery(
-        'SELECT count(*) AS n FROM alert_state WHERE active=1',
+        'SELECT count(*) AS n FROM alert_state WHERE active=1$expiryFilter',
       )).single['n'],
     };
     final enabled =
@@ -165,7 +189,7 @@ final class AlertService {
         final rows = await db.query(
           'alert_state',
           columns: ['notification_id', 'fingerprint'],
-          where: 'active=1 AND notification_id>?',
+          where: 'active=1 AND notification_id>?$expiryFilter',
           whereArgs: [after],
           orderBy: 'notification_id',
           limit: 100,
@@ -200,7 +224,10 @@ final class AlertService {
       for (final row in rows) {
         final id = row['notification_id'] as int;
         if (id >= summaryId) throw StateError('notificationIdExhausted');
-        if (!enabled || count > 5 || row['active'] == 0) {
+        if (!enabled ||
+            count > 5 ||
+            row['active'] == 0 ||
+            (!allowExpiry && row['kind'] == 'expiry')) {
           if (row['delivered_fingerprint'] != null) {
             await sink.cancel(id);
             await db.update(
@@ -234,9 +261,13 @@ final class AlertService {
     access!.requireAccess();
     return database.read((db) async {
       await access!.authorize(db);
+      final showExpiry =
+          database.schemaVersion < Schema.expiryHandlingVersion ||
+          (await SettingsService.policyOn(db)).expiry;
       final rows = await db.query(
         'alert_state',
-        where: 'active=1 AND notification_id>?',
+        where:
+            'active=1 AND notification_id>?${showExpiry ? '' : " AND kind<>'expiry'"}',
         whereArgs: [after],
         orderBy: 'notification_id',
         limit: 50,

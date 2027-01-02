@@ -10,6 +10,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/installation_identity.dart';
 import '../../catalog/domain/product_repository.dart';
+import '../../settings/application/settings_service.dart';
 import '../../inventory/application/inventory_service.dart';
 import '../../inventory/domain/receipt_line_input.dart';
 import '../../inventory/domain/stock_input.dart';
@@ -565,7 +566,7 @@ final class LanHost {
     };
   });
 
-  LanJson _catalogProduct(InventoryProduct product) => {
+  LanJson _catalogProduct(InventoryProduct product, bool expiryVisible) => {
     'id': product.id.value,
     'name': product.displayName,
     if (product.groupWithAlternatives case final group?) 'group': group.value,
@@ -575,6 +576,7 @@ final class LanHost {
     'quantity': product.quantity,
     'free': product.saleable,
     'tracked': product.stockTracked,
+    'expiryAllowed': expiryVisible && product.expiryEnabled,
     'price': product.priceMinor,
     'packSize': product.packSize,
     'packLabel': product.packLabel,
@@ -586,8 +588,10 @@ final class LanHost {
     bool includeUnits, {
     String? matchedUnit,
   }) async {
-    if (!includeUnits || items.isEmpty) {
-      return items.map(_catalogProduct).toList();
+    if (items.isEmpty) return const [];
+    final expiryVisible = (await SettingsService.policyOn(db)).expiry;
+    if (!includeUnits) {
+      return items.map((item) => _catalogProduct(item, expiryVisible)).toList();
     }
     final marks = List.filled(items.length, '?').join(',');
     final rows = await db.rawQuery(
@@ -612,7 +616,7 @@ final class LanHost {
     return [
       for (final product in items)
         {
-          ..._catalogProduct(product),
+          ..._catalogProduct(product, expiryVisible),
           'baseUnit': product.baseUnit,
           'units': byProduct[product.id.value] ?? const <LanJson>[],
           'matchedUnit': ?matchedUnit,

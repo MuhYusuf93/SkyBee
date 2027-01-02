@@ -11,6 +11,7 @@ import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_settlement_audit_schema.dart';
 import '../../../data/database/finance_settlement_refinement_schema.dart';
 import '../../../data/database/finance_sources.dart';
+import '../../../data/database/schema.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
 import '../../../data/database/investor_schema.dart';
@@ -87,6 +88,9 @@ abstract final class FinanceValidation {
     }
     if (version >= businessIntegrityVersion) {
       await _validateStockCauses(db, invalid);
+      if (version >= Schema.expiryHandlingVersion) {
+        await _validateExpiryRemovals(db, invalid);
+      }
       await _validatePeriodCloses(db, invalid);
       await _validateTaxSettlements(db, invalid);
       await _validateReceiptFunding(db, invalid);
@@ -889,6 +893,33 @@ abstract final class FinanceValidation {
           WHERE r.operation_id=c.operation_id),0) LIMIT 1''')).isNotEmpty) {
       throw invalid;
     }
+  }
+
+  /// Correlating previously valid stock disclosures must not create unattested
+  /// headers, duplicate batches, or associations with unrelated stock history.
+  static Future<void> _validateExpiryRemovals(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    final violations = await db.rawQuery('''
+      SELECT 1 FROM expiry_removals e
+      WHERE NOT EXISTS(SELECT 1 FROM inventory_operations o WHERE o.expiry_removal_id=e.id)
+        OR 1<>(SELECT count(*) FROM audit_log a WHERE a.entity_id=e.id
+          AND a.actor_role=e.actor AND a.mode='management'
+          AND a.created_at>=e.created_at AND a.action='expired_stock_removed')
+      UNION ALL
+      SELECT 1 FROM inventory_operations o JOIN expiry_removals e ON e.id=o.expiry_removal_id
+      WHERE o.kind<>'waste' OR o.created_at<>e.created_at
+        OR NOT EXISTS(SELECT 1 FROM finance_stock_causes c WHERE c.operation_id=o.id
+          AND c.cause='expired' AND c.actor=e.actor)
+        OR 1<>(SELECT count(*) FROM stock_history h WHERE h.inventory_operation_id=o.id
+          AND h.kind='waste' AND h.stock_batch_id IS NOT NULL AND h.product_id=o.product_id)
+      UNION ALL
+      SELECT 1 FROM inventory_operations o JOIN stock_history h ON h.inventory_operation_id=o.id
+      WHERE o.expiry_removal_id IS NOT NULL
+      GROUP BY o.expiry_removal_id,h.stock_batch_id HAVING count(*)>1
+      LIMIT 1''');
+    if (violations.isNotEmpty) throw invalid;
   }
 
   static Future<void> _validateStockCauses(

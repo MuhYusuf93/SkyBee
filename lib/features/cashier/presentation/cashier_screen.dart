@@ -110,6 +110,8 @@ class _CashierBodyState extends State<_CashierBody>
     with WidgetsBindingObserver {
   String? name;
   bool _firstProduct = false;
+  bool _showExpiry = false;
+  late final StreamSubscription<Object?> _expiryRestore;
   StoreUiPreferences _ui = const StoreUiPreferences();
 
   String zone = 'Asia/Jakarta';
@@ -145,6 +147,7 @@ class _CashierBodyState extends State<_CashierBody>
   @override
   void dispose() {
     _priceRefresh?.cancel();
+    _expiryRestore.cancel();
     WidgetsBinding.instance.removeObserver(this);
     searchFocus.dispose();
     super.dispose();
@@ -158,6 +161,11 @@ class _CashierBodyState extends State<_CashierBody>
       const Duration(seconds: 30),
       (_) => unawaited(_refreshPricing(warmSearch: true)),
     );
+    _expiryRestore = context.read<AppServices>().database.replacements.listen((
+      _,
+    ) {
+      unawaited(_preferences());
+    });
     unawaited(_preferences());
   }
 
@@ -199,8 +207,10 @@ class _CashierBodyState extends State<_CashierBody>
       final settings = await service.cashierInfo();
       var ui = _ui;
       var firstProduct = _firstProduct;
+      var showExpiry = _showExpiry;
       try {
         ui = await service.storeUiPreferences();
+        showExpiry = (await service.featurePolicy()).expiry;
         firstProduct = await service.firstProductNeeded();
       } on Object {
         // Keep the shop title usable if the display preference is unavailable.
@@ -209,6 +219,7 @@ class _CashierBodyState extends State<_CashierBody>
         setState(() {
           _ui = ui;
           _firstProduct = firstProduct;
+          _showExpiry = showExpiry;
           name = settings['name'] as String?;
           zone = settings['time_zone'] as String;
         });
@@ -679,6 +690,7 @@ class _CashierBodyState extends State<_CashierBody>
                 body: _SearchPane(
                   focusNode: searchFocus,
                   showFavorites: _ui.favorites,
+                  showExpiry: _showExpiry,
                   favoritesExpanded: _favoritesExpanded,
                   toggleFavorites: _toggleFavorites,
                   shortcuts: [
@@ -699,12 +711,13 @@ class _SearchPane extends StatefulWidget {
   const _SearchPane({
     required this.focusNode,
     required this.showFavorites,
+    required this.showExpiry,
     required this.favoritesExpanded,
     required this.toggleFavorites,
     required this.shortcuts,
   });
   final FocusNode focusNode;
-  final bool showFavorites;
+  final bool showFavorites, showExpiry;
   final bool favoritesExpanded;
   final VoidCallback toggleFavorites;
   final List<Widget> shortcuts;
@@ -962,6 +975,7 @@ class _SearchPaneState extends State<_SearchPane> {
         builder: (_) => ScaffoldMessenger(
           child: DeepCashierSearchScreen(
             global: initial,
+            showExpiry: widget.showExpiry,
             cart: cart,
             group: group,
           ),
@@ -1079,7 +1093,7 @@ class _SearchPaneState extends State<_SearchPane> {
             subtitle: Text(
               ''
               '${search.similarIds.contains(product.id) && !learned ? '${tr(context, 'm58SimilarWords')} · ' : ''}'
-              '${unit == null ? operationalMoneyLabel(context, product.price.amountMinor) : '${unit.label} × ${unit.factor} · ${normalCashierUnitPrice(context, product, unit)}'} · ${cashierAvailabilityLabel(context, product, requested: inCart + wanted)}',
+              '${unit == null ? operationalMoneyLabel(context, product.price.amountMinor) : '${unit.label} × ${unit.factor} · ${normalCashierUnitPrice(context, product, unit)}'} · ${cashierAvailabilityLabel(context, product, requested: inCart + wanted, showExpiry: widget.showExpiry)}',
             ),
             enabled:
                 product.canSell(1) || product.groupWithAlternatives != null,

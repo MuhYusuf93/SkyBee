@@ -8,6 +8,8 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../../data/database/schema.dart';
+import '../../settings/application/settings_service.dart';
 import '../../management/application/management_service.dart';
 import '../domain/inventory_models.dart';
 import '../domain/stock_valuation.dart';
@@ -393,6 +395,12 @@ final class ReceiptDraftService {
     if (line == null) {
       throw const AppError('m53ReceiptDraftChanged');
     }
+    final expiryHidden =
+        database.schemaVersion >= Schema.expiryHandlingVersion &&
+        !(await SettingsService.policyOn(db)).expiry;
+    if (expiryHidden && expiry != null && expiry.iso != line.expiry?.iso) {
+      throw const AppError('m574TrackingDisabled');
+    }
     await _posting.requirePurchaseUnitOn(db, line.productId, input);
     await _validateReceiptLineOn(
       db,
@@ -400,7 +408,7 @@ final class ReceiptDraftService {
       input,
       cost,
       confirmedFree,
-      expiry,
+      expiryHidden ? null : expiry,
     );
     await db.update(
       'receipt_draft_lines',
@@ -415,7 +423,7 @@ final class ReceiptDraftService {
         },
         'cost_micros': cost?.micros,
         'confirmed_free': confirmedFree ? 1 : 0,
-        'expiry_date': expiry?.iso,
+        'expiry_date': expiryHidden ? line.expiry?.iso : expiry?.iso,
       },
       where: 'id=?',
       whereArgs: [lineId.value],
@@ -445,7 +453,12 @@ final class ReceiptDraftService {
       StockPurchase(input, cost).totalMicros;
       PurchaseCostInput.known(cost, confirmedFree: confirmedFree);
     }
-    if (expiry != null) validateNewExpiry(expiry, access.clock.now);
+    if (expiry != null) {
+      validateNewExpiryForStore(
+        expiry,
+        await SettingsService.storeCalendarTodayOn(db, access.clock),
+      );
+    }
   }
 
   /// A one-step correction keeps the saved unit, purchase basis and expiry.
@@ -644,6 +657,11 @@ final class ReceiptDraftService {
     )).single;
     if (settings['time_zone'] != doc.row['time_zone']) {
       throw const AppError('m53ReceiptDraftChanged');
+    }
+    if (database.schemaVersion >= Schema.expiryHandlingVersion &&
+        doc.lines.any((line) => line.expiry != null) &&
+        !(await SettingsService.policyOn(db)).expiry) {
+      throw const AppError('m574DatedDraft');
     }
     await _posting.relation(db, 'suppliers', doc.supplierId);
     for (final line in doc.lines) {

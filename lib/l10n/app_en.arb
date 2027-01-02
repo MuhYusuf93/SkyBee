@@ -10708,5 +10708,209 @@
   "productPhotoBackupInclude": "Include product photos",
   "productPhotoBackupManual": "Applies to manual local and Drive backups. Scheduled backups keep business data only.",
   "productPhotoBackupSpace": "Free up storage and try the photo backup or restore again.",
-  "productPhotoBackupFailed": "Couldn't back up every product photo. Check missing or damaged photos and try again."
+  "productPhotoBackupFailed": "Couldn't back up every product photo. Check missing or damaged photos and try again.",
+  "m574Handling": "Expiry Handling",
+  "@m574Handling": {
+    "description": "Expiry visibility and handling: m574Handling."
+  },
+  "m574Tracking": "Expiry date tracking",
+  "@m574Tracking": {
+    "description": "Expiry visibility and handling: m574Tracking."
+  },
+  "m574TrackingHelp": "Record dates, monitor stock and handle expired goods.",
+  "@m574TrackingHelp": {
+    "description": "Expiry visibility and handling: m574TrackingHelp."
+  },
+  "m574TrackingDisabled": "Enable expiry date tracking in Catalog features to use this action.",
+  "@m574TrackingDisabled": {
+    "description": "Expiry visibility and handling: m574TrackingDisabled."
+  },
+  "m574KeepDates": "Existing dates stay on record. Expired stock stays unavailable for sale. Use Stock removal in the product details to handle these batches.",
+  "@m574KeepDates": {
+    "description": "Expiry visibility and handling: m574KeepDates."
+  },
+  "m574DatedDraft": "This draft keeps its recorded dates. Re-enable expiry date tracking to post it with those dates, or review and remove the affected lines explicitly.",
+  "@m574DatedDraft": {
+    "description": "Expiry visibility and handling: m574DatedDraft."
+  },
+  "m574ExpiryReminders": "Expiry notifications",
+  "@m574ExpiryReminders": {
+    "description": "Expiry visibility and handling: m574ExpiryReminders."
+  },
+  "m574ReminderHelp": "Uses the store\u2019s notification settings and the device\u2019s permission.",
+  "@m574ReminderHelp": {
+    "description": "Expiry visibility and handling: m574ReminderHelp."
+  },
+  "m574Expired": "Expired",
+  "@m574Expired": {
+    "description": "Expiry visibility and handling: m574Expired."
+  },
+  "m574Upcoming": "Expiring soon",
+  "@m574Upcoming": {
+    "description": "Expiry visibility and handling: m574Upcoming."
+  },
+  "m574History": "History",
+  "@m574History": {
+    "description": "Expiry visibility and handling: m574History."
+  },
+  "m574Search": "Product name, code or barcode",
+  "@m574Search": {
+    "description": "Expiry visibility and handling: m574Search."
+  },
+  "m574Batches": "Batches",
+  "@m574Batches": {
+    "description": "Expiry visibility and handling: m574Batches."
+  },
+  "m574EstimatedValue": "Estimated stock value",
+  "@m574EstimatedValue": {
+    "description": "Expiry visibility and handling: m574EstimatedValue."
+  },
+  "m574KnownSubtotal": "Known cost subtotal",
+  "@m574KnownSubtotal": {
+    "description": "Expiry visibility and handling: m574KnownSubtotal."
+  },
+  "m574UnknownValue": "Some inventory costs are unknown.",
+  "@m574UnknownValue": {
+    "description": "Expiry visibility and handling: m574UnknownValue."
+  },
+  "m574SelectPage": "Select all available batches on this page",
+  "@m574SelectPage": {
+    "description": "Expiry visibility and handling: m574SelectPage."
+  },
+  "m574Selected": "Selected batches",
+  "@m574Selected": {
+    "description": "Expiry visibility and handling: m574Selected."
+  },
+  "m574ClearSelection": "Clear selection",
+  "@m574ClearSelection": {
+    "description": "Expiry visibility and handling: m574ClearSelection."
+  },
+  "m574NoExpired": "No expired stock or reference dates.",
+  "@m574NoExpired": {
+    "description": "Expiry visibility and handling: m574NoExpired."
+  },
+  "m574NoUpcoming": "No stock or reference dates expiring within this window.",
+  "@m574NoUpcoming": {
+    "description": "Expiry visibility and handling: m574NoUpcoming."
+  },
+  "m574NoResults": "No products match your search.",
+  "@m574NoResults": {
+    "description": "Expiry visibility and handling: m574NoResults."
+  },
+  "m574NoHistory": "No expiry removals recorded.",
+  "@m574NoHistory": {
+    "description": "Expiry visibility and handling: m574NoHistory."
+  },
+  "m574PreviousPage": "Previous page",
+  "@m574PreviousPage": {
+    "description": "Expiry visibility and handling: m574PreviousPage."
+  },
+  "m574DaysRemaining": "days remaining",
+  "@m574DaysRemaining": {
+    "description": "Expiry visibility and handling: m574DaysRemaining."
+  },
+  "m574ProductDetail": "Product details",
+  "@m574ProductDetail": {
+    "description": "Expiry visibility and handling: m574ProductDetail."
+  },
+  "m574Batch": "Batch",
+  "@m574Batch": {
+    "description": "Expiry visibility and handling: m574Batch."
+  },
+  "m574Remaining": "Physical stock remaining",
+  "@m574Remaining": {
+    "description": "Expiry visibility and handling: m574Remaining."
+  },
+  "m574ReferenceOnly": "Reference date for an untracked product",
+  "@m574ReferenceOnly": {
+    "description": "Expiry visibility and handling: m574ReferenceOnly."
+  },
+  "m574Reserved": "Reserved for supplier return",
+  "@m574Reserved": {
+    "description": "Expiry visibility and handling: m574Reserved."
+  },
+  "m574Review": "Review stock removal",
+  "@m574Review": {
+    "description": "Expiry visibility and handling: m574Review."
+  },
+  "m574NoCash": "This reduces inventory. Cash and refunds are handled separately.",
+  "@m574NoCash": {
+    "description": "Expiry visibility and handling: m574NoCash."
+  },
+  "m574RemovalQuantity": "Quantity to remove",
+  "@m574RemovalQuantity": {
+    "description": "Expiry visibility and handling: m574RemovalQuantity."
+  },
+  "m574Available": "Available to remove",
+  "@m574Available": {
+    "description": "Expiry visibility and handling: m574Available."
+  },
+  "m574QuantityInvalid": "Enter a positive quantity up to the available stock.",
+  "@m574QuantityInvalid": {
+    "description": "Expiry visibility and handling: m574QuantityInvalid."
+  },
+  "m574AllAvailable": "Use all available",
+  "@m574AllAvailable": {
+    "description": "Expiry visibility and handling: m574AllAvailable."
+  },
+  "m574UpdatePreview": "Update preview",
+  "@m574UpdatePreview": {
+    "description": "Expiry visibility and handling: m574UpdatePreview."
+  },
+  "m574EstimatedReduction": "Estimated decrease in inventory value",
+  "@m574EstimatedReduction": {
+    "description": "Expiry visibility and handling: m574EstimatedReduction."
+  },
+  "m574DefaultReason": "Expired goods removed from inventory",
+  "@m574DefaultReason": {
+    "description": "Expiry visibility and handling: m574DefaultReason."
+  },
+  "m574RemovalReason": "Enter a reason of 1 to 300 characters.",
+  "@m574RemovalReason": {
+    "description": "Expiry visibility and handling: m574RemovalReason."
+  },
+  "m574PhysicalConfirmation": "The goods have been removed from physical inventory.",
+  "@m574PhysicalConfirmation": {
+    "description": "Expiry visibility and handling: m574PhysicalConfirmation."
+  },
+  "m574ConfirmRemoval": "Confirm removal",
+  "@m574ConfirmRemoval": {
+    "description": "Expiry visibility and handling: m574ConfirmRemoval."
+  },
+  "m574RemoveStock": "Remove stock",
+  "@m574RemoveStock": {
+    "description": "Expiry visibility and handling: m574RemoveStock."
+  },
+  "m574StockRemoval": "Stock removal",
+  "@m574StockRemoval": {
+    "description": "Expiry visibility and handling: m574StockRemoval."
+  },
+  "m574RemovalSaved": "Stock removal recorded.",
+  "@m574RemovalSaved": {
+    "description": "Expiry visibility and handling: m574RemovalSaved."
+  },
+  "m574BatchNotExpired": "The selected batch has not expired.",
+  "@m574BatchNotExpired": {
+    "description": "Expiry visibility and handling: m574BatchNotExpired."
+  },
+  "m574InvalidSelection": "Select available batches from the current page.",
+  "@m574InvalidSelection": {
+    "description": "Expiry visibility and handling: m574InvalidSelection."
+  },
+  "m574HistoryUnavailable": "The stock removal record is unavailable.",
+  "@m574HistoryUnavailable": {
+    "description": "Expiry visibility and handling: m574HistoryUnavailable."
+  },
+  "m574Owner": "Owner",
+  "@m574Owner": {
+    "description": "Expiry visibility and handling: m574Owner."
+  },
+  "m574Warehouse": "Warehouse staff",
+  "@m574Warehouse": {
+    "description": "Expiry visibility and handling: m574Warehouse."
+  },
+  "m574Saved": "Settings saved.",
+  "@m574Saved": {
+    "description": "Expiry visibility and handling: m574Saved."
+  }
 }

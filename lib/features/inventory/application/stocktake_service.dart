@@ -6,6 +6,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../../data/database/schema.dart';
 import '../../management/application/management_service.dart';
 import '../domain/inventory_models.dart';
 import '../domain/stock_rules.dart';
@@ -421,6 +422,11 @@ final class StocktakeService {
     } else if (input?.productUnitId != null) {
       throw const AppError('m511UnitInvalid');
     }
+    if (database.schemaVersion >= Schema.expiryHandlingVersion &&
+        (expiry != null || clearExpiry) &&
+        (clearExpiry ? null : expiry?.iso) != row['observed_expiry']) {
+      await _requireStocktakeExpiryOn(db, line.productId);
+    }
     if ((expiry != null || clearExpiry) && row['baseline_batch_id'] != null) {
       throw const AppError('m53StocktakeFrozenBatch');
     }
@@ -575,6 +581,16 @@ final class StocktakeService {
     );
   }, requireIntent: requireIntent);
 
+  Future<void> _requireStocktakeExpiryOn(
+    DatabaseExecutor db,
+    EntityId product,
+  ) async {
+    if (!(await SettingsService.policyOn(db)).expiry ||
+        (await _posting.product(db, product))['expiry_enabled'] != 1) {
+      throw const AppError('m574TrackingDisabled');
+    }
+  }
+
   Future<StocktakeDraft> addStocktakeBatch(
     EntityId id,
     int revision,
@@ -582,8 +598,11 @@ final class StocktakeService {
     CalendarDate? expiry,
   }) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision);
-    if (!doc.lines.any((l) => l.id == lineId)) {
-      throw const AppError('m53StocktakeChanged');
+    final line = doc.lines.where((line) => line.id == lineId).firstOrNull;
+    if (line == null) throw const AppError('m53StocktakeChanged');
+    if (expiry != null &&
+        database.schemaVersion >= Schema.expiryHandlingVersion) {
+      await _requireStocktakeExpiryOn(db, line.productId);
     }
     final last = await db.query(
       'stocktake_observations',

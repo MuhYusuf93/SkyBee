@@ -449,7 +449,8 @@ class _DetailBody extends StatelessWidget {
                   product.valueMicros,
                 ))
                   Text(tr(context, warning)),
-                if (product.stockTracked)
+                if (product.stockTracked &&
+                    (product.expiryVisible || product.expired > 0))
                   Text(
                     AppLocalizations.of(context)!.stockSummary(
                       product.quantity,
@@ -461,7 +462,7 @@ class _DetailBody extends StatelessWidget {
                   Text(
                     '${tr(context, 'm56Held')}: ${product.held} ${product.baseUnit}',
                   ),
-                if (product.undated > 0)
+                if (product.expiryVisible && product.undated > 0)
                   Text(tr(context, 'someStockHasNoRecordedExpiryDate')),
                 if (product.stockTracked)
                   Text(
@@ -485,7 +486,8 @@ class _DetailBody extends StatelessWidget {
                   Text(
                     '${tr(context, 'm52ReferenceCost')}: ${operationalMoneyCostLabel(context, product.referenceCostMicros, currency: CurrencyPolicy.forCode(product.row['currency_code'] as String))}',
                   ),
-                  if (product.row['reference_expiry_date'] != null)
+                  if ((product.expiryVisible || product.referenceExpired) &&
+                      product.row['reference_expiry_date'] != null)
                     Text(
                       '${tr(context, 'trackExpiry')}: ${product.row['reference_expiry_date']}',
                     ),
@@ -744,15 +746,27 @@ class _DetailBody extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      AppLocalizations.of(context)!.batchUnits(
-                        batch.remaining,
-                        batch.expiry?.iso ?? tr(context, 'dateNotRecorded'),
-                      ),
+                      product.expiryVisible
+                          ? AppLocalizations.of(context)!.batchUnits(
+                              batch.remaining,
+                              batch.expiry?.iso ??
+                                  tr(context, 'dateNotRecorded'),
+                            )
+                          : '${batch.remaining} ${product.baseUnit}'
+                                '${batch.expiry == null ? '' : ' · ${batch.expiry!.iso}'}',
                     ),
-                    trailing: product.isDeleted
+                    subtitle: Text(
+                      '${tr(context, 'm574Batch')} ${batch.id.value.substring(0, 8)}',
+                    ),
+                    trailing: product.isDeleted || batch.remaining == 0
                         ? null
                         : IconButton(
-                            tooltip: tr(context, 'recordDamagedOrExpiredStock'),
+                            tooltip: tr(
+                              context,
+                              product.expiryVisible
+                                  ? 'recordDamagedOrExpiredStock'
+                                  : 'm574StockRemoval',
+                            ),
                             icon: const Icon(Icons.remove_circle_outline),
                             onPressed: state.busy
                                 ? null

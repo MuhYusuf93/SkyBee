@@ -17,6 +17,8 @@ import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/protected_dialog.dart';
 import '../application/settings_service.dart';
 import '../domain/store_profile.dart';
+import '../domain/expiry_preferences.dart';
+import '../../../data/database/schema.dart';
 import '../../pricing/domain/adaptive_pricing_features.dart';
 import 'store_profile_simulation.dart';
 import 'store_mode_comparison.dart';
@@ -140,11 +142,7 @@ List<ProfileToggle> profileControls(
       config.barcode,
       (value) => config.copyWith(barcode: value),
     ),
-    (
-      'stockAndExpiryWarnings',
-      config.expiry,
-      (value) => config.copyWith(expiry: value),
-    ),
+    ('m574Tracking', config.expiry, (value) => config.copyWith(expiry: value)),
     (
       'storeProfileWarranty',
       config.warranty,
@@ -292,6 +290,9 @@ class StoreProfileOptions extends StatelessWidget {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(tr(context, label)),
+            subtitle: label == 'm574Tracking'
+                ? Text(tr(context, 'm574TrackingHelp'))
+                : null,
             value: enabled,
             onChanged: onChanged == null
                 ? null
@@ -352,6 +353,12 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
   StoreProfile? baseline;
   StoreProfileValues? draft;
   StoreProfileTemplate? choice;
+  ExpiryPreferences? expiryBaseline, expiryDraft;
+  bool get _hasExpiryControls =>
+      widget.section == SettingsTarget.catalogOptions &&
+      (widget.option == null || widget.option == 'm574Tracking') &&
+      context.read<AppServices>().database.schemaVersion >=
+          Schema.expiryHandlingVersion;
   String? error;
   bool busy = false;
 
@@ -359,6 +366,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
       baseline != null &&
       draft != null &&
       (choice != null ||
+          (draft!.expiry && expiryDraft != expiryBaseline) ||
           !mapEquals(baseline!.values.comparison, draft!.comparison));
 
   Map<String, bool> _previewControls(StoreProfileValues values) => {
@@ -392,11 +400,16 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
 
   Future<void> load() async {
     try {
-      final value = await context.read<AppServices>().settings.storeProfile();
+      final settings = context.read<AppServices>().settings;
+      final value = await settings.storeProfile();
+      final exp = _hasExpiryControls
+          ? await settings.expiryPreferences()
+          : null;
       if (!mounted) return;
       setState(() {
         baseline = value;
         draft = value.values;
+        expiryBaseline = expiryDraft = exp;
         choice = null;
         error = null;
       });
@@ -433,6 +446,11 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
         throw const AppError('m53PolicyChanged');
       }
       if (!mounted) return;
+      final losingExpiry =
+          preview.before.values.expiry &&
+          !preview.values.expiry &&
+          await settings.hasRecordedExpiry();
+      if (!mounted) return;
       final before = _previewControls(preview.before.values);
       final after = _previewControls(preview.values);
       final confirmed = await showManagedDialog<bool>(
@@ -446,6 +464,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(tr(context, 'storeProfileKeepRecords')),
+                  if (losingExpiry) Text(tr(context, 'm574KeepDates')),
                   Text(
                     '${tr(context, 'products')} · ${preview.impact.products}',
                   ),
@@ -511,8 +530,19 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
       await settings.applyStoreProfile(
         preview,
         preserveUnrelatedCost: widget.section != null,
+        expiryPreferences:
+            preview.values.expiry && expiryDraft != expiryBaseline
+            ? (before: expiryBaseline!, after: expiryDraft!)
+            : null,
       );
-      if (mounted) await load();
+      if (mounted) {
+        await load();
+        if (mounted && _hasExpiryControls) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(tr(context, 'm574Saved'))));
+        }
+      }
     } on Object catch (failure) {
       if (mounted) setState(() => error = safeError(failure));
     } finally {
@@ -617,6 +647,56 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                       ? null
                       : (value) => setState(() => draft = value),
                 ),
+              if (_hasExpiryControls &&
+                  draft!.expiry &&
+                  expiryDraft != null) ...[
+                const Divider(),
+                Text(
+                  tr(context, 'm574Expired'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<int>(
+                  key: ValueKey(expiryDraft!.days),
+                  initialValue: expiryDraft!.days,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm5ExpiryDays'),
+                  ),
+                  items: [
+                    for (final days in {
+                      ...expiryWarningOptions,
+                      expiryDraft!.days,
+                    })
+                      DropdownMenuItem(value: days, child: Text('$days')),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (days) {
+                          if (days != null) {
+                            setState(
+                              () => expiryDraft = (
+                                days: days,
+                                reminders: expiryDraft!.reminders,
+                              ),
+                            );
+                          }
+                        },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(tr(context, 'm574ExpiryReminders')),
+                  subtitle: Text(tr(context, 'm574ReminderHelp')),
+                  value: expiryDraft!.reminders,
+                  onChanged: busy
+                      ? null
+                      : (enabled) => setState(
+                          () => expiryDraft = (
+                            days: expiryDraft!.days,
+                            reminders: enabled,
+                          ),
+                        ),
+                ),
+              ],
               FilledButton(
                 onPressed: dirty && !busy ? apply : null,
                 child: Text(tr(context, 'm53PolicyPreview')),

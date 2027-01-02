@@ -8,6 +8,7 @@ String cashierAvailabilityLabel(
   BuildContext context,
   CashierProduct product, {
   required int requested,
+  bool showExpiry = true,
 }) => [
   if (product.archived)
     tr(context, 'productIsArchivedRestoreItFirst')
@@ -17,7 +18,9 @@ String cashierAvailabilityLabel(
     else if (product.stockTracked)
       '${tr(context, 'm3Available')}: ${product.saleable}',
     if (product.physicalStock == 0) tr(context, 'cashierStockEmpty'),
-    if (product.referenceExpired || product.expiredStock > 0)
+    if (product.referenceExpired ||
+        (product.expiredStock > 0 &&
+            (showExpiry || !product.canSell(requested))))
       tr(context, 'cashierStockExpired'),
     if (product.reservedStock > 0) tr(context, 'cashierStockReserved'),
     if (!product.canSell(requested) &&

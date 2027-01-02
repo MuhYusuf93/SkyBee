@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../l10n/localization.dart';
-import '../domain/product_entry_rules.dart';
 import '../../management/presentation/protected_dialog.dart';
 
 /// Optional calendar input. Cancellation preserves the exact prior value;
@@ -52,12 +51,18 @@ class ExpiryDateField extends StatelessWidget {
             onPressed: !enabled
                 ? null
                 : () async {
-                    final access = context.read<AppServices>().management;
+                    final app = context.read<AppServices>();
+                    final access = app.management;
                     final generation = access.generation;
-                    final today = access.clock.now.toLocal();
+                    final today = DateTime.parse(
+                      (await app.settings.storeCalendarToday()).iso,
+                    );
+                    if (!context.mounted || generation != access.generation) {
+                      return;
+                    }
                     final first = physicalObservation
                         ? DateTime(1)
-                        : firstNewExpiry(access.clock.now);
+                        : DateTime(today.year, today.month, today.day + 1);
                     final last = DateTime(today.year + 100, 12, 31);
                     final old = DateTime.tryParse(controller.text);
                     final initial =

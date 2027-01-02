@@ -921,6 +921,7 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
             product: p,
             observation: observation,
             unitsEnabled: policy.packaging,
+            expiryEnabled: policy.expiry && p.expiryEnabled,
             suggestedUnit: widget.suggestedUnit,
             onSave: (input, expiry, components) async {
               check();
@@ -930,7 +931,11 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
                 observation.id,
                 input,
                 expiry: observation.newBatch ? expiry : null,
-                clearExpiry: observation.newBatch && expiry == null,
+                clearExpiry:
+                    policy.expiry &&
+                    p.expiryEnabled &&
+                    observation.newBatch &&
+                    expiry == null,
                 components: components,
               );
             },
@@ -1028,9 +1033,10 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        '${tr(context, 'm53StocktakeExpiry')}: ${row.expiry?.iso ?? '—'}',
-                      ),
+                      if (row.expiry case final date?)
+                        Text(
+                          '${tr(context, 'm53StocktakeExpiry')}: ${date.iso}',
+                        ),
                       Text(
                         '${tr(context, 'm53StocktakeSystem')}: ${row.baselineQuantity}',
                       ),

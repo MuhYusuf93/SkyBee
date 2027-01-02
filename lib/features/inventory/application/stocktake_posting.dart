@@ -239,6 +239,19 @@ extension StocktakePosting on StocktakeService {
     String reason,
     List<StocktakeCausePortion> causes,
   ) async {
+    if (database.schemaVersion >= Schema.expiryHandlingVersion &&
+        (!(await SettingsService.policyOn(db)).expiry ||
+            product['expiry_enabled'] != 1) &&
+        (await db.query(
+          'stocktake_observations',
+          columns: ['id'],
+          where:
+              'line_id=? AND baseline_batch_id IS NULL AND observed_expiry IS NOT NULL AND counted_quantity>0',
+          whereArgs: [line.id.value],
+          limit: 1,
+        )).isNotEmpty) {
+      throw const AppError('m574TrackingDisabled');
+    }
     final operation = _ids.next(),
         valueDelta = finalValue - (product['inventory_value_micros'] as int);
     final hash = await _posting.hash([

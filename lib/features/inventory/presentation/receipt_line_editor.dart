@@ -308,16 +308,17 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
           errors['cost'] = 'm53ReceiptCostInvalid';
         }
       }
-      CalendarDate? date;
+      CalendarDate? date = !policy.expiry ? widget.initialLine?.expiry : null;
       if (policy.expiry &&
           widget.product.expiryEnabled &&
           expiry.text.isNotEmpty) {
         try {
           date = CalendarDate(expiry.text);
-          validateNewExpiry(
+          validateNewExpiryForStore(
             date,
-            context.read<AppServices>().management.clock.now,
+            await context.read<AppServices>().settings.storeCalendarToday(),
           );
+          if (!mounted) return;
         } catch (_) {
           errors['expiry'] = 'm52DateTomorrow';
         }

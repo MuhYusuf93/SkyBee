@@ -21,6 +21,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../../data/database/schema.dart';
 import '../../inventory/domain/stock_rules.dart';
 import '../domain/cashier_models.dart';
 import 'cashier_store.dart';
@@ -204,14 +205,16 @@ final class CheckoutService {
   ]);
 
   /// FEFO allocation streams bounded batches. Dated batches precede undated;
-  /// expiry day is excluded in the shop timezone. Disabled expiry uses FIFO.
+  /// expiry day is excluded in the shop timezone. Undated lots retain FIFO.
   Future<void> _batches(
     Transaction dbTxn,
     Map<String, Object?> product,
     int quantity,
     EntityId itemId,
   ) async {
-    final expiry = product['expiry_enabled'] == 1;
+    final expiry =
+        product['expiry_enabled'] == 1 ||
+        database.schemaVersion >= Schema.expiryHandlingVersion;
     final today = store.clock
         .today((await store.settings(dbTxn))['time_zone'] as String)
         .iso;

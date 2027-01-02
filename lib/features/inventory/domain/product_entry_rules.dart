@@ -15,6 +15,13 @@ void validateNewExpiry(CalendarDate? value, DateTime now) {
   if (selected.isBefore(first)) throw const AppError('m52DateTomorrow');
 }
 
+/// New dates use the store's calendar. Stored dates remain calendar labels.
+void validateNewExpiryForStore(CalendarDate value, CalendarDate today) {
+  if (value.iso.compareTo(today.iso) <= 0) {
+    throw const AppError('m52DateTomorrow');
+  }
+}
+
 /// Returns distinct hard errors without display rounding or confusing purchase
 /// cost with wholesale. A pack's total is compared before per-unit rounding.
 List<String> masterPriceErrors({

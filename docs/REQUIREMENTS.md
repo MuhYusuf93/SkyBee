@@ -1,5 +1,18 @@
 # Matriks persyaratan
 
+## M5.7.4 · Pendataan dan Penanganan Kedaluwarsa · OPEN
+
+| ID | Kontrak |
+| --- | --- |
+| EXP-01–04 | Preset, konfigurasi lama, visibilitas dan kelayakan kalender yang independen |
+| EXP-05–08 | Daftar terindeks, pengeluaran individual/kolektif, rollback, retry dan valuasi |
+| EXP-09–10 | FEFO dan regresi pencarian, retur, barang rusak, opname, arsip dan penerimaan |
+| EXP-11–13 | Jendela dan reminder, otorisasi lokal/LAN, migrasi dan Restore Aman |
+| EXP-14–15 | Kepatuhan UI/UX dan kinerja dengan bukti tiap perangkat |
+| EXP-16 | Kontrak M5.18 dan pemisahan domain |
+
+[Status per skenario dan bukti](M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
+
 ## M5.8.4 · Adaptive Search Refinement · CLOSED — ACCEPTED BY OWNER
 
 | ID | Kontrak | Verifikasi |

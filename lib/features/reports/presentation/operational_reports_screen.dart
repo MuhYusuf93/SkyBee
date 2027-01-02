@@ -116,6 +116,8 @@ class _OperationalReportsState extends State<OperationalReportsScreen>
     }
   }
 
+  bool expiryVisible = false;
+
   Future<void> load({bool next = false}) async {
     final run = ++epoch, cursor = next ? snapshot?.next : null;
     final selected = scope;
@@ -125,13 +127,16 @@ class _OperationalReportsState extends State<OperationalReportsScreen>
       snapshot = null;
     });
     try {
-      final result = await context.read<AppServices>().operationalReports.load(
+      final app = context.read<AppServices>();
+      final result = await app.operationalReports.load(
         selected,
         after: cursor,
         cancelled: () => !mounted || run != epoch,
       );
+      final expiry = (await app.settings.featurePolicy()).expiry;
       if (mounted && run == epoch) {
         setState(() {
+          expiryVisible = expiry;
           snapshot = result;
           loadedScope = selected;
           loadedRevision = context.read<AppServices>().database.revision;
@@ -182,19 +187,20 @@ class _OperationalReportsState extends State<OperationalReportsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final entry in values.entries)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              '${tr(context, operationalReportKey('m53OpField', entry.key))}: ${entry.key.endsWith('_micros')
-                  ? codec.formatSignedCost(entry.value)
-                  : entry.key.endsWith('_minor')
-                  ? codec.formatSignedMinor(entry.value)
-                  : entry.value}',
-              style: const TextStyle(
-                fontFeatures: [FontFeature.tabularFigures()],
+          if (expiryVisible || entry.key != 'expired_quantity')
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                '${tr(context, operationalReportKey('m53OpField', entry.key))}: ${entry.key.endsWith('_micros')
+                    ? codec.formatSignedCost(entry.value)
+                    : entry.key.endsWith('_minor')
+                    ? codec.formatSignedMinor(entry.value)
+                    : entry.value}',
+                style: const TextStyle(
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
               ),
             ),
-          ),
       ],
     );
   }
@@ -342,7 +348,8 @@ class _OperationalReportsState extends State<OperationalReportsScreen>
               children: [
                 for (final metric in values.entries)
                   if (metric.key != 'potential_minor' &&
-                      metric.key != 'known_gross_micros')
+                      metric.key != 'known_gross_micros' &&
+                      (expiryVisible || metric.key != 'expired_quantity'))
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surface,

@@ -240,13 +240,7 @@ class _ProductFormState extends State<ProductForm> {
         (widget.product == null || untracked) &&
         expiry.text.isNotEmpty) {
       try {
-        final date = CalendarDate(expiry.text);
-        if (widget.product == null) {
-          validateNewExpiry(
-            date,
-            context.read<AppServices>().management.clock.now,
-          );
-        }
+        CalendarDate(expiry.text);
       } catch (e) {
         return fail(expiry, e is AppError ? e.message : 'm54FieldInvalid');
       }
@@ -1035,11 +1029,12 @@ class _ProductFormState extends State<ProductForm> {
             ]
           : const <StockAcquisitionPart>[];
       final date = expiry.text.isEmpty ? null : CalendarDate(expiry.text);
-      if (product == null) {
-        validateNewExpiry(
+      if (product == null && date != null) {
+        validateNewExpiryForStore(
           date,
-          context.read<AppServices>().management.clock.now,
+          await app.settings.storeCalendarToday(),
         );
+        if (!mounted) return;
       }
       final preference = await context
           .read<AppServices>()

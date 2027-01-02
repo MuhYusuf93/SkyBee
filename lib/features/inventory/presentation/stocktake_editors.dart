@@ -24,6 +24,7 @@ class StocktakeCountEditor extends StatefulWidget {
     required this.observation,
     required this.onSave,
     this.unitsEnabled = false,
+    this.expiryEnabled = true,
     this.suggestedUnit,
   });
   final InventoryProduct product;
@@ -34,7 +35,7 @@ class StocktakeCountEditor extends StatefulWidget {
     List<StockInput> components,
   )
   onSave;
-  final bool unitsEnabled;
+  final bool unitsEnabled, expiryEnabled;
   final ProductUnit? suggestedUnit;
   @override
   State<StocktakeCountEditor> createState() => _StocktakeCountEditorState();
@@ -290,15 +291,15 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
                 if (_total() case final total?)
                   Text('${tr(context, 'total')} · $total'),
                 const SizedBox(height: 12),
-                if (widget.observation.newBatch)
+                if (widget.observation.newBatch && widget.expiryEnabled)
                   ExpiryDateField(
                     controller: expiry,
                     enabled: !busy,
                     physicalObservation: true,
                   )
-                else
+                else if (widget.observation.expiry != null)
                   Text(
-                    '${tr(context, 'm53StocktakeExpiry')}: ${widget.observation.expiry?.iso ?? '—'}',
+                    '${tr(context, 'm53StocktakeExpiry')}: ${widget.observation.expiry!.iso}',
                   ),
                 const SizedBox(height: 16),
                 FilledButton(

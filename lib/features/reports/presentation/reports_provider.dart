@@ -4,6 +4,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/paged_controller.dart';
 import '../../management/domain/management_role.dart';
+import '../../settings/application/settings_service.dart';
 import '../application/reports_service.dart';
 import '../domain/report_models.dart';
 import '../domain/report_profit.dart';
@@ -34,6 +35,7 @@ final class ReportsProvider extends ChangeNotifier {
   PagedController<ReportEntry, ReportCursor, ReportFilter>? pager;
   ReportFilter? filter;
   ReportSummary? summary;
+  bool expiryVisible = false;
   ReportProfitPeriod profitPeriod = ReportProfitPeriod.day;
   ReportProfitPage? profitPage;
   String? profitError;
@@ -103,7 +105,9 @@ final class ReportsProvider extends ChangeNotifier {
     unawaited(loadProfit(profitPeriod, page: page));
     try {
       final result = await service.summary(selected);
+      final expiry = await service.database.read(SettingsService.policyOn);
       if (_disposed || generation != _generation) return;
+      expiryVisible = expiry.expiry;
       summary = result;
     } on Object catch (e) {
       if (!_disposed && generation == _generation) error = safeError(e);

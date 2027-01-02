@@ -13285,4 +13285,168 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get productPhotoBackupFailed =>
       'Couldn\'t back up every product photo. Check missing or damaged photos and try again.';
+
+  @override
+  String get m574Handling => 'Expiry Handling';
+
+  @override
+  String get m574Tracking => 'Expiry date tracking';
+
+  @override
+  String get m574TrackingHelp =>
+      'Record dates, monitor stock and handle expired goods.';
+
+  @override
+  String get m574TrackingDisabled =>
+      'Enable expiry date tracking in Catalog features to use this action.';
+
+  @override
+  String get m574KeepDates =>
+      'Existing dates stay on record. Expired stock stays unavailable for sale. Use Stock removal in the product details to handle these batches.';
+
+  @override
+  String get m574DatedDraft =>
+      'This draft keeps its recorded dates. Re-enable expiry date tracking to post it with those dates, or review and remove the affected lines explicitly.';
+
+  @override
+  String get m574ExpiryReminders => 'Expiry notifications';
+
+  @override
+  String get m574ReminderHelp =>
+      'Uses the store’s notification settings and the device’s permission.';
+
+  @override
+  String get m574Expired => 'Expired';
+
+  @override
+  String get m574Upcoming => 'Expiring soon';
+
+  @override
+  String get m574History => 'History';
+
+  @override
+  String get m574Search => 'Product name, code or barcode';
+
+  @override
+  String get m574Batches => 'Batches';
+
+  @override
+  String get m574EstimatedValue => 'Estimated stock value';
+
+  @override
+  String get m574KnownSubtotal => 'Known cost subtotal';
+
+  @override
+  String get m574UnknownValue => 'Some inventory costs are unknown.';
+
+  @override
+  String get m574SelectPage => 'Select all available batches on this page';
+
+  @override
+  String get m574Selected => 'Selected batches';
+
+  @override
+  String get m574ClearSelection => 'Clear selection';
+
+  @override
+  String get m574NoExpired => 'No expired stock or reference dates.';
+
+  @override
+  String get m574NoUpcoming =>
+      'No stock or reference dates expiring within this window.';
+
+  @override
+  String get m574NoResults => 'No products match your search.';
+
+  @override
+  String get m574NoHistory => 'No expiry removals recorded.';
+
+  @override
+  String get m574PreviousPage => 'Previous page';
+
+  @override
+  String get m574DaysRemaining => 'days remaining';
+
+  @override
+  String get m574ProductDetail => 'Product details';
+
+  @override
+  String get m574Batch => 'Batch';
+
+  @override
+  String get m574Remaining => 'Physical stock remaining';
+
+  @override
+  String get m574ReferenceOnly => 'Reference date for an untracked product';
+
+  @override
+  String get m574Reserved => 'Reserved for supplier return';
+
+  @override
+  String get m574Review => 'Review stock removal';
+
+  @override
+  String get m574NoCash =>
+      'This reduces inventory. Cash and refunds are handled separately.';
+
+  @override
+  String get m574RemovalQuantity => 'Quantity to remove';
+
+  @override
+  String get m574Available => 'Available to remove';
+
+  @override
+  String get m574QuantityInvalid =>
+      'Enter a positive quantity up to the available stock.';
+
+  @override
+  String get m574AllAvailable => 'Use all available';
+
+  @override
+  String get m574UpdatePreview => 'Update preview';
+
+  @override
+  String get m574EstimatedReduction => 'Estimated decrease in inventory value';
+
+  @override
+  String get m574DefaultReason => 'Expired goods removed from inventory';
+
+  @override
+  String get m574RemovalReason => 'Enter a reason of 1 to 300 characters.';
+
+  @override
+  String get m574PhysicalConfirmation =>
+      'The goods have been removed from physical inventory.';
+
+  @override
+  String get m574ConfirmRemoval => 'Confirm removal';
+
+  @override
+  String get m574RemoveStock => 'Remove stock';
+
+  @override
+  String get m574StockRemoval => 'Stock removal';
+
+  @override
+  String get m574RemovalSaved => 'Stock removal recorded.';
+
+  @override
+  String get m574BatchNotExpired => 'The selected batch has not expired.';
+
+  @override
+  String get m574InvalidSelection =>
+      'Select available batches from the current page.';
+
+  @override
+  String get m574HistoryUnavailable =>
+      'The stock removal record is unavailable.';
+
+  @override
+  String get m574Owner => 'Owner';
+
+  @override
+  String get m574Warehouse => 'Warehouse staff';
+
+  @override
+  String get m574Saved => 'Settings saved.';
 }

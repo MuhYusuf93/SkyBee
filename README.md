@@ -1,5 +1,10 @@
 # SkyBee Kasir
 
+**M5.7.4 · OPEN.** Kandidat Android 0.5.17+99 / V96 menambah
+Penanganan Kedaluwarsa di Gudang dan penyempurnaan pendataan opsional.
+Versi mandiri terakhir yang terverifikasi di Poco F6 adalah 0.5.17+98 / V95.
+[Laporan penerimaan](docs/M574_EXPIRY_VISIBILITY_AND_HANDLING.md).
+
 **M5.8.4 · CLOSED — ACCEPTED BY OWNER.** Android 0.5.17+98 / V95. Quick Gudang lulus
 40/40. Pemilik menerima empat kondisi di luar ambang numerik.
 Poco F6 menyelesaikan pemasangan in-place, migrasi dan pemeriksaan singkat Kasir serta Gudang. [Laporan dan gerbang](docs/M584_ADAPTIVE_SEARCH_REFINEMENT.md).
