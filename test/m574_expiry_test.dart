@@ -9,6 +9,8 @@ import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/alerts/application/alert_service.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/finance/application/finance_service.dart';
+import 'package:kasir_app/features/finance/application/finance_validation.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/expiry_handling.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
@@ -288,6 +290,107 @@ void main() {
         expiryProduct(app, 'Tanggal Toko', 1, 8000, '2027-01-03'),
         throwsA(expiryError('m52DateTomorrow')),
       );
+    },
+  );
+
+  test(
+    'A new supplier reservation invalidates review and finance posts one stock adjustment',
+    () async {
+      final supplier = await app.inventory.saveMaster(
+        MasterKind.supplier,
+        'Supplier Uji',
+      );
+      final product = await expiryProduct(app, 'Stok Retur', 0, null, null);
+      final receipt = await app.inventory.receive(
+        product,
+        5,
+        expiryCost(8000),
+        supplierId: supplier,
+        expiry: CalendarDate('2027-01-03'),
+        operationKey: 'receipt basis',
+      );
+      final receiptItem = EntityId(
+        (await db.read(
+              (sql) => sql.query(
+                'stock_receipt_items',
+                columns: ['id'],
+                where: 'stock_receipt_id=?',
+                whereArgs: [receipt.value],
+              ),
+            )).single['id']
+            as String,
+      );
+      final opening = await app.finance.previewOpening();
+      await app.management.reauthenticate('8417', financePurpose);
+      await app.finance.activate(opening, {
+        for (final account in opening.accounts) account['id'] as String: 0,
+      }, proof: app.management.claimFresh(financePurpose));
+      at = DateTime.utc(2027, 1, 3);
+      final lot = (await app.inventory.expiryLots(
+        ExpiryWorklist.expired,
+      )).page.items.single;
+      final before = await app.inventory.reviewExpiryRemoval([lot.id!]);
+      final draft = await app.inventory.createSupplierReturnDraft(receipt);
+      await app.inventory.addSupplierReturnLine(
+        draft.id,
+        draft.revision,
+        receiptItem,
+        quantity: 3,
+      );
+      await expectLater(
+        app.inventory.removeExpiredLots(
+          [(batch: lot.id!, quantity: 5)],
+          proof: before.proof,
+          operationKey: 'stale removal',
+          reason: 'Barang dipisahkan',
+          physicalConfirmed: true,
+        ),
+        throwsA(expiryError('insufficientBatchQuantity')),
+      );
+      final review = await app.inventory.reviewExpiryRemoval([lot.id!]);
+      expect(review.lines.single.quantity, 2);
+      final posted = await app.inventory.removeExpiredLots(
+        [(batch: lot.id!, quantity: 2)],
+        proof: review.proof,
+        operationKey: 'remaining removal',
+        reason: 'Barang dipisahkan',
+        physicalConfirmed: true,
+      );
+      final status = await app.inventory.detail(product);
+      expect(
+        (status.quantity, status.expired, status.saleable, status.held),
+        (3, 3, 0, 3),
+      );
+      expect(status.valueMicros, expiryCost(24000).micros);
+      await db.read((sql) async {
+        final legs = await sql.rawQuery(
+          '''
+        SELECT e.kind,l.account_key,l.minor,l.residual
+        FROM inventory_operations o
+        JOIN stock_history h ON h.inventory_operation_id=o.id
+        JOIN finance_entries e ON e.source_id=h.id AND e.kind='stock'
+        JOIN finance_lines l ON l.entry_id=e.id
+        WHERE o.expiry_removal_id=? ORDER BY l.account_key''',
+          [posted.value],
+        );
+        expect(
+          legs.map(
+            (row) => [
+              row['kind'],
+              row['account_key'],
+              row['minor'],
+              row['residual'],
+            ],
+          ),
+          [
+            ['stock', 'inventory', -16000, 0],
+            ['stock', 'stockAdjustment', 16000, 0],
+          ],
+        );
+        expect(await sql.query('supplier_returns'), isEmpty);
+        expect(await sql.query('sale_transactions'), isEmpty);
+        await FinanceValidation.validate(sql);
+      });
     },
   );
 

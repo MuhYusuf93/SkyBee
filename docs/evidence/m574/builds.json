@@ -1,0 +1,50 @@
+[
+  {
+    "path": "build/m574-evidence/m574-integration-final.apk",
+    "bytes": 233066694,
+    "sha256": "f66d04e65c2fca832e4a9feb7a0f07bd43bb145f85e9f126d44a87ae04e2cb40",
+    "package": "com.example.kasir_app.integration",
+    "mode": "debug",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "fixture transaksi dan UI Poco",
+    "retention": "T1 lokal"
+  },
+  {
+    "path": "build/m574-evidence/m574-integration-menu.apk",
+    "bytes": 233070302,
+    "sha256": "cf772071f64a40f80a7c411f4982fd4a4031073928648df8620302c59b5724bd",
+    "package": "com.example.kasir_app.integration",
+    "mode": "debug",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "fixture dengan tunggu menu pada perangkat terbatas",
+    "retention": "T1 lokal"
+  },
+  {
+    "path": "build/m574-evidence/m574-profile-500.apk",
+    "bytes": 163021178,
+    "sha256": "14f7a394406cca941668adfdb048552a98e6197c34d056102d997f9973be72ad",
+    "package": "com.example.kasir_app.integration",
+    "mode": "profile",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "pembanding kinerja 500 SKU",
+    "retention": "T1 lokal"
+  },
+  {
+    "path": "build/app/outputs/flutter-apk/app-release.apk",
+    "bytes": 83492018,
+    "sha256": "44b6f9b981a62c7e4a07752013b7e0cfa753ef96baa5e8a95b7a5f37a0dd8838",
+    "package": "com.example.kasir_app",
+    "mode": "release",
+    "versionCode": 99,
+    "versionName": "0.5.17",
+    "schema": 96,
+    "role": "APK operasional lokal",
+    "retention": "T1 lokal"
+  }
+]
