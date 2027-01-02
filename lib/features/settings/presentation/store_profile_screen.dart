@@ -660,7 +660,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                   key: ValueKey(expiryDraft!.days),
                   initialValue: expiryDraft!.days,
                   decoration: InputDecoration(
-                    labelText: tr(context, 'm5ExpiryDays'),
+                    labelText: tr(context, 'm574WarningWindow'),
                   ),
                   items: [
                     for (final days in {

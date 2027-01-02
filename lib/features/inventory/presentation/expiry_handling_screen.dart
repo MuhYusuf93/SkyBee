@@ -281,7 +281,9 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen>
                     ),
                 ],
                 if (tab == 1)
-                  Text('${tr(context, 'm5ExpiryDays')}: ${lots!.warningDays}'),
+                  Text(
+                    '${tr(context, 'm574WarningWindow')}: ${lots!.warningDays}',
+                  ),
                 if (tab == 0 && selectable.isNotEmpty)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -788,7 +790,7 @@ class _ExpiryReviewScreenState extends State<_ExpiryReviewScreen> {
                     maxLength: 300,
                     onChanged: (_) => setState(() => confirmed = false),
                     decoration: InputDecoration(
-                      labelText: tr(context, 'correctionReason'),
+                      labelText: tr(context, 'm574RemovalReasonLabel'),
                       errorText: reasonOk
                           ? null
                           : tr(context, 'm574RemovalReason'),

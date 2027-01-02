@@ -10912,5 +10912,15 @@
   "m574Saved": "Settings saved.",
   "@m574Saved": {
     "description": "Expiry visibility and handling: m574Saved."
+  },
+  "m574WarningWindow": "Warning window (calendar days)",
+  "@m574WarningWindow": {
+    "description": "Expiry visibility and handling: m574WarningWindow."
+  },
+  "m574RemovalReasonLabel": "Reason for stock removal",
+  "@m574RemovalReasonLabel": {"description": "Reason field in the expiry removal review."},
+  "m574LowStockHelp": "Stock warnings follow each product\u2019s minimum stock setting.",
+  "@m574LowStockHelp": {
+    "description": "Expiry visibility and handling: m574LowStockHelp."
   }
 }

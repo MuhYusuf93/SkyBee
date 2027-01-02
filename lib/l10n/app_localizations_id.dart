@@ -13502,4 +13502,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m574Saved => 'Pengaturan tersimpan.';
+
+  @override
+  String get m574WarningWindow => 'Jendela peringatan (hari kalender)';
+
+  @override
+  String get m574RemovalReasonLabel => 'Alasan pengeluaran';
+
+  @override
+  String get m574LowStockHelp =>
+      'Peringatan stok mengikuti batas minimum setiap barang.';
 }

@@ -10759,5 +10759,8 @@
   "m574HistoryUnavailable": "Catatan pengeluaran stok tidak tersedia.",
   "m574Owner": "Pemilik",
   "m574Warehouse": "Petugas Gudang",
-  "m574Saved": "Pengaturan tersimpan."
+  "m574Saved": "Pengaturan tersimpan.",
+  "m574WarningWindow": "Jendela peringatan (hari kalender)",
+  "m574RemovalReasonLabel": "Alasan pengeluaran",
+  "m574LowStockHelp": "Peringatan stok mengikuti batas minimum setiap barang."
 }

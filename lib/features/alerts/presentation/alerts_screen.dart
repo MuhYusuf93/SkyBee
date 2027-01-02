@@ -20,7 +20,7 @@ class AlertsScreen extends StatefulWidget {
 
 class _AlertsScreenState extends State<AlertsScreen> {
   List<Map<String, Object?>> rows = [];
-  bool busy = false, enabled = false, loaded = false;
+  bool busy = false, enabled = false, loaded = false, expiryVisible = false;
   String? status;
   final days = TextEditingController(text: '5');
   AppServices? app;
@@ -53,6 +53,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
       loaded = true;
     }
     if (widget.notificationsOnly == true) return;
+    expiryVisible = (await app!.settings.featurePolicy()).expiry;
     await app!.alerts.evaluate();
     final result = await app!.alerts.page(after: after);
     if (mounted) rows = result;
@@ -90,7 +91,14 @@ class _AlertsScreenState extends State<AlertsScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (widget.notificationsOnly != true)
-                Text(tr(context, 'm5AlertsHelp')),
+                Text(
+                  tr(
+                    context,
+                    legacyExpiryEditor || expiryVisible
+                        ? 'm5AlertsHelp'
+                        : 'm574LowStockHelp',
+                  ),
+                ),
               if (busy)
                 LinearProgressIndicator(semanticsLabel: tr(context, 'loading')),
               if (status != null) Text(tr(context, status!)),

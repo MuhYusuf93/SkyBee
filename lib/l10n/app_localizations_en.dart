@@ -13449,4 +13449,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m574Saved => 'Settings saved.';
+
+  @override
+  String get m574WarningWindow => 'Warning window (calendar days)';
+
+  @override
+  String get m574RemovalReasonLabel => 'Reason for stock removal';
+
+  @override
+  String get m574LowStockHelp =>
+      'Stock warnings follow each product’s minimum stock setting.';
 }

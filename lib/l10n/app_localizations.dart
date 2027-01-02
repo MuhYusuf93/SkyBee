@@ -24475,6 +24475,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings saved.'**
   String get m574Saved;
+
+  /// Expiry visibility and handling: m574WarningWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning window (calendar days)'**
+  String get m574WarningWindow;
+
+  /// Reason field in the expiry removal review.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for stock removal'**
+  String get m574RemovalReasonLabel;
+
+  /// Expiry visibility and handling: m574LowStockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock warnings follow each product’s minimum stock setting.'**
+  String get m574LowStockHelp;
 }
 
 class _AppLocalizationsDelegate
